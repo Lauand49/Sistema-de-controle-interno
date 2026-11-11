@@ -66,6 +66,15 @@ import { Tabs, type TabItem } from '@/components/ui/Tabs';
 import { pluralize } from '@/lib/ui/format';
 import { Input, Select } from '@/components/ui/Input';
 
+/** Fases do funil de vendas (a conversão de lead usa a primeira, "Reunião marcada"). */
+const SALES_PIPE_PHASES = [
+  { name: 'Reunião marcada', color: '#0284c7', isFinal: false },
+  { name: 'Diagnóstico', color: '#7c3aed', isFinal: false },
+  { name: 'Proposta', color: '#c026d3', isFinal: false },
+  { name: 'Fechado/Ganho', color: '#059669', isFinal: true },
+  { name: 'Perdido', color: '#e11d48', isFinal: true },
+];
+
 export default function SectorWorkspacePage() {
   const params = useParams();
   const router = useRouter();
@@ -558,9 +567,9 @@ export default function SectorWorkspacePage() {
                 title="Nenhum funil configurado"
                 description="Os processos deste setor ainda não foram inicializados."
                 action={
-                  canEditSector && currentSector.code === 'GENTE' ? (
+                  canEditSector && (currentSector.code === 'GENTE' || currentSector.code === 'NEGOCIOS') ? (
                     <Button icon={Plus} onClick={() => setIsCreatePipeModalOpen(true)}>
-                      Criar primeiro funil de Gente
+                      {currentSector.code === 'NEGOCIOS' ? 'Criar funil de vendas' : 'Criar primeiro funil de Gente'}
                     </Button>
                   ) : undefined
                 }
@@ -1715,6 +1724,9 @@ export default function SectorWorkspacePage() {
         isOpen={isCreatePipeModalOpen}
         onClose={() => setIsCreatePipeModalOpen(false)}
         defaultDepartment={currentSector.code}
+        {...(currentSector.code === 'NEGOCIOS'
+          ? { initialName: 'Funil de Vendas & Negociação', initialPhases: SALES_PIPE_PHASES }
+          : {})}
         onSuccess={(newPipe) => {
           setPipes((prev) => [...prev, newPipe]);
           setSelectedPipeId(newPipe.id);

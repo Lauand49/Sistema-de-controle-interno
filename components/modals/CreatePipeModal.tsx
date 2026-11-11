@@ -27,6 +27,9 @@ interface CreatePipeModalProps {
   onClose: () => void;
   onSuccess: (newPipe: Pipe) => void;
   defaultDepartment?: string;
+  /** Valores iniciais (ex.: funil de vendas de Negócios com as fases usadas na conversão de leads). */
+  initialName?: string;
+  initialPhases?: PhaseDraft[];
 }
 
 interface PhaseDraft {
@@ -62,11 +65,13 @@ export const CreatePipeModal: React.FC<CreatePipeModalProps> = ({
   onClose,
   onSuccess,
   defaultDepartment = 'GENTE',
+  initialName = '',
+  initialPhases,
 }) => {
-  const [name, setName] = useState('');
+  const [name, setName] = useState(initialName);
   const [description, setDescription] = useState('');
   const [selectedIcon, setSelectedIcon] = useState('Users');
-  const [phases, setPhases] = useState<PhaseDraft[]>([
+  const [phases, setPhases] = useState<PhaseDraft[]>(initialPhases ?? [
     { name: 'Inscrito / Backlog', color: '#3b82f6', isFinal: false },
     { name: 'Em Andamento', color: '#8b5cf6', isFinal: false },
     { name: 'Avaliação / Validação', color: '#f59e0b', isFinal: false },
