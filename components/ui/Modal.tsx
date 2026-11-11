@@ -86,7 +86,7 @@ export const ModalFrame: React.FC<{
   );
 };
 
-const WIDTHS = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl', xl: 'max-w-5xl' } as const;
+const WIDTHS = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl', xl: 'max-w-5xl', '2xl': 'max-w-6xl' } as const;
 
 export interface ModalProps {
   /** Padrão true; útil quando o componente pai controla a montagem. */

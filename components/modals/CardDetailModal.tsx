@@ -5,12 +5,13 @@ import Link from 'next/link';
 import { Card, Phase, User, Field } from '@/types';
 import { DynamicField } from '../ui/DynamicField';
 import { ActivityTimeline } from '../timeline/ActivityTimeline';
-import { Save, Trash2, AlertOctagon, ArrowRight, Sparkles, ExternalLink, ShieldAlert, ClipboardList, History } from 'lucide-react';
+import { Save, Trash2, AlertOctagon, ArrowRight, Sparkles, ExternalLink, ShieldAlert } from 'lucide-react';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
 import { Field as FormField } from '../ui/Field';
 import { Input, Select, Textarea } from '../ui/Input';
-import { Tabs } from '../ui/Tabs';
+import { CardAttachmentSection } from './CardAttachmentSection';
+import { isProposalPhaseName } from '@/lib/card-attachment';
 import { toast } from 'sonner';
 
 interface CardDetailModalProps {
@@ -42,7 +43,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
   const [assigneeId, setAssigneeId] = useState(card.assigneeId || '');
   const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<'fields' | 'timeline'>('fields');
+  const [hasAttachment, setHasAttachment] = useState(false);
   const [gateErrors, setGateErrors] = useState<Field[]>(missingFieldsForGate);
   // Falta registrar progresso no Diagnóstico (nenhum campo preenchido): aviso mesmo sem campo obrigatório pendente.
   const [gateProgress, setGateProgress] = useState<{ phaseName: string; fields: Field[] } | null>(null);
@@ -213,10 +214,13 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
     </>
   );
 
+  const inProposalPhase = isProposalPhaseName(currentPhase?.name ?? '');
+  const requiredCount = currentPhaseFields.filter((f) => f.required).length;
+
   return (
-    <Modal title="Detalhes do card" onClose={onClose} size="xl" footer={footer} closeOnBackdrop={false}>
+    <Modal title="Detalhes do card" description={card.title} onClose={onClose} size="2xl" footer={footer} closeOnBackdrop={false}>
       <div className="-mx-5 -mt-4">
-        {/* Banners */}
+        {/* Avisos (largura total) */}
         {readOnly && (
           <div className="bg-amber-950/40 border-b border-amber-800/50 px-5 py-2.5 flex items-center justify-between gap-3 text-xs text-amber-300">
             <span className="flex items-center gap-2 font-medium">
@@ -272,45 +276,38 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
           </div>
         )}
 
-        <div className="px-5 pt-4 space-y-4">
-          <FormField label="Título do card">
-            <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Título do Card" disabled={readOnly} className="text-base font-semibold" />
-          </FormField>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <FormField label="Fase atual">
-              <Select value={phaseId} onChange={(e) => handlePhaseChangeAttempt(e.target.value)} disabled={readOnly}>
-                {phases.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                    {p.fields.some((f) => f.required) ? ' (com campos obrigatórios)' : ''}
-                  </option>
-                ))}
-              </Select>
-            </FormField>
-            <FormField label="Responsável">
-              <Select value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)} disabled={readOnly}>
-                <option value="">Nenhum</option>
-                {users.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.name} ({u.title})
-                  </option>
-                ))}
-              </Select>
-            </FormField>
-          </div>
-
-          <Tabs
-            ariaLabel="Seções do card"
-            value={activeTab}
-            onChange={setActiveTab}
-            tabs={[
-              { id: 'fields', label: 'Campos da fase', icon: ClipboardList, count: currentPhaseFields.length },
-              { id: 'timeline', label: 'Histórico', icon: History, count: card.activities?.length || 0 },
-            ]}
-          />
-
-          {activeTab === 'fields' && (
-            <div className="space-y-6">
+        <div className="px-5 pt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
+          {/* Coluna principal: identificação, descrição e campos da fase */}
+          <div className="space-y-6 min-w-0">
+            <section aria-labelledby="card-ident" className="space-y-4">
+              <h3 id="card-ident" className="text-xs font-bold uppercase tracking-wider text-fg-muted">
+                Identificação
+              </h3>
+              <FormField label="Título do card">
+                <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Título do Card" disabled={readOnly} className="text-base font-semibold" />
+              </FormField>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField label="Fase atual">
+                  <Select value={phaseId} onChange={(e) => handlePhaseChangeAttempt(e.target.value)} disabled={readOnly}>
+                    {phases.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                        {p.fields.some((f) => f.required) ? ' (com campos obrigatórios)' : ''}
+                      </option>
+                    ))}
+                  </Select>
+                </FormField>
+                <FormField label="Responsável">
+                  <Select value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)} disabled={readOnly}>
+                    <option value="">Nenhum</option>
+                    {users.map((u) => (
+                      <option key={u.id} value={u.id}>
+                        {u.name} ({u.title})
+                      </option>
+                    ))}
+                  </Select>
+                </FormField>
+              </div>
               <FormField label="Descrição geral do projeto / card">
                 <Textarea
                   value={description}
@@ -319,70 +316,83 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                   disabled={readOnly}
                 />
               </FormField>
+            </section>
 
-              {gateErrors.some((ge) => !currentPhaseFields.some((cpf) => cpf.id === ge.id)) && (
-                <div className="p-4 rounded-card bg-primary-subtle border border-primary/40 space-y-3">
-                  <h5 className="text-xs font-bold text-primary-soft flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4" aria-hidden="true" />
-                    Campos pendentes para concluir a transição
-                  </h5>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {gateErrors
-                      .filter((ge) => !currentPhaseFields.some((cpf) => cpf.id === ge.id))
-                      .map((field) => (
-                        <div key={field.id} className={field.type === 'TEXTAREA' ? 'md:col-span-2' : ''}>
-                          <DynamicField
-                            field={field}
-                            value={fieldValues[field.id] || ''}
-                            onChange={(val) => handleFieldChange(field.id, val)}
-                            isMissing={!fieldValues[field.id] || fieldValues[field.id].trim() === ''}
-                            disabled={readOnly}
-                          />
-                        </div>
-                      ))}
-                  </div>
+            {gateErrors.some((ge) => !currentPhaseFields.some((cpf) => cpf.id === ge.id)) && (
+              <section aria-label="Campos pendentes da transição" className="p-4 rounded-card bg-primary-subtle border border-primary/40 space-y-3">
+                <h3 className="text-xs font-bold text-primary-soft flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4" aria-hidden="true" />
+                  Campos pendentes para concluir a transição
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {gateErrors
+                    .filter((ge) => !currentPhaseFields.some((cpf) => cpf.id === ge.id))
+                    .map((field) => (
+                      <div key={field.id} className={field.type === 'TEXTAREA' ? 'md:col-span-2' : ''}>
+                        <DynamicField
+                          field={field}
+                          value={fieldValues[field.id] || ''}
+                          onChange={(val) => handleFieldChange(field.id, val)}
+                          isMissing={!fieldValues[field.id] || fieldValues[field.id].trim() === ''}
+                          disabled={readOnly}
+                        />
+                      </div>
+                    ))}
+                </div>
+              </section>
+            )}
+
+            <section aria-labelledby="card-fields" className="space-y-4 border-t border-border pt-5">
+              <div className="flex items-center justify-between gap-3">
+                <h3 id="card-fields" className="text-xs font-bold uppercase tracking-wider text-fg-muted truncate" title={currentPhase?.name}>
+                  Campos da fase: {currentPhase?.name}
+                </h3>
+                <span className="text-xs text-fg-muted shrink-0">
+                  {currentPhaseFields.length} {currentPhaseFields.length === 1 ? 'campo' : 'campos'} · {requiredCount} obrigatórios
+                </span>
+              </div>
+              {currentPhaseFields.length === 0 ? (
+                <p className="text-xs text-fg-muted py-2">Nenhum campo configurado para a fase {currentPhase?.name}.</p>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {currentPhaseFields.map((field) => {
+                    const isMissing = gateErrors.some((ge) => ge.id === field.id);
+                    const wide = field.type === 'TEXTAREA';
+                    return (
+                      <div key={field.id} className={wide ? 'md:col-span-2' : ''}>
+                        <DynamicField
+                          field={field}
+                          value={fieldValues[field.id] || ''}
+                          onChange={(val) => handleFieldChange(field.id, val)}
+                          isMissing={isMissing}
+                          disabled={readOnly}
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
               )}
+            </section>
+          </div>
 
-              <div className="border-t border-border pt-4">
-                <div className="flex items-center justify-between gap-3 mb-4">
-                  <h4 className="text-sm font-bold text-fg uppercase tracking-wider truncate" title={currentPhase?.name}>
-                    Campos da fase: {currentPhase?.name}
-                  </h4>
-                  <span className="text-xs text-fg-muted shrink-0">
-                    {currentPhaseFields.filter((f) => f.required).length} obrigatórios nesta fase
-                  </span>
-                </div>
-                {currentPhaseFields.length === 0 ? (
-                  <p className="text-xs text-fg-muted py-4">Nenhum campo configurado para a fase {currentPhase?.name}.</p>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {currentPhaseFields.map((field) => {
-                      const isMissing = gateErrors.some((ge) => ge.id === field.id);
-                      return (
-                        <div key={field.id} className={field.type === 'TEXTAREA' ? 'md:col-span-2' : ''}>
-                          <DynamicField
-                            field={field}
-                            value={fieldValues[field.id] || ''}
-                            onChange={(val) => handleFieldChange(field.id, val)}
-                            isMissing={isMissing}
-                            disabled={readOnly}
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+          {/* Coluna lateral: anexo da proposta e histórico */}
+          <div className="space-y-6 min-w-0">
+            {/* Sempre montado (para saber se há anexo); só aparece na fase Proposta ou quando já existe PDF */}
+            <section aria-labelledby="card-attachment" className="space-y-3" hidden={!(inProposalPhase || hasAttachment)}>
+              <h3 id="card-attachment" className="text-xs font-bold uppercase tracking-wider text-fg-muted">
+                Anexo da proposta (PDF)
+              </h3>
+              <CardAttachmentSection cardId={card.id} canEdit={!readOnly} inProposalPhase={inProposalPhase} onLoaded={setHasAttachment} />
+            </section>
+            <section aria-labelledby="card-history" className="space-y-3">
+              <h3 id="card-history" className="text-xs font-bold uppercase tracking-wider text-fg-muted">
+                Histórico ({card.activities?.length || 0})
+              </h3>
+              <div className="max-h-[26rem] overflow-y-auto pr-1" tabIndex={0} aria-label="Histórico de movimentações e atividades">
+                <ActivityTimeline activities={card.activities} />
               </div>
-            </div>
-          )}
-
-          {activeTab === 'timeline' && (
-            <div>
-              <h4 className="text-sm font-bold text-fg mb-4">Histórico de movimentações e atividades</h4>
-              <ActivityTimeline activities={card.activities} />
-            </div>
-          )}
+            </section>
+          </div>
         </div>
       </div>
     </Modal>
