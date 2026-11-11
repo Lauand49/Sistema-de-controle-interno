@@ -44,6 +44,8 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<'fields' | 'timeline'>('fields');
   const [gateErrors, setGateErrors] = useState<Field[]>(missingFieldsForGate);
+  // Falta registrar progresso no Diagnóstico (nenhum campo preenchido): aviso mesmo sem campo obrigatório pendente.
+  const [gateProgress, setGateProgress] = useState<{ phaseName: string; fields: Field[] } | null>(null);
   const [targetPhasePending, setTargetPhasePending] = useState<{ id: string; name: string } | null>(
     targetPhaseGateName ? { id: '', name: targetPhaseGateName } : null
   );
@@ -149,6 +151,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
         const errorData = await res.json();
         setGateErrors(errorData.missingFields || []);
         setGateErrorMessage(errorData.message || 'Existem campos obrigatórios não preenchidos.');
+        setGateProgress(errorData.diagnosticProgress && !errorData.diagnosticProgress.satisfied ? errorData.diagnosticProgress : null);
         setTargetPhasePending({ id: newPhaseId, name: targetPhaseObj?.name || '' });
         setPhaseId(card.phaseId); // keep source phase fields accessible
         toast.error('Preencha os campos obrigatórios da transição para avançar.');
@@ -162,6 +165,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
       toast.success(`Card movido para "${targetPhaseObj?.name}" com sucesso!`);
       setPhaseId(newPhaseId);
       setGateErrors([]);
+      setGateProgress(null);
       setTargetPhasePending(null);
       onCardUpdated();
     } catch (err: any) {
@@ -238,15 +242,25 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
             </Link>
           </div>
         )}
-        {gateErrors.length > 0 && (
+        {(gateErrors.length > 0 || gateProgress) && (
           <div role="alert" className="bg-primary-subtle border-b border-primary/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-purple-200 text-sm">
             <div className="flex items-start gap-3">
               <AlertOctagon className="w-5 h-5 shrink-0 text-primary-soft mt-0.5" aria-hidden="true" />
               <div>
                 <p className="font-bold">{gateErrorMessage || 'Pendências de Transição de Fase'}</p>
                 <p className="text-xs text-purple-200 mt-0.5">
-                  Preencha os seguintes campos obrigatórios:{' '}
-                  <span className="font-semibold text-white">{gateErrors.map((f) => f.label).join(', ')}</span>
+                  {gateErrors.length > 0 && (
+                    <>
+                      Preencha os seguintes campos obrigatórios:{' '}
+                      <span className="font-semibold text-white">{gateErrors.map((f) => f.label).join(', ')}</span>.{' '}
+                    </>
+                  )}
+                  {gateProgress && (
+                    <>
+                      Registre ao menos uma conclusão em <strong>{gateProgress.phaseName}</strong>: preencha pelo menos um dos
+                      campos da fase{gateProgress.fields.length === 0 ? ' (a fase ainda não tem campos; adicione um no quadro)' : ''}.
+                    </>
+                  )}
                 </p>
               </div>
             </div>

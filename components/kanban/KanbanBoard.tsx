@@ -22,7 +22,7 @@ import { KanbanCard } from './KanbanCard';
 import { CardDetailModal } from '../modals/CardDetailModal';
 import { CreateCardModal } from '../modals/CreateCardModal';
 import { CreateFieldModal } from '../modals/CreateFieldModal';
-import { PhaseTransitionModal } from '../modals/PhaseTransitionModal';
+import { PhaseTransitionModal, type DiagnosticProgress } from '../modals/PhaseTransitionModal';
 import { ClosedDealContractModal } from '../modals/ClosedDealContractModal';
 import { toast } from 'sonner';
 import { Check, ChevronsLeftRight } from 'lucide-react';
@@ -85,6 +85,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
     targetPhase: Phase;
     missingFields: Field[];
     allTransitionFields: Field[];
+    diagnosticProgress?: DiagnosticProgress | null;
   } | null>(null);
 
   // Phase Gate validation modal prompt state
@@ -234,6 +235,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
           missingFields: errorPayload.missingFields || [],
           allTransitionFields:
             errorPayload.transitionRequiredFields || errorPayload.missingFields || [],
+          diagnosticProgress: errorPayload.diagnosticProgress ?? null,
         });
         return;
       }
@@ -391,6 +393,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
           targetPhase={transitionGate.targetPhase}
           missingFields={transitionGate.missingFields}
           allTransitionFields={transitionGate.allTransitionFields}
+          diagnosticProgress={transitionGate.diagnosticProgress}
           onClose={() => setTransitionGate(null)}
           onSuccess={() => {
             setTransitionGate(null);

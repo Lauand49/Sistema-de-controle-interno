@@ -21,8 +21,18 @@ interface PhaseTransitionModalProps {
   targetPhase: Phase;
   missingFields: Field[];
   allTransitionFields?: Field[];
+  diagnosticProgress?: DiagnosticProgress | null;
   onClose: () => void;
   onSuccess: () => void;
+}
+
+/** Resposta 422 do servidor quando falta progresso no Diagnóstico (ver lib/validations.ts). */
+export interface DiagnosticProgress {
+  phaseId: string;
+  phaseName: string;
+  satisfied: boolean;
+  reason: 'NO_FIELDS' | 'NONE_FILLED' | null;
+  fields: Field[];
 }
 
 export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({
@@ -31,11 +41,17 @@ export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({
   targetPhase,
   missingFields,
   allTransitionFields = [],
+  diagnosticProgress = null,
   onClose,
   onSuccess,
 }) => {
   // Use allTransitionFields if provided, otherwise missingFields
-  const fieldsToDisplay = allTransitionFields.length > 0 ? allTransitionFields : missingFields;
+  const baseFields = allTransitionFields.length > 0 ? allTransitionFields : missingFields;
+  // Progresso do Diagnóstico: mostra todos os campos da fase para registrar ao menos uma conclusão.
+  const needsProgress = !!diagnosticProgress && !diagnosticProgress.satisfied;
+  const fieldsToDisplay = needsProgress
+    ? [...baseFields, ...diagnosticProgress!.fields.filter((f) => !baseFields.some((b) => b.id === f.id))]
+    : baseFields;
 
   // Initialize field values from card values
   const [fieldValues, setFieldValues] = useState<Record<string, string>>(() => {
@@ -73,6 +89,10 @@ export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({
     if (stillMissing.length > 0) {
       setValidationErrors(stillMissing.map((f) => f.id));
       toast.error('Preencha todos os campos obrigatórios para avançar de fase.');
+      return;
+    }
+    if (needsProgress && !diagnosticProgress!.fields.some((f) => (fieldValues[f.id] ?? '').trim() !== '')) {
+      toast.error(`Registre ao menos uma conclusão em "${diagnosticProgress!.phaseName}" para avançar.`);
       return;
     }
 
@@ -161,6 +181,13 @@ export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({
           )}
         </div>
 
+        {needsProgress && (
+          <p role="alert" className="text-xs rounded-control border border-warning/40 bg-warning-subtle text-warning-soft px-3 py-2">
+            {diagnosticProgress!.reason === 'NO_FIELDS'
+              ? `A fase "${diagnosticProgress!.phaseName}" não tem campos configurados. Adicione um campo na fase antes de avançar.`
+              : `Falta registrar progresso em "${diagnosticProgress!.phaseName}": preencha pelo menos um dos campos abaixo, além dos obrigatórios.`}
+          </p>
+        )}
         <div className="space-y-4">
           {fieldsToDisplay.map((field) => (
             <div key={field.id} className="space-y-1">

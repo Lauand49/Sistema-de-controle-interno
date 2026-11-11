@@ -32,7 +32,16 @@ interface CreatePipeModalProps {
   initialPhases?: PhaseDraft[];
 }
 
-interface PhaseDraft {
+/** Campo configurável criado junto com a fase (mesmo formato de Field). */
+export interface PhaseDraftField {
+  name: string;
+  label: string;
+  type: 'TEXT' | 'NUMBER' | 'CURRENCY' | 'DATE' | 'SELECT' | 'TEXTAREA';
+  required?: boolean;
+}
+
+export interface PhaseDraft {
+  fields?: PhaseDraftField[];
   name: string;
   color: string;
   isFinal: boolean;
@@ -137,6 +146,7 @@ export const CreatePipeModal: React.FC<CreatePipeModalProps> = ({
             order: idx,
             color: p.color,
             isFinal: p.isFinal,
+            ...(p.fields ? { fields: p.fields } : {}),
           })),
         }),
       });

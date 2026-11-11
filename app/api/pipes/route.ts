@@ -45,6 +45,8 @@ export const GET = withAuth(async (request, { actor }) => {
   return NextResponse.json(pipes.map(serializePipe));
 });
 
+const FIELD_TYPES = ['TEXT', 'NUMBER', 'CURRENCY', 'DATE', 'SELECT', 'TEXTAREA'];
+
 export const POST = withAuth(async (request, { actor }) => {
   const body = await request.json();
   const { name, description, department = 'GENTE', icon = 'Users', phases } = body;
@@ -70,6 +72,22 @@ export const POST = withAuth(async (request, { actor }) => {
         order: p.order !== undefined ? Number(p.order) : idx,
         color: p.color || '#7c3aed',
         isFinal: Boolean(p.isFinal),
+        ...(Array.isArray(p.fields) && p.fields.length > 0
+          ? {
+              fields: {
+                create: p.fields
+                  .filter((f: any) => f && typeof f.label === 'string' && f.label.trim() && FIELD_TYPES.includes(f.type))
+                  .map((f: any, fi: number) => ({
+                    name: String(f.name || f.label).trim().slice(0, 60),
+                    label: String(f.label).trim().slice(0, 120),
+                    type: f.type as string,
+                    required: Boolean(f.required),
+                    options: f.type === 'SELECT' && Array.isArray(f.options) ? JSON.stringify(f.options.map(String)) : null,
+                    order: fi,
+                  })),
+              },
+            }
+          : {}),
       }))
       : defaultPhases;
 

@@ -7,7 +7,7 @@ import { SciTecNavbar } from '@/components/navigation/SciTecNavbar';
 import { KanbanBoard } from '@/components/kanban/KanbanBoard';
 import { CreateCardModal } from '@/components/modals/CreateCardModal';
 import { CreateRequestModal } from '@/components/modals/CreateRequestModal';
-import { CreatePipeModal } from '@/components/modals/CreatePipeModal';
+import { CreatePipeModal, type PhaseDraft } from '@/components/modals/CreatePipeModal';
 import { SectorTaskBoard } from '@/components/tasks/SectorTaskBoard';
 import { useProfile } from '@/contexts/ProfileContext';
 import { Pipe, User, CrossDeptRequest, FinancialTransaction, ProspectLead, getUserCargoTitle } from '@/types';
@@ -67,10 +67,35 @@ import { pluralize } from '@/lib/ui/format';
 import { Input, Select } from '@/components/ui/Input';
 
 /** Fases do funil de vendas (a conversão de lead usa a primeira, "Reunião marcada"). */
-const SALES_PIPE_PHASES = [
-  { name: 'Reunião marcada', color: '#0284c7', isFinal: false },
-  { name: 'Diagnóstico', color: '#7c3aed', isFinal: false },
-  { name: 'Proposta', color: '#c026d3', isFinal: false },
+const SALES_PIPE_PHASES: PhaseDraft[] = [
+  {
+    name: 'Reunião marcada',
+    color: '#0284c7',
+    isFinal: false,
+    fields: [
+      { name: 'company_name', label: 'Nome da Empresa / Cliente', type: 'TEXT', required: true },
+      { name: 'meeting_date', label: 'Data da Reunião Diagnóstica', type: 'DATE', required: true },
+      { name: 'contact_person', label: 'Contato Principal (Decisor)', type: 'TEXT', required: true },
+    ],
+  },
+  {
+    name: 'Diagnóstico',
+    color: '#7c3aed',
+    isFinal: false,
+    // Para avançar é preciso preencher ao menos um destes campos (regra do servidor).
+    fields: [
+      { name: 'diagnostic_conclusions', label: 'Conclusões do Diagnóstico', type: 'TEXTAREA' },
+      { name: 'preliminary_scope', label: 'Escopo Preliminar Identificado', type: 'TEXTAREA' },
+      { name: 'main_pain', label: 'Dor Principal do Cliente', type: 'TEXTAREA' },
+      { name: 'budget', label: 'Orçamento Estimado (R$)', type: 'CURRENCY' },
+    ],
+  },
+  {
+    name: 'Proposta',
+    color: '#c026d3',
+    isFinal: false,
+    fields: [{ name: 'proposal_value', label: 'Valor Comercial da Proposta (R$)', type: 'CURRENCY' }],
+  },
   { name: 'Fechado/Ganho', color: '#059669', isFinal: true },
   { name: 'Perdido', color: '#e11d48', isFinal: true },
 ];
