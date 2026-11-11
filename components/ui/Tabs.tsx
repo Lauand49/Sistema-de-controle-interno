@@ -38,7 +38,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, ariaLabel, class
     (e.currentTarget.querySelectorAll('[role="tab"]')[next] as HTMLElement | undefined)?.focus();
   };
   return (
-    <div role="tablist" aria-label={ariaLabel} onKeyDown={onKeyDown} className={cn('flex gap-1 border-b border-border overflow-x-auto', className)}>
+    <div role="tablist" aria-label={ariaLabel} onKeyDown={onKeyDown} className={cn('flex gap-1 border-b border-border overflow-x-auto overflow-y-hidden', className)}>
       {tabs.map(({ id, label, icon: Icon, count, domId, controls }) => {
         const active = id === value;
         return (

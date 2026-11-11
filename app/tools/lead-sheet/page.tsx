@@ -408,8 +408,8 @@ export default function LeadSheetPage() {
 
       <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
         {/* Header & Stats Banner */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-purple-950/80 via-slate-900 to-indigo-950/80 border border-purple-800/40 p-6 rounded-2xl shadow-xl">
-          <div className="space-y-1">
+        <div className="flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-4 bg-gradient-to-r from-purple-950/80 via-slate-900 to-indigo-950/80 border border-purple-800/40 p-6 rounded-2xl shadow-xl">
+          <div className="space-y-1 min-w-0 flex-1">
             <div className="flex items-center gap-2 text-xs font-semibold text-purple-400 pb-1">
               <Link href="/setores/negocios?tab=TOOLS" className="hover:underline flex items-center gap-1">
                 <ArrowLeft className="w-3.5 h-3.5" /> Ferramentas de Negócios
@@ -420,7 +420,7 @@ export default function LeadSheetPage() {
             <PageHeader icon={FileSpreadsheet} title="Anotação e Triagem de Leads via Planilha" subtitle="Importe listas de prospecção em Excel/CSV, anote o plano de ação de cada lead e converta direto para a fase Reunião marcada do Funil SciTec." />
           </div>
 
-          <div className="flex items-center gap-3 shrink-0 flex-wrap">
+          <div className="flex items-center gap-3 flex-wrap">
             <Link
               href="/tools/lead-filter"
               className="px-4 py-2.5 rounded-xl bg-purple-900/60 hover:bg-purple-800/80 border border-purple-600/50 text-purple-200 font-bold text-xs flex items-center justify-center gap-2 shadow transition-all hover:scale-[1.02]"

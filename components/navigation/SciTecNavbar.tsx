@@ -187,9 +187,9 @@ export const SciTecNavbar: React.FC<SciTecNavbarProps> = ({
                     <Sparkles className="w-3 h-3 text-purple-400" /> SciTec jr. OS
                   </span>
                 </div>
-                <h1 title={pipeName || undefined} className="text-sm lg:text-base font-black text-white tracking-tight mt-0.5 truncate max-w-[140px] sm:max-w-[160px] 2xl:max-w-[260px]">
+                <p title={pipeName || undefined} className="text-sm lg:text-base font-black text-white tracking-tight mt-0.5 truncate max-w-[140px] sm:max-w-[160px] 2xl:max-w-[260px]">
                   {pipeName || 'Sistema Integrado da EJ'}
-                </h1>
+                </p>
               </div>
             </Link>
 

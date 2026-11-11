@@ -81,7 +81,7 @@ export const PageHeader: React.FC<{
         </span>
       )}
       <div className="min-w-0">
-        <h1 className="text-xl sm:text-2xl font-bold text-fg truncate">{title}</h1>
+        <h1 className="text-xl sm:text-2xl font-bold text-fg break-words sm:truncate">{title}</h1>
         {subtitle && <p className="text-sm text-fg-muted">{subtitle}</p>}
       </div>
     </div>
