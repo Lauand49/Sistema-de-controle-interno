@@ -342,7 +342,7 @@ SciTec jr. - Consultoria & Engenharia em Computação
       await refreshSavedProposals();
       if (data.card?.id) {
         toast.success(`Proposta salva e card criado na fase "${data.card.phase?.name || 'Proposta'}"!`, {
-          action: { label: 'Ver Funil', onClick: () => { window.location.href = `/?openCard=${data.card.id}`; } },
+          action: { label: 'Ver Funil', onClick: () => { window.location.href = `/pipe?openCard=${data.card.id}`; } },
         });
       } else {
         toast.success('Proposta salva. Configure um funil de vendas para também criar o card.');
@@ -1063,7 +1063,7 @@ SciTec jr. - Consultoria & Engenharia em Computação
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {proposal.cardId && (
-                      <Link href={`/?openCard=${proposal.cardId}`} className="text-xs font-semibold text-primary-soft hover:underline">
+                      <Link href={`/pipe?openCard=${proposal.cardId}`} className="text-xs font-semibold text-primary-soft hover:underline">
                         Abrir card
                       </Link>
                     )}

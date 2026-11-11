@@ -45,7 +45,7 @@ import { LoadingState, EmptyState, Badge } from '@/components/ui/Display';
 import { Field } from '@/components/ui/Field';
 import { PageHeader } from '@/components/ui/Display';
 import { Input, Select, Textarea } from '@/components/ui/Input';
-import { Button, IconButton } from '@/components/ui/Button';
+import { Button, IconButton, ButtonLink } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/Display';
 
 type TabType = 'TRIAGE' | 'MEETING';
@@ -1045,13 +1045,16 @@ export default function LeadSheetPage() {
                       )}
 
                       {lead.pipeCardId && (
-                        <Link
-                          href={`/?openCard=${lead.pipeCardId}`}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 rounded-xl shadow-md transition-transform hover:scale-105"
+                        <ButtonLink
+                          href={`/pipe?openCard=${encodeURIComponent(lead.pipeCardId)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          size="sm"
+                          icon={ExternalLink}
+                          aria-label={`Abrir ${lead.companyName} no funil (nova aba)`}
                         >
-                          <span>Abrir no Funil</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </Link>
+                          Abrir no Funil
+                        </ButtonLink>
                       )}
                     </div>
                   </div>

@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { Pipe, User } from '@/types';
 import { KanbanBoard } from '@/components/kanban/KanbanBoard';
 import { CreateCardModal } from '@/components/modals/CreateCardModal';
+import { ButtonLink } from '@/components/ui/Button';
 import { SciTecNavbar } from '@/components/navigation/SciTecNavbar';
 import { useProfile } from '@/contexts/ProfileContext';
 import {
@@ -17,7 +18,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { canEditUnit, unitName } from '@/lib/permissions';
-import { LoadingState } from '@/components/ui/Display';
+import { LoadingState, ErrorState } from '@/components/ui/Display';
 
 function DashboardContent() {
   const searchParams = useSearchParams();
@@ -27,6 +28,8 @@ function DashboardContent() {
   const [pipe, setPipe] = useState<Pipe | null>(null);
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
+  // ?openCard apontou para um card que não existe ou que esta pessoa não pode ver.
+  const [cardNotFound, setCardNotFound] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
@@ -49,7 +52,14 @@ function DashboardContent() {
       const usersData = await usersRes.json();
 
       if (pipesData && pipesData.length > 0) {
-        setPipe(pipesData[0]);
+        // Com ?openCard=<id>, mostra o funil que contém o card (não necessariamente o primeiro).
+        const withCard = openCardId
+          ? pipesData.find((p: Pipe) => p.phases.some((ph) => ph.cards.some((c) => c.id === openCardId)))
+          : null;
+        setPipe(withCard ?? pipesData[0]);
+        setCardNotFound(Boolean(openCardId) && !withCard);
+      } else {
+        setCardNotFound(Boolean(openCardId));
       }
       setUsers(usersData);
     } catch (err: any) {
@@ -185,6 +195,21 @@ function DashboardContent() {
 
       {/* Main Kanban Board */}
       <main className="flex-1">
+        {cardNotFound && !loading && (
+          <div className="px-4 md:px-6 pt-4">
+            <ErrorState
+              tone="warning"
+              title="Card não encontrado"
+              description="O card do link não existe mais ou você não tem acesso a ele. Exibindo o funil disponível."
+              action={
+                <ButtonLink href="/pipe" variant="secondary" size="sm">
+                  Fechar aviso
+                </ButtonLink>
+              }
+              className="p-4"
+            />
+          </div>
+        )}
         {loading && !pipe ? (
           <LoadingState label="Carregando processos SciTec jr.…" className="h-96" />
         ) : filteredPipe ? (
