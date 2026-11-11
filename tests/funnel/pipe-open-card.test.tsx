@@ -71,7 +71,8 @@ describe('links para o funil', () => {
       expect(readFileSync(f, 'utf8')).not.toContain('/?openCard');
     }
     const sheet = readFileSync('app/tools/lead-sheet/page.tsx', 'utf8');
-    const i = sheet.indexOf('Abrir no Funil</');
+    const i = sheet.indexOf('>\n                          Abrir no Funil');
+    expect(i).toBeGreaterThan(0);
     const tag = sheet.slice(sheet.lastIndexOf('<ButtonLink', i), i);
     expect(tag).toContain('/pipe?openCard=');
     expect(tag).toContain('target="_blank"');

@@ -193,6 +193,7 @@ Em Negócios → Ferramentas, o card **"Minerador de Leads"** substitui o placeh
 
 | 5 — Revisão de acesso | Revisão de acesso, dados e painéis; correção do laço de recarga ao deslogar | concluída na branch `etapa-5-revisao-acesso` (PR pendente; ver 8.6 e `docs/AUDITORIA-ACESSO.md`) |
 | 6 — Revisão de design | Unificação visual: tokens, `components/ui`, cabeçalho, kanban, modal do card, modais, emojis e cores | concluída na branch `etapa-6-design` (PR pendente; ver 8.7 e `docs/DESIGN.md`) |
+| 7 — Funil: Diagnóstico, PDF e janela do card | Regra de progresso no Diagnóstico (servidor), PDF da proposta, janela do card em duas colunas, "Abrir no Funil" | concluída na branch `etapa-7-funil-melhorias` (PR pendente; ver 8.8; a migração `20261111000000_card_attachments` precisa ser aplicada) |
 Cada etapa: branch própria a partir desta, PR para `main`, `npm run build` passando antes de entregar.
 
 ### 8.1 Registro da Etapa 0
@@ -411,6 +412,16 @@ Guia em `docs/DESIGN.md`, inventário em `docs/DESIGN-AUDITORIA.md`, roteiro de 
 - **Rodada 2:** menu com rótulos a partir de 1280px, padrão de página/estados em todas as telas, 13 modais em `Modal`, controles crus eliminados (guarda ampliada).
 - **Guarda:** `tests/ui/design-guard.test.ts`.
 - **Não verificado:** aparência no navegador (checklist para o dono); migração dos botões soltos para `Button` e dos badges/abas restantes (ver HANDOFF).
+
+### 8.8 Funil: Diagnóstico, PDF da proposta, janela do card e "Abrir no Funil"
+
+- **Diagnóstico (servidor).** Um card só avança além do Diagnóstico (Proposta, Fechado/Ganho...) se houver **progresso registrado**: todos os campos obrigatórios do Diagnóstico **e** ao menos **um campo do Diagnóstico preenchido** (texto só com espaços não conta). A regra (`evaluateDiagnosticGate`, `lib/validations.ts`) é aplicada em `PATCH /api/cards/[id]/move`, a única rota que muda a fase de um card, então vale para arrastar e soltar, janela do card e chamadas diretas. Também vale para quem **pula** a fase (Reunião → Proposta). Não vale para "Perdido" nem para movimentos para trás. Se o Diagnóstico não tem campos, a movimentação é recusada com a razão `NO_FIELDS` e a mensagem manda configurar um campo. A resposta 422 ganhou `diagnosticProgress` (fase, razão, campos) e a interface (modal de transição e janela do card) mostra o que falta. O fluxo de reunião (Reunião marcada → Diagnóstico, data da reunião) não mudou.
+- **Funil de vendas novo** (botão "Criar funil de vendas" em Negócios): nasce com os campos padrão, inclusive "Conclusões do Diagnóstico" (`POST /api/pipes` aceita `fields` por fase).
+- **PDF da proposta.** Não havia armazenamento de arquivos e o Cloud Run tem disco efêmero; por isso o PDF fica no Postgres, na tabela `CardAttachment` (coluna `BYTEA`, **um por card**, nunca em campo de texto), migração aditiva `20261111000000_card_attachments`. `GET/POST/DELETE /api/cards/[id]/attachment`: ver exige `canViewUnit` e anexar/substituir/remover exigem `canEditUnit` da unidade do card (o vínculo vem sempre do `id` da URL); o tipo é checado pelo **conteúdo** (`%PDF-`), limite de 10 MB (413), anexar só com o card na fase Proposta; download com `Content-Type: application/pdf`, `nosniff`, `Cache-Control: private, no-store` e CSP restritiva. Anexar e remover geram uma atividade no histórico do card. Armazenamento externo (bucket) fica como evolução se o volume crescer.
+- **Janela do card.** Dois blocos em telas grandes: à esquerda identificação, fase, responsável, descrição e campos da fase; à direita anexo da proposta e histórico (rolável). Em telas menores empilha. As abas foram trocadas por seções com títulos.
+- **Abrir no Funil.** O link usava `/?openCard=`, mas só `/pipe` lê o parâmetro. Agora abre `/pipe?openCard=<id>` em **nova aba** (`target="_blank"`, `rel="noopener noreferrer"`); `/pipe` mostra o funil que contém o card e o destaca/abre; card inexistente ou sem acesso mostra o aviso "Card não encontrado". Os links da precificação foram corrigidos igual.
+- **Fora do escopo / observado.** Criar um card diretamente numa fase posterior ao Diagnóstico continua permitido (é o caso do motor de precificação, que cria o card em Proposta); a regra vale para **movimentar**. Testes: `tests/funnel/*` (regra, anexo, `/pipe?openCard`) e `tests/ui/*`.
+- **Para usar:** aplique a migração (`npx prisma migrate deploy`) no banco; sem ela só o anexo de PDF falha.
 
 ---
 

@@ -5,6 +5,13 @@
 Atualizado ao fim dos ajustes pós-etapa 3 (T1–T6) e das correções da revisão (P1–P5). Leia junto com `docs/PLANO-INTEGRACAO.md` (seção 8.4 e 8.4.1) e `AGENTS.md`.
 
 
+## Etapa 7 — funil: Diagnóstico, PDF, janela do card (branch `etapa-7-funil-melhorias`)
+
+- Detalhes e decisões: `docs/PLANO-INTEGRACAO.md` seção 8.8. **Aplicar a migração `20261111000000_card_attachments`** (`npx prisma migrate deploy`) antes de usar o anexo.
+- Regra do Diagnóstico: `lib/validations.ts` (`evaluateDiagnosticGate`) + `app/api/cards/[id]/move/route.ts`. Anexo: `lib/card-attachment.ts` + `app/api/cards/[id]/attachment/route.ts` + `components/modals/CardAttachmentSection.tsx`.
+- Não verificado: aparência no navegador e upload real contra o Postgres (testes usam Prisma simulado). Pendente: criação direta de card em fase posterior ao Diagnóstico não passa pela regra (decisão do dono).
+
+
 ## Etapa 6 — revisão de design (branch `etapa-6-design`)
 
 - Guia: `docs/DESIGN.md`. Auditoria: `docs/DESIGN-AUDITORIA.md`. Conferência manual: `docs/DESIGN-CHECKLIST.md`. PR: `docs/PR-ETAPA-6.md`. Plano: seção 8.7.
