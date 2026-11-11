@@ -56,6 +56,7 @@ const world = vi.hoisted(() => ({
   phaseId: 'p1',
   writes: [] as string[],
   phases: [] as any[],
+  attachment: false,
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('@/auth', () => ({ auth: async () => ({ user: { id: 'u1' } }) }));
@@ -81,6 +82,7 @@ vi.mock('@/lib/prisma', () => {
     },
     field: { findMany: async ({ where }: any) => world.phases.flatMap((p) => p.fields).filter((f: any) => where.id.in.includes(f.id)) },
     cardFieldValue: { upsert: async () => { world.writes.push('value.upsert'); return {}; } },
+    cardAttachment: { findUnique: async () => (world.attachment ? { id: 'a1' } : null) },
     cardActivity: { create: async () => { world.writes.push('activity'); return {}; } },
   };
   return { prisma };

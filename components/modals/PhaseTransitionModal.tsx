@@ -1,206 +1,250 @@
 'use client';
-
-import React, { useState } from 'react';
-import { Card, Phase, Field } from '@/types';
-import { DynamicField } from '../ui/DynamicField';
-import {
-  X,
-  ArrowRight,
-  Sparkles,
-  Calendar,
-  Layers,
-  Cpu,
-} from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ArrowRight, CheckCircle2, FileText, RefreshCw, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
-import { Modal } from '@/components/ui/Modal';
-import { Button } from '@/components/ui/Button';
+import type { Card, Field, Phase } from '@/types';
+import { phaseKind } from '@/lib/funnel-gate';
+import { DynamicField } from '../ui/DynamicField';
+import { Modal } from '../ui/Modal';
+import { Button } from '../ui/Button';
+import { ErrorState, LoadingState } from '../ui/Display';
+import { CardAttachmentSection } from './CardAttachmentSection';
+
+/** Resposta da simulação/validação de `PATCH /api/cards/[id]/move` (ver lib/funnel-gate.ts). */
+interface Requirements {
+  message: string;
+  ready: boolean;
+  isConclusion: boolean;
+  requiredFields: Field[];
+  optionalFields: Field[];
+  attachment: { required: boolean; present: boolean };
+  diagnosticProgress: { phaseName: string; satisfied: boolean; reason: 'NO_FIELDS' | 'NONE_FILLED' | null; fields: Field[] } | null;
+}
 
 interface PhaseTransitionModalProps {
   card: Card;
   sourcePhase: Phase;
   targetPhase: Phase;
-  missingFields: Field[];
-  allTransitionFields?: Field[];
-  diagnosticProgress?: DiagnosticProgress | null;
   onClose: () => void;
-  onSuccess: () => void;
+  /** Valores digitados e ainda não salvos (ex.: na janela de detalhes); têm prioridade sobre os do card. */
+  initialValues?: Record<string, string>;
+  /** Recebe o card já movido (resposta do servidor). */
+  onSuccess: (updated: Card) => void;
 }
 
-/** Resposta 422 do servidor quando falta progresso no Diagnóstico (ver lib/validations.ts). */
-export interface DiagnosticProgress {
-  phaseId: string;
-  phaseName: string;
-  satisfied: boolean;
-  reason: 'NO_FIELDS' | 'NONE_FILLED' | null;
-  fields: Field[];
-}
+const filled = (v: string | undefined) => (v ?? '').trim() !== '';
 
-export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({
-  card,
-  sourcePhase,
-  targetPhase,
-  missingFields,
-  allTransitionFields = [],
-  diagnosticProgress = null,
-  onClose,
-  onSuccess,
-}) => {
-  // Use allTransitionFields if provided, otherwise missingFields
-  const baseFields = allTransitionFields.length > 0 ? allTransitionFields : missingFields;
-  // Progresso do Diagnóstico: mostra todos os campos da fase para registrar ao menos uma conclusão.
-  const needsProgress = !!diagnosticProgress && !diagnosticProgress.satisfied;
-  const fieldsToDisplay = needsProgress
-    ? [...baseFields, ...diagnosticProgress!.fields.filter((f) => !baseFields.some((b) => b.id === f.id))]
-    : baseFields;
-
-  // Initialize field values from card values
-  const [fieldValues, setFieldValues] = useState<Record<string, string>>(() => {
+/**
+ * Janela de movimentação de etapa. Pede os dados para concluir a etapa atual e/ou cumprir os requisitos do destino,
+ * separando obrigatórios e opcionais. O card só muda de etapa depois que o SERVIDOR aceita (valida de novo).
+ * Fechado/Ganho e Perdido são etapas de conclusão e sempre abrem esta janela.
+ */
+export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({ card, sourcePhase, targetPhase, initialValues, onClose, onSuccess }) => {
+  const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
+  const [req, setReq] = useState<Requirements | null>(null);
+  const [values, setValues] = useState<Record<string, string>>(() => {
     const initial: Record<string, string> = {};
-    if (card.values) {
-      for (const v of card.values) {
-        if (v.value !== null && v.value !== undefined) {
-          initial[v.fieldId] = v.value;
-        }
-      }
-    }
-    return initial;
+    for (const v of card.values ?? []) if (v.value !== null && v.value !== undefined) initial[v.fieldId] = v.value;
+    return { ...initial, ...(initialValues ?? {}) };
   });
+  const [hasAttachment, setHasAttachment] = useState(false);
+  const [showErrors, setShowErrors] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [validationErrors, setValidationErrors] = useState<string[]>(
-    missingFields.map((f) => f.id)
-  );
+  const kind = phaseKind(targetPhase.name);
+  const title =
+    kind === 'ganho' ? 'Concluir negócio: Fechado/Ganho' : kind === 'perdido' ? 'Registrar perda do negócio' : `Mover para ${targetPhase.name}`;
 
-  const handleFieldChange = (fieldId: string, val: string) => {
-    setFieldValues((prev) => ({ ...prev, [fieldId]: val }));
-    if (val && val.trim() !== '') {
-      setValidationErrors((prev) => prev.filter((id) => id !== fieldId));
-    }
-  };
-
-  const handleConfirmTransition = async () => {
-    // Client-side quick check
-    const stillMissing = fieldsToDisplay.filter((f) => {
-      if (!f.required) return false;
-      const val = fieldValues[f.id];
-      return val === undefined || val === null || val.trim() === '';
-    });
-
-    if (stillMissing.length > 0) {
-      setValidationErrors(stillMissing.map((f) => f.id));
-      toast.error('Preencha todos os campos obrigatórios para avançar de fase.');
-      return;
-    }
-    if (needsProgress && !diagnosticProgress!.fields.some((f) => (fieldValues[f.id] ?? '').trim() !== '')) {
-      toast.error(`Registre ao menos uma conclusão em "${diagnosticProgress!.phaseName}" para avançar.`);
-      return;
-    }
-
-    setIsSubmitting(true);
+  const load = useCallback(async () => {
+    setStatus('loading');
     try {
       const res = await fetch(`/api/cards/${card.id}/move`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          targetPhaseId: targetPhase.id,
-          fieldValues,
-        }),
+        body: JSON.stringify({ targetPhaseId: targetPhase.id, dryRun: true }),
       });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Não foi possível verificar os requisitos da etapa.');
+      setReq(data);
+      setHasAttachment(Boolean(data.attachment?.present));
+      setStatus('ready');
+    } catch (err: any) {
+      setServerError(err.message || 'Não foi possível verificar os requisitos da etapa.');
+      setStatus('error');
+    }
+  }, [card.id, targetPhase.id]);
 
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.message || 'Erro ao movimentar card.');
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const setValue = (id: string, v: string) => setValues((prev) => ({ ...prev, [id]: v }));
+
+  const missingRequired = (req?.requiredFields ?? []).filter((f) => !filled(values[f.id]));
+  const progress = req?.diagnosticProgress;
+  const progressMissing = !!progress && !progress.satisfied && !progress.fields.some((f) => filled(values[f.id]));
+  const attachmentMissing = !!req?.attachment.required && !hasAttachment;
+
+  const confirm = async () => {
+    if (!req) return;
+    setShowErrors(true);
+    setServerError(null);
+    if (missingRequired.length > 0) {
+      toast.error(`Preencha: ${missingRequired.map((f) => f.label).join(', ')}.`);
+      return;
+    }
+    if (progressMissing) {
+      toast.error(`Registre ao menos uma conclusão em "${progress!.phaseName}" para avançar.`);
+      return;
+    }
+    if (attachmentMissing) {
+      toast.error('Anexe o PDF da proposta para fechar o negócio.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const fieldValues: Record<string, string> = {};
+      for (const f of [...req.requiredFields, ...req.optionalFields, ...(progress?.fields ?? [])]) {
+        if (filled(values[f.id])) fieldValues[f.id] = values[f.id];
       }
-
-      toast.success(`Card avançado para "${targetPhase.name}" com sucesso!`);
-      onSuccess();
+      const res = await fetch(`/api/cards/${card.id}/move`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetPhaseId: targetPhase.id, fieldValues }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 422) {
+        // O servidor é a autoridade: mostra o que ele ainda exige e atualiza a lista.
+        setReq((prev) => (prev ? { ...prev, ...data } : prev));
+        setServerError(data.message || 'Ainda existem requisitos pendentes.');
+        return;
+      }
+      if (!res.ok) throw new Error(data.error || data.message || 'Erro ao movimentar o card.');
+      toast.success(`Card movido para "${targetPhase.name}".`);
+      onSuccess(data);
       onClose();
     } catch (err: any) {
-      toast.error(err.message || 'Erro ao concluir transição.');
+      setServerError(err.message || 'Erro ao movimentar o card.');
     } finally {
-      setIsSubmitting(false);
+      setSubmitting(false);
     }
   };
 
-  // Determine context message based on source/target
-  const isReuniaoToDiag =
-    (sourcePhase.order === 0 || sourcePhase.name.toLowerCase().includes('reunião')) &&
-    targetPhase.name.toLowerCase().includes('diagnóstico');
+  const confirmLabel =
+    kind === 'ganho' ? 'Salvar e fechar como ganho' : kind === 'perdido' ? 'Salvar e registrar perda' : `Salvar e mover para ${targetPhase.name}`;
 
-  const isDiagToProp =
-    sourcePhase.name.toLowerCase().includes('diagnóstico') &&
-    targetPhase.name.toLowerCase().includes('proposta');
+  const renderFields = (list: Field[]) => (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      {list.map((f) => (
+        <div key={f.id} className={f.type === 'TEXTAREA' ? 'md:col-span-2' : ''}>
+          <DynamicField
+            field={f}
+            value={values[f.id] || ''}
+            onChange={(v) => setValue(f.id, v)}
+            isMissing={showErrors && f.required && !filled(values[f.id])}
+            disabled={submitting}
+          />
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <Modal
-      title={card.title}
+      title={title}
       description={
         <span className="inline-flex flex-wrap items-center gap-2">
           <PhaseChip phase={sourcePhase} fallback="#0284c7" />
           <ArrowRight className="w-3.5 h-3.5 text-primary-soft" aria-label="para" />
           <PhaseChip phase={targetPhase} fallback="#7c3aed" />
+          <span className="text-fg-muted">· {card.title}</span>
         </span>
       }
       onClose={onClose}
+      size="lg"
       closeOnBackdrop={false}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={isSubmitting}>
+          <Button variant="ghost" icon={XCircle} onClick={onClose} disabled={submitting}>
             Cancelar
           </Button>
-          <Button icon={isSubmitting ? undefined : ArrowRight} onClick={handleConfirmTransition} loading={isSubmitting}>
-            {isSubmitting ? 'Avançando...' : `Confirmar & Avançar para ${targetPhase.name}`}
+          <Button icon={CheckCircle2} onClick={() => void confirm()} loading={submitting} disabled={status !== 'ready'}>
+            {submitting ? 'Salvando...' : confirmLabel}
           </Button>
         </>
       }
     >
-      <div className="space-y-4">
-        {/* Informative Context Banner */}
-        <div className="px-3 py-3 rounded-control bg-primary-subtle border border-primary/30 flex items-center gap-2.5 text-xs text-purple-200">
-          {isReuniaoToDiag ? (
-            <>
-              <Calendar className="w-4 h-4 text-purple-400 shrink-0" />
-              <span>
-                Para avançar para <strong>Diagnóstico</strong>, informe a data da reunião diagnóstica:
-              </span>
-            </>
-          ) : isDiagToProp ? (
-            <>
-              <Sparkles className="w-4 h-4 text-purple-400 shrink-0" />
-              <span>
-                Para avançar para <strong>Proposta</strong>, preencha as conclusões do Diagnóstico:
-              </span>
-            </>
-          ) : (
-            <>
-              <Layers className="w-4 h-4 text-purple-400 shrink-0" />
-              <span>
-                Preencha as pendências abaixo para avançar para <strong>{targetPhase.name}</strong>:
-              </span>
-            </>
+      {status === 'loading' && <LoadingState label="Verificando requisitos da etapa…" />}
+      {status === 'error' && (
+        <ErrorState
+          title="Não foi possível carregar os requisitos"
+          description={serverError ?? undefined}
+          action={
+            <Button variant="secondary" size="sm" icon={RefreshCw} onClick={() => void load()}>
+              Tentar novamente
+            </Button>
+          }
+        />
+      )}
+      {status === 'ready' && req && (
+        <div className="space-y-6">
+          {serverError && (
+            <p role="alert" className="text-sm rounded-control border border-danger/40 bg-danger-subtle text-danger-soft px-3 py-2">
+              {serverError}
+            </p>
+          )}
+          {progress && !progress.satisfied && (
+            <p role="alert" className="text-xs rounded-control border border-warning/40 bg-warning-subtle text-warning-soft px-3 py-2">
+              {progress.reason === 'NO_FIELDS'
+                ? `A fase "${progress.phaseName}" não tem campos configurados. Adicione um campo na fase antes de avançar.`
+                : `Falta registrar progresso em "${progress.phaseName}": preencha pelo menos um dos campos da fase.`}
+            </p>
+          )}
+
+          {req.requiredFields.length === 0 && req.optionalFields.length === 0 && !req.attachment.required && (
+            <p className="text-sm text-fg-muted">Não há nada a preencher. Confirme para mover o card.</p>
+          )}
+
+          {req.requiredFields.length > 0 && (
+            <section aria-labelledby="tr-required" className="space-y-3">
+              <h3 id="tr-required" className="text-xs font-bold uppercase tracking-wider text-fg-muted">
+                Campos obrigatórios{missingRequired.length > 0 ? ` (${missingRequired.length} pendentes)` : ' (completos)'}
+              </h3>
+              {renderFields(req.requiredFields)}
+            </section>
+          )}
+
+          {req.attachment.required && (
+            <section aria-labelledby="tr-attachment" className="space-y-3">
+              <h3 id="tr-attachment" className="text-xs font-bold uppercase tracking-wider text-fg-muted flex items-center gap-1.5">
+                <FileText className="w-4 h-4" aria-hidden="true" /> PDF da proposta (obrigatório)
+              </h3>
+              <CardAttachmentSection
+                cardId={card.id}
+                canEdit
+                inProposalPhase={phaseKind(sourcePhase.name) === 'proposta'}
+                onLoaded={setHasAttachment}
+              />
+              {showErrors && attachmentMissing && (
+                <p role="alert" className="text-xs text-danger-soft font-medium">
+                  Anexe o PDF da proposta para fechar o negócio
+                  {phaseKind(sourcePhase.name) === 'proposta' ? '.' : ' (o anexo é feito com o card na fase Proposta).'}
+                </p>
+              )}
+            </section>
+          )}
+
+          {req.optionalFields.length > 0 && (
+            <section aria-labelledby="tr-optional" className="space-y-3">
+              <h3 id="tr-optional" className="text-xs font-bold uppercase tracking-wider text-fg-muted">
+                Campos opcionais
+              </h3>
+              {renderFields(req.optionalFields)}
+            </section>
           )}
         </div>
-
-        {needsProgress && (
-          <p role="alert" className="text-xs rounded-control border border-warning/40 bg-warning-subtle text-warning-soft px-3 py-2">
-            {diagnosticProgress!.reason === 'NO_FIELDS'
-              ? `A fase "${diagnosticProgress!.phaseName}" não tem campos configurados. Adicione um campo na fase antes de avançar.`
-              : `Falta registrar progresso em "${diagnosticProgress!.phaseName}": preencha pelo menos um dos campos abaixo, além dos obrigatórios.`}
-          </p>
-        )}
-        <div className="space-y-4">
-          {fieldsToDisplay.map((field) => (
-            <div key={field.id} className="space-y-1">
-              <DynamicField
-                field={field}
-                value={fieldValues[field.id] || ''}
-                onChange={(val) => handleFieldChange(field.id, val)}
-                isMissing={validationErrors.includes(field.id)}
-              />
-            </div>
-          ))}
-        </div>
-      </div>
+      )}
     </Modal>
   );
 };
@@ -208,10 +252,7 @@ export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({
 function PhaseChip({ phase, fallback }: { phase: Phase; fallback: string }) {
   const color = phase.color || fallback;
   return (
-    <span
-      className="px-2.5 py-0.5 rounded-full text-[11px] font-bold border"
-      style={{ borderColor: color, color, backgroundColor: `${color}15` }}
-    >
+    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold border" style={{ borderColor: color, color, backgroundColor: `${color}15` }}>
       {phase.name}
     </span>
   );

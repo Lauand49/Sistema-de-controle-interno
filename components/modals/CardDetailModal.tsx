@@ -5,11 +5,12 @@ import Link from 'next/link';
 import { Card, Phase, User, Field } from '@/types';
 import { DynamicField } from '../ui/DynamicField';
 import { ActivityTimeline } from '../timeline/ActivityTimeline';
-import { Save, Trash2, AlertOctagon, ArrowRight, Sparkles, ExternalLink, ShieldAlert } from 'lucide-react';
+import { Save, Trash2, Sparkles, ExternalLink, ShieldAlert } from 'lucide-react';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
 import { Field as FormField } from '../ui/Field';
 import { Input, Select, Textarea } from '../ui/Input';
+import { PhaseTransitionModal } from './PhaseTransitionModal';
 import { CardAttachmentSection } from './CardAttachmentSection';
 import { isProposalPhaseName } from '@/lib/card-attachment';
 import { toast } from 'sonner';
@@ -20,8 +21,6 @@ interface CardDetailModalProps {
   users: User[];
   onClose: () => void;
   onCardUpdated: () => void;
-  missingFieldsForGate?: Field[];
-  targetPhaseGateName?: string;
   readOnly?: boolean;
 }
 
@@ -31,8 +30,6 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
   users,
   onClose,
   onCardUpdated,
-  missingFieldsForGate = [],
-  targetPhaseGateName = '',
   readOnly = false,
 }) => {
   if (!card) return null;
@@ -44,18 +41,8 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
   const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
   const [hasAttachment, setHasAttachment] = useState(false);
-  const [gateErrors, setGateErrors] = useState<Field[]>(missingFieldsForGate);
-  // Falta registrar progresso no Diagnóstico (nenhum campo preenchido): aviso mesmo sem campo obrigatório pendente.
-  const [gateProgress, setGateProgress] = useState<{ phaseName: string; fields: Field[] } | null>(null);
-  const [targetPhasePending, setTargetPhasePending] = useState<{ id: string; name: string } | null>(
-    targetPhaseGateName ? { id: '', name: targetPhaseGateName } : null
-  );
-  const [gateErrorMessage, setGateErrorMessage] = useState<string>(
-    targetPhaseGateName
-      ? `A transição para a fase "${targetPhaseGateName}" exige o preenchimento dos campos abaixo.`
-      : ''
-  );
-
+  // Mudar de etapa abre a janela de movimentação (PhaseTransitionModal); o servidor valida de novo.
+  const [transitionTarget, setTransitionTarget] = useState<Phase | null>(null);
   useEffect(() => {
     if (card) {
       setTitle(card.title || '');
@@ -73,16 +60,6 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
     }
   }, [card]);
 
-  useEffect(() => {
-    if (missingFieldsForGate && missingFieldsForGate.length > 0) {
-      setGateErrors(missingFieldsForGate);
-      if (targetPhaseGateName) {
-        setGateErrorMessage(
-          `Erro de Validação Phase Gate: Preencha os campos obrigatórios para avançar para a fase "${targetPhaseGateName}".`
-        );
-      }
-    }
-  }, [missingFieldsForGate, targetPhaseGateName]);
 
   const currentPhase = phases.find((p) => p.id === phaseId) || card.phase;
   const currentPhaseFields = currentPhase?.fields || [];
@@ -96,10 +73,6 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
 
   const handleFieldChange = (fieldId: string, val: string) => {
     setFieldValues((prev) => ({ ...prev, [fieldId]: val }));
-    // Remove from gate error highlight if user filled it
-    if (val && val.trim() !== '') {
-      setGateErrors((prev) => prev.filter((f) => f.id !== fieldId));
-    }
   };
 
   const handleSaveDetails = async () => {
@@ -127,55 +100,11 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
     }
   };
 
-  const handlePhaseChangeAttempt = async (newPhaseId: string) => {
-    if (newPhaseId === card.phaseId) {
-      setPhaseId(newPhaseId);
-      setGateErrors([]);
-      setTargetPhasePending(null);
-      return;
-    }
-
-    const targetPhaseObj = phases.find((p) => p.id === newPhaseId);
-    setIsSaving(true);
-
-    try {
-      const res = await fetch(`/api/cards/${card.id}/move`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          targetPhaseId: newPhaseId,
-          fieldValues,
-        }),
-      });
-
-      if (res.status === 422) {
-        const errorData = await res.json();
-        setGateErrors(errorData.missingFields || []);
-        setGateErrorMessage(errorData.message || 'Existem campos obrigatórios não preenchidos.');
-        setGateProgress(errorData.diagnosticProgress && !errorData.diagnosticProgress.satisfied ? errorData.diagnosticProgress : null);
-        setTargetPhasePending({ id: newPhaseId, name: targetPhaseObj?.name || '' });
-        setPhaseId(card.phaseId); // keep source phase fields accessible
-        toast.error('Preencha os campos obrigatórios da transição para avançar.');
-        return;
-      }
-
-      if (!res.ok) {
-        throw new Error('Erro ao mover card de fase.');
-      }
-
-      toast.success(`Card movido para "${targetPhaseObj?.name}" com sucesso!`);
-      setPhaseId(newPhaseId);
-      setGateErrors([]);
-      setGateProgress(null);
-      setTargetPhasePending(null);
-      onCardUpdated();
-    } catch (err: any) {
-      toast.error(err.message || 'Erro ao alterar fase.');
-    } finally {
-      setIsSaving(false);
-    }
+  const handlePhaseChangeAttempt = (newPhaseId: string) => {
+    if (newPhaseId === card.phaseId) return;
+    const target = phases.find((p) => p.id === newPhaseId);
+    if (target) setTransitionTarget(target);
   };
-
   const handleDeleteCard = async () => {
     if (!confirm(`Tem certeza que deseja excluir o card "${card.title}"?`)) return;
 
@@ -218,6 +147,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
   const requiredCount = currentPhaseFields.filter((f) => f.required).length;
 
   return (
+    <>
     <Modal title="Detalhes do card" description={card.title} onClose={onClose} size="2xl" footer={footer} closeOnBackdrop={false}>
       <div className="-mx-5 -mt-4">
         {/* Avisos (largura total) */}
@@ -246,36 +176,6 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
             </Link>
           </div>
         )}
-        {(gateErrors.length > 0 || gateProgress) && (
-          <div role="alert" className="bg-primary-subtle border-b border-primary/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-purple-200 text-sm">
-            <div className="flex items-start gap-3">
-              <AlertOctagon className="w-5 h-5 shrink-0 text-primary-soft mt-0.5" aria-hidden="true" />
-              <div>
-                <p className="font-bold">{gateErrorMessage || 'Pendências de Transição de Fase'}</p>
-                <p className="text-xs text-purple-200 mt-0.5">
-                  {gateErrors.length > 0 && (
-                    <>
-                      Preencha os seguintes campos obrigatórios:{' '}
-                      <span className="font-semibold text-white">{gateErrors.map((f) => f.label).join(', ')}</span>.{' '}
-                    </>
-                  )}
-                  {gateProgress && (
-                    <>
-                      Registre ao menos uma conclusão em <strong>{gateProgress.phaseName}</strong>: preencha pelo menos um dos
-                      campos da fase{gateProgress.fields.length === 0 ? ' (a fase ainda não tem campos; adicione um no quadro)' : ''}.
-                    </>
-                  )}
-                </p>
-              </div>
-            </div>
-            {targetPhasePending && targetPhasePending.id && (
-              <Button size="sm" icon={ArrowRight} onClick={() => handlePhaseChangeAttempt(targetPhasePending.id)} className="shrink-0">
-                Concluir Transição
-              </Button>
-            )}
-          </div>
-        )}
-
         <div className="px-5 pt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
           {/* Coluna principal: identificação, descrição e campos da fase */}
           <div className="space-y-6 min-w-0">
@@ -318,30 +218,6 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
               </FormField>
             </section>
 
-            {gateErrors.some((ge) => !currentPhaseFields.some((cpf) => cpf.id === ge.id)) && (
-              <section aria-label="Campos pendentes da transição" className="p-4 rounded-card bg-primary-subtle border border-primary/40 space-y-3">
-                <h3 className="text-xs font-bold text-primary-soft flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4" aria-hidden="true" />
-                  Campos pendentes para concluir a transição
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {gateErrors
-                    .filter((ge) => !currentPhaseFields.some((cpf) => cpf.id === ge.id))
-                    .map((field) => (
-                      <div key={field.id} className={field.type === 'TEXTAREA' ? 'md:col-span-2' : ''}>
-                        <DynamicField
-                          field={field}
-                          value={fieldValues[field.id] || ''}
-                          onChange={(val) => handleFieldChange(field.id, val)}
-                          isMissing={!fieldValues[field.id] || fieldValues[field.id].trim() === ''}
-                          disabled={readOnly}
-                        />
-                      </div>
-                    ))}
-                </div>
-              </section>
-            )}
-
             <section aria-labelledby="card-fields" className="space-y-4 border-t border-border pt-5">
               <div className="flex items-center justify-between gap-3">
                 <h3 id="card-fields" className="text-xs font-bold uppercase tracking-wider text-fg-muted truncate" title={currentPhase?.name}>
@@ -356,15 +232,14 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {currentPhaseFields.map((field) => {
-                    const isMissing = gateErrors.some((ge) => ge.id === field.id);
-                    const wide = field.type === 'TEXTAREA';
+                                        const wide = field.type === 'TEXTAREA';
                     return (
                       <div key={field.id} className={wide ? 'md:col-span-2' : ''}>
                         <DynamicField
                           field={field}
                           value={fieldValues[field.id] || ''}
                           onChange={(val) => handleFieldChange(field.id, val)}
-                          isMissing={isMissing}
+                          isMissing={false}
                           disabled={readOnly}
                         />
                       </div>
@@ -396,5 +271,20 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
         </div>
       </div>
     </Modal>
+    {transitionTarget && (
+      <PhaseTransitionModal
+        card={card}
+        sourcePhase={(card.phase as Phase) ?? phases.find((p) => p.id === card.phaseId)!}
+        initialValues={fieldValues}
+        targetPhase={transitionTarget}
+        onClose={() => setTransitionTarget(null)}
+        onSuccess={() => {
+          setPhaseId(transitionTarget.id);
+          setTransitionTarget(null);
+          onCardUpdated();
+        }}
+      />
+    )}
+    </>
   );
 };

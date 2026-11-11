@@ -47,6 +47,7 @@ import {
   MessageSquare,
   Pickaxe,
   LayoutDashboard,
+  ListChecks,
 } from 'lucide-react';
 import {
   canAssignLeads,
@@ -64,41 +65,11 @@ import { Badge, PageHeader, StatCard, EmptyState, LoadingState } from '@/compone
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Tabs, type TabItem } from '@/components/ui/Tabs';
 import { pluralize } from '@/lib/ui/format';
+import { SALES_TEMPLATE } from '@/lib/funnel-template';
 import { Input, Select } from '@/components/ui/Input';
 
 /** Fases do funil de vendas (a conversão de lead usa a primeira, "Reunião marcada"). */
-const SALES_PIPE_PHASES: PhaseDraft[] = [
-  {
-    name: 'Reunião marcada',
-    color: '#0284c7',
-    isFinal: false,
-    fields: [
-      { name: 'company_name', label: 'Nome da Empresa / Cliente', type: 'TEXT', required: true },
-      { name: 'meeting_date', label: 'Data da Reunião Diagnóstica', type: 'DATE', required: true },
-      { name: 'contact_person', label: 'Contato Principal (Decisor)', type: 'TEXT', required: true },
-    ],
-  },
-  {
-    name: 'Diagnóstico',
-    color: '#7c3aed',
-    isFinal: false,
-    // Para avançar é preciso preencher ao menos um destes campos (regra do servidor).
-    fields: [
-      { name: 'diagnostic_conclusions', label: 'Conclusões do Diagnóstico', type: 'TEXTAREA' },
-      { name: 'preliminary_scope', label: 'Escopo Preliminar Identificado', type: 'TEXTAREA' },
-      { name: 'main_pain', label: 'Dor Principal do Cliente', type: 'TEXTAREA' },
-      { name: 'budget', label: 'Orçamento Estimado (R$)', type: 'CURRENCY' },
-    ],
-  },
-  {
-    name: 'Proposta',
-    color: '#c026d3',
-    isFinal: false,
-    fields: [{ name: 'proposal_value', label: 'Valor Comercial da Proposta (R$)', type: 'CURRENCY' }],
-  },
-  { name: 'Fechado/Ganho', color: '#059669', isFinal: true },
-  { name: 'Perdido', color: '#e11d48', isFinal: true },
-];
+const SALES_PIPE_PHASES: PhaseDraft[] = SALES_TEMPLATE.map(({ name, color, isFinal, fields }) => ({ name, color, isFinal, fields }));
 
 export default function SectorWorkspacePage() {
   const params = useParams();
@@ -297,6 +268,20 @@ export default function SectorWorkspacePage() {
     }
   };
 
+  /** Completa o funil de vendas com os campos padrão de cada etapa (idempotente; não duplica campos). */
+  const handleApplyDefaultFields = async () => {
+    if (!activePipe) return;
+    try {
+      const res = await fetch(`/api/pipes/${activePipe.id}/default-fields`, { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Não foi possível aplicar os campos padrão.');
+      toast.success(data.added?.length ? `${data.added.length} campos padrão adicionados.` : 'O funil já tem todos os campos padrão.');
+      if (data.added?.length) fetchSectorData();
+    } catch (err: any) {
+      toast.error(err.message || 'Não foi possível aplicar os campos padrão.');
+    }
+  };
+
   const handleUpdateLeadAssignee = async (leadId: string, assignedTo: string | null) => {
     try {
       const res = await fetch(`/api/tools/leads/${leadId}`, {
@@ -492,6 +477,12 @@ export default function SectorWorkspacePage() {
             className="border-b-0 max-w-full"
             tabs={sectorTabs}
           />
+
+          {activeTab === 'KANBAN' && currentSector.code === 'NEGOCIOS' && canEditSector && activePipe && (
+            <Button variant="secondary" size="sm" icon={ListChecks} onClick={() => void handleApplyDefaultFields()} title="Adiciona ao funil os campos padrão de cada etapa que ainda não existem">
+              Aplicar campos padrão
+            </Button>
+          )}
 
           {/* Pipe Switcher (when in Kanban tab and there are multiple pipes) - For non-GENTE sectors */}
           {activeTab === 'KANBAN' && currentSector.code !== 'GENTE' && pipes.length > 1 && (

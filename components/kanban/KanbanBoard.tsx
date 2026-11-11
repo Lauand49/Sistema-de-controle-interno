@@ -22,7 +22,7 @@ import { KanbanCard } from './KanbanCard';
 import { CardDetailModal } from '../modals/CardDetailModal';
 import { CreateCardModal } from '../modals/CreateCardModal';
 import { CreateFieldModal } from '../modals/CreateFieldModal';
-import { PhaseTransitionModal, type DiagnosticProgress } from '../modals/PhaseTransitionModal';
+import { PhaseTransitionModal } from '../modals/PhaseTransitionModal';
 import { ClosedDealContractModal } from '../modals/ClosedDealContractModal';
 import { toast } from 'sonner';
 import { Check, ChevronsLeftRight } from 'lucide-react';
@@ -49,6 +49,12 @@ const collisionDetectionStrategy: CollisionDetection = (args) => {
     return rectCollisions;
   }
   return closestCorners(args);
+};
+
+/** Fase de ganho (Fechado/Ganho), que dispara a solicitação de contrato. */
+const isWonPhase = (p: Phase) => {
+  const n = p.name.toLowerCase();
+  return n.includes('fechado') || n.includes('ganho');
 };
 
 export const KanbanBoard: React.FC<KanbanBoardProps> = ({
@@ -83,14 +89,8 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
     card: Card;
     sourcePhase: Phase;
     targetPhase: Phase;
-    missingFields: Field[];
-    allTransitionFields: Field[];
-    diagnosticProgress?: DiagnosticProgress | null;
   } | null>(null);
 
-  // Phase Gate validation modal prompt state
-  const [missingFieldsForGate, setMissingFieldsForGate] = useState<Field[]>([]);
-  const [targetPhaseGateName, setTargetPhaseGateName] = useState<string>('');
   const [closedDealCard, setClosedDealCard] = useState<Card | null>(null);
 
   // Track if highlightCardId has already opened the modal once
@@ -190,6 +190,11 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
       return; // No phase change
     }
 
+    // Etapas de conclusão (Fechado/Ganho, Perdido): sempre abre a janela de conclusão; o card só muda depois dela.
+    if (targetPhase.isFinal) {
+      setTransitionGate({ card: draggedCard, sourcePhase, targetPhase });
+      return;
+    }
     // Save snapshot of previous state for rollback if server rejects 422
     const previousPhasesSnapshot = JSON.parse(JSON.stringify(phases));
 
@@ -221,22 +226,12 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
 
       if (res.status === 422) {
         // PHASE GATE REJECTION (HTTP 422)
-        const errorPayload = await res.json();
 
         // Revert optimistic UI change
         setPhases(previousPhasesSnapshot);
 
-        // Open focused Phase Transition Modal
-        const fullCard = await (await fetch(`/api/cards/${activeCardId}`)).json();
-        setTransitionGate({
-          card: fullCard,
-          sourcePhase,
-          targetPhase,
-          missingFields: errorPayload.missingFields || [],
-          allTransitionFields:
-            errorPayload.transitionRequiredFields || errorPayload.missingFields || [],
-          diagnosticProgress: errorPayload.diagnosticProgress ?? null,
-        });
+        // Abre a janela de movimentação com o que o servidor exige.
+        setTransitionGate({ card: draggedCard, sourcePhase, targetPhase });
         return;
       }
 
@@ -314,8 +309,6 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
               phase={phase}
               isFitMode={isFitMode}
               onCardClick={(card) => {
-                setMissingFieldsForGate([]);
-                setTargetPhaseGateName('');
                 setSelectedCard(card);
               }}
               onAddCardClick={(phaseId) => setCreateCardPhaseId(phaseId)}
@@ -343,13 +336,9 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
           card={selectedCard}
           phases={phases}
           users={users}
-          missingFieldsForGate={missingFieldsForGate}
-          targetPhaseGateName={targetPhaseGateName}
           readOnly={readOnly}
           onClose={() => {
             setSelectedCard(null);
-            setMissingFieldsForGate([]);
-            setTargetPhaseGateName('');
           }}
           onCardUpdated={() => {
             onRefresh();
@@ -391,11 +380,11 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
           card={transitionGate.card}
           sourcePhase={transitionGate.sourcePhase}
           targetPhase={transitionGate.targetPhase}
-          missingFields={transitionGate.missingFields}
-          allTransitionFields={transitionGate.allTransitionFields}
-          diagnosticProgress={transitionGate.diagnosticProgress}
           onClose={() => setTransitionGate(null)}
-          onSuccess={() => {
+          onSuccess={(updated) => {
+            if (isWonPhase(transitionGate.targetPhase) && (!pipe.department || pipe.department === 'NEGOCIOS')) {
+              setClosedDealCard(updated);
+            }
             setTransitionGate(null);
             onRefresh();
           }}
