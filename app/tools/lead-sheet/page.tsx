@@ -41,7 +41,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { canAssignLeads, canBeLeadAssignee, canUseNegociosTools } from '@/lib/permissions';
-import { LoadingState } from '@/components/ui/Display';
+import { LoadingState, EmptyState, Badge } from '@/components/ui/Display';
+import { Field } from '@/components/ui/Field';
 import { PageHeader } from '@/components/ui/Display';
 import { Input, Select, Textarea } from '@/components/ui/Input';
 import { Button, IconButton } from '@/components/ui/Button';
@@ -801,179 +802,130 @@ export default function LeadSheetPage() {
         {/* TAB 1: Leads em Triagem Ativa */}
         {activeTab === 'TRIAGE' && (
           <div className="space-y-4 animate-in fade-in duration-200">
-            <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[960px] text-left text-xs">
-                  <thead className="bg-slate-950/80 border-b border-slate-800 text-purple-300 font-bold uppercase tracking-wider">
-                    <tr>
-                      <th className="p-3.5">Empresa / Cliente</th>
-                      <th className="p-3.5">Contato & Info</th>
-                      <th className="p-3.5">Responsável</th>
-                      <th className="p-3.5">Segmento</th>
-                      <th className="p-3.5">Plano de Ação / Abordagem</th>
-                      <th className="p-3.5">Observações</th>
-                      <th className="p-3.5">Status</th>
-                      <th className="p-3.5 text-right">Ação / Funil SciTec</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-800/60 text-slate-200">
-                    {loading ? (
-                      <tr>
-                        <td colSpan={8} className="text-center py-12 text-slate-400 font-medium">
-                          <LoadingState label="Carregando lista de leads…" />
-                        </td>
-                      </tr>
-                    ) : triageLeads.length === 0 ? (
-                      <tr>
-                        <td colSpan={8} className="text-center py-12 text-slate-400 font-medium">
-                          <div className="max-w-md mx-auto space-y-2">
-                            <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
-                            <p className="font-bold text-white text-sm">Nenhum lead pendente nesta lista de triagem!</p>
-                            <p className="text-xs text-slate-400">
-                              Todos os leads foram convertidos em reuniões ou descartados. Importe uma nova planilha ou confira a aba "Reunião Marcada".
-                            </p>
-                          </div>
-                        </td>
-                      </tr>
-                    ) : (
-                      triageLeads.map((lead) => (
-                        <tr key={lead.id} className="hover:bg-slate-800/30 transition-colors">
-                          <td className="p-3.5 font-bold text-white max-w-[180px]">
-                            <div>{lead.companyName}</div>
-                            <span className="text-[11px] text-slate-400 font-normal">
-                              {new Date(lead.createdAt).toLocaleDateString('pt-BR')}
-                            </span>
-                          </td>
+            {loading ? (
+              <LoadingState label="Carregando lista de leads…" />
+            ) : triageLeads.length === 0 ? (
+              <EmptyState
+                icon={CheckCircle2}
+                title="Nenhum lead pendente nesta lista de triagem!"
+                description='Todos os leads foram convertidos em reuniões ou descartados. Importe uma nova planilha ou confira a aba "Reunião Marcada".'
+              />
+            ) : (
+              <ul className="space-y-3">
+                {triageLeads.map((lead) => (
+                  <li key={lead.id} className="rounded-card border border-border bg-surface-raised p-4 md:p-5 shadow-card space-y-4">
+                    {/* Cabeçalho do lead: empresa, segmento, status e ações */}
+                    <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                      <div className="min-w-0 space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-base font-bold text-fg break-words">{lead.companyName}</h3>
+                          {lead.segment && <Badge tone="primary">{lead.segment}</Badge>}
+                        </div>
+                        <p className="text-xs text-fg-muted">
+                          Importado em {new Date(lead.createdAt).toLocaleDateString('pt-BR')}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                          <span className="text-fg">
+                            <span className="text-fg-muted">Contato: </span>
+                            <span className="font-semibold">{lead.contactName || 'Sem nome'}</span>
+                          </span>
+                          <span className="text-primary-soft break-all">{lead.contactInfo || '-'}</span>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+                        <Select
+                          value={lead.status}
+                          disabled={!canManageLeads}
+                          aria-label={`Status de ${lead.companyName}`}
+                          onChange={(e) => {
+                            const newStatus = e.target.value as LeadProspectStatus;
+                            if (newStatus === 'DISCARDED') {
+                              handleDiscardLead(lead.id);
+                            } else {
+                              handleUpdateLead(lead.id, { status: newStatus });
+                            }
+                          }}
+                          className={`w-40 font-bold ${
+                            lead.status === 'IN_PROGRESS' ? 'text-primary-soft border-primary/60' : 'text-warning-soft border-warning/50'
+                          }`}
+                        >
+                          <option value="PENDING">Pendente</option>
+                          <option value="IN_PROGRESS">Em Triagem</option>
+                          <option value="DISCARDED">Descartado</option>
+                        </Select>
+                        {!canManageLeads ? (
+                          <Badge>Somente Leitura</Badge>
+                        ) : (
+                          <>
+                            <Button size="sm" onClick={() => setConvertingLead(lead)} title="Agendar reunião e criar Card no Funil de Vendas">
+                              <Zap className="w-3.5 h-3.5 text-yellow-300" aria-hidden="true" /> Converter p/ Card
+                            </Button>
+                            <IconButton variant="danger-ghost" icon={Ban} onClick={() => handleDiscardLead(lead.id)} aria-label="Descartar lead (mover para lista escondida)" />
+                            <IconButton variant="danger-ghost" icon={Trash2} onClick={() => handleDeleteLead(lead.id)} aria-label="Excluir permanentemente" />
+                          </>
+                        )}
+                      </div>
+                    </div>
 
-                          <td className="p-3.5 text-slate-300 max-w-[160px]">
-                            <div className="font-semibold text-slate-200">{lead.contactName || 'Sem nome'}</div>
-                            <div className="text-[11px] text-purple-300/80 truncate">{lead.contactInfo || '-'}</div>
-                          </td>
-
-                          {/* Member Assignment (Responsável) - Restrito a Negócios & Presidência */}
-                          <td className="p-3.5 min-w-[150px]">
-                            <Select
-                              value={lead.assignedTo || ''}
-                              onChange={(e) => {
-                                const val = e.target.value || null;
-                                handleUpdateLead(lead.id, { assignedTo: val });
-                              }}
-                              disabled={!canChangeAssignee(lead)}
-                              aria-label={`Responsável por ${lead.companyName}`}
-                              className="w-full disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                              <option value="">Não atribuído</option>
-                              <optgroup label="Equipe de Negócios">
-                                {assignOptionsFor(lead, negociosUsers).map((u) => (
-                                  <option key={u.id} value={u.id}>
-                                    {u.name} ({getUserCargoTitle(u)})
-                                  </option>
-                                ))}
-                              </optgroup>
-                              {assignOptionsFor(lead, presidenciaUsers).length > 0 && (
-                                <optgroup label="Presidência">
-                                  {assignOptionsFor(lead, presidenciaUsers).map((u) => (
-                                    <option key={u.id} value={u.id}>
-                                      {u.name} ({getUserCargoTitle(u)})
-                                    </option>
-                                  ))}
-                                </optgroup>
-                              )}
-                            </Select>
-                          </td>
-
-                          <td className="p-3.5 text-slate-400 font-medium">
-                            {lead.segment ? (
-                              <span className="px-2 py-0.5 rounded bg-slate-800 text-purple-300 font-semibold text-[11px]">
-                                {lead.segment}
-                              </span>
-                            ) : (
-                              '-'
-                            )}
-                          </td>
-
-                          {/* Editable Action Plan */}
-                          <td className="p-3.5 min-w-[220px]">
-                            <Textarea
-                              rows={2}
-                              defaultValue={lead.actionPlan}
-                              disabled={!canManageLeads}
-                              onBlur={(e) => {
-                                if (e.target.value !== lead.actionPlan) {
-                                  handleUpdateLead(lead.id, { actionPlan: e.target.value });
-                                }
-                              }}
-                              placeholder={canManageLeads ? "Digite o plano de abordagem..." : "Sem plano de abordagem definido"}
-                              className="w-full disabled:opacity-60 disabled:cursor-not-allowed"
-                            />
-                          </td>
-
-                          {/* Editable Notes */}
-                          <td className="p-3.5 min-w-[180px]">
-                            <Textarea
-                              rows={2}
-                              defaultValue={lead.notes || ''}
-                              disabled={!canManageLeads}
-                              onBlur={(e) => {
-                                if (e.target.value !== (lead.notes || '')) {
-                                  handleUpdateLead(lead.id, { notes: e.target.value });
-                                }
-                              }}
-                              placeholder={canManageLeads ? "Anotações livres..." : "Nenhuma anotação"}
-                              className="w-full disabled:opacity-60 disabled:cursor-not-allowed"
-                            />
-                          </td>
-
-                          {/* Status Dropdown */}
-                          <td className="p-3.5">
-                            <Select
-                              value={lead.status}
-                              disabled={!canManageLeads}
-                              onChange={(e) => {
-                                const newStatus = e.target.value as LeadProspectStatus;
-                                if (newStatus === 'DISCARDED') {
-                                  handleDiscardLead(lead.id);
-                                } else {
-                                  handleUpdateLead(lead.id, { status: newStatus });
-                                }
-                              }}
-                              className={`text-xs font-bold px-2.5 py-1 rounded-lg border disabled:opacity-50 disabled:cursor-not-allowed ${
-                                lead.status === 'IN_PROGRESS'
-                                  ? 'bg-purple-950/60 text-purple-300 border-purple-800'
-                                  : 'bg-amber-950/60 text-amber-300 border-amber-800'
-                              }`}
-                            >
-                              <option value="PENDING">Pendente</option>
-                              <option value="IN_PROGRESS">Em Triagem</option>
-                              <option value="DISCARDED">Descartado</option>
-                            </Select>
-                          </td>
-
-                          {/* Action: Convert or Discard */}
-                          <td className="p-3.5 text-right">
-                            {!canManageLeads ? (
-                              <span className="text-[11px] text-slate-400 italic px-2 py-1 bg-slate-900/60 rounded-lg border border-slate-800/60">
-                                Somente Leitura
-                              </span>
-                            ) : (
-                              <div className="flex items-center justify-end gap-2">
-                                <Button size="sm" onClick={() => setConvertingLead(lead)} title="Agendar reunião e criar Card no Funil de Vendas">
-                                  <Zap className="w-3.5 h-3.5 text-yellow-300" /> Converter p/ Card
-                                </Button>
-
-                                <IconButton variant="danger-ghost" icon={Ban} onClick={() => handleDiscardLead(lead.id)} aria-label="Descartar lead (mover para lista escondida)" />
-
-                                <IconButton variant="danger-ghost" icon={Trash2} onClick={() => handleDeleteLead(lead.id)} aria-label="Excluir permanentemente" />
-                              </div>
-                            )}
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+                    {/* Atributos editáveis */}
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                      <Field label="Responsável">
+                        <Select
+                          value={lead.assignedTo || ''}
+                          onChange={(e) => {
+                            const val = e.target.value || null;
+                            handleUpdateLead(lead.id, { assignedTo: val });
+                          }}
+                          disabled={!canChangeAssignee(lead)}
+                        >
+                          <option value="">Não atribuído</option>
+                          <optgroup label="Equipe de Negócios">
+                            {assignOptionsFor(lead, negociosUsers).map((u) => (
+                              <option key={u.id} value={u.id}>
+                                {u.name} ({getUserCargoTitle(u)})
+                              </option>
+                            ))}
+                          </optgroup>
+                          {assignOptionsFor(lead, presidenciaUsers).length > 0 && (
+                            <optgroup label="Presidência">
+                              {assignOptionsFor(lead, presidenciaUsers).map((u) => (
+                                <option key={u.id} value={u.id}>
+                                  {u.name} ({getUserCargoTitle(u)})
+                                </option>
+                              ))}
+                            </optgroup>
+                          )}
+                        </Select>
+                      </Field>
+                      <Field label="Plano de ação / abordagem">
+                        <Textarea
+                          defaultValue={lead.actionPlan}
+                          disabled={!canManageLeads}
+                          onBlur={(e) => {
+                            if (e.target.value !== lead.actionPlan) {
+                              handleUpdateLead(lead.id, { actionPlan: e.target.value });
+                            }
+                          }}
+                          placeholder={canManageLeads ? 'Digite o plano de abordagem...' : 'Sem plano de abordagem definido'}
+                        />
+                      </Field>
+                      <Field label="Observações">
+                        <Textarea
+                          defaultValue={lead.notes || ''}
+                          disabled={!canManageLeads}
+                          onBlur={(e) => {
+                            if (e.target.value !== (lead.notes || '')) {
+                              handleUpdateLead(lead.id, { notes: e.target.value });
+                            }
+                          }}
+                          placeholder={canManageLeads ? 'Anotações livres...' : 'Nenhuma anotação'}
+                        />
+                      </Field>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
 
