@@ -48,7 +48,7 @@ const PDF = Buffer.from('%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF');
 const upload = async (name: string, bytes: Buffer | string, type = 'application/pdf', cardId = 'c1') => {
   const { POST } = await import('@/app/api/cards/[id]/attachment/route');
   const form = new FormData();
-  form.append('file', new File([bytes], name, { type }));
+  form.append('file', new File([typeof bytes === 'string' ? bytes : new Uint8Array(bytes)], name, { type }));
   const res = await POST(new Request('http://x', { method: 'POST', body: form }), { params: { id: cardId } });
   return { status: res.status, body: (await res.json()) as any };
 };
