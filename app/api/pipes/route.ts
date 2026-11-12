@@ -70,7 +70,7 @@ export const POST = withAuth(async (request, { actor }) => {
       ? phases.map((p: any, idx: number) => ({
         name: String(p.name || `Fase ${idx + 1}`),
         order: p.order !== undefined ? Number(p.order) : idx,
-        color: p.color || '#0f766e',
+        color: p.color || '#7546e0',
         isFinal: Boolean(p.isFinal),
         ...(Array.isArray(p.fields) && p.fields.length > 0
           ? {

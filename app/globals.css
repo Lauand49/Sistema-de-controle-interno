@@ -28,13 +28,23 @@
   --fg-muted: 86 98 112; /* #566270 */
   --fg-subtle: 120 130 143; /* #78828f — só desabilitado/placeholder */
 
-  /* Ação primária (teal) e foco */
-  --primary: 15 118 110; /* #0f766e */
-  --primary-hover: 17 94 89; /* #115e59 */
-  --primary-soft: 15 107 100; /* #0f6b64 */
-  --primary-subtle: 225 242 240; /* #e1f2f0 */
-  --primary-foreground: 255 255 255;
-  --focus: 13 148 136; /* #0d9488 */
+  /*
+   * ROXO DA MARCA SciTec jr. (refinado, sem neon). Tokens próprios da marca; `--primary*` apontam para eles
+   * e são o que as telas usam em ação primária, foco, seleção, links e estados ativos.
+   * Claro: roxo profundo. Escuro: violeta legível e contido (veja o .dark).
+   */
+  --brand: 109 40 217; /* #6d28d9 */
+  --brand-hover: 91 33 182; /* #5b21b6 */
+  --brand-soft: 91 33 182; /* texto/link/ícone de destaque */
+  --brand-subtle: 242 237 252; /* #f2edfc — seleção e realce discreto */
+  --brand-foreground: 255 255 255;
+  --brand-focus: 124 58 237; /* #7c3aed */
+  --primary: var(--brand);
+  --primary-hover: var(--brand-hover);
+  --primary-soft: var(--brand-soft);
+  --primary-subtle: var(--brand-subtle);
+  --primary-foreground: var(--brand-foreground);
+  --focus: var(--brand-focus);
 
   /* Estados semânticos */
   --success: 21 128 61;
@@ -50,10 +60,10 @@
   --info-soft: 7 89 133;
   --info-subtle: 225 240 250;
 
-  /* Departamentos (identidade; nenhum é teal para não competir com a ação primária) */
-  --dept-neg: 79 91 181;
-  --dept-neg-soft: 63 72 168;
-  --dept-neg-subtle: 232 233 248;
+  /* Departamentos (identidade; nenhum é violeta, para não competir com o roxo da marca) */
+  --dept-neg: 14 116 144;
+  --dept-neg-soft: 14 94 117;
+  --dept-neg-subtle: 224 242 247;
   --dept-adm: 43 108 176;
   --dept-adm-soft: 35 79 143;
   --dept-adm-subtle: 228 238 249;
@@ -65,8 +75,8 @@
   --dept-midias-subtle: 249 230 241;
 
   /* Gráficos e dados */
-  --chart-1: 15 118 110;
-  --chart-2: 79 91 181;
+  --chart-1: 109 40 217;
+  --chart-2: 14 116 144;
   --chart-3: 202 138 4;
   --chart-4: 190 70 100;
   --chart-5: 14 116 168;
@@ -95,12 +105,18 @@
   --fg-muted: 154 163 174; /* #9aa3ae */
   --fg-subtle: 120 129 141; /* #78818d */
 
-  --primary: 15 118 110;
-  --primary-hover: 11 106 98;
-  --primary-soft: 95 211 198; /* #5fd3c6 */
-  --primary-subtle: 22 48 47; /* #16302f */
-  --primary-foreground: 255 255 255;
-  --focus: 95 211 198;
+  --brand: 117 70 224; /* #7546e0 — violeta contido, sem neon */
+  --brand-hover: 99 56 200; /* #6338c8 */
+  --brand-soft: 190 170 250; /* #beaafa — texto/link/ícone sobre grafite */
+  --brand-subtle: 38 32 66; /* #262042 — seleção e realce discreto */
+  --brand-foreground: 255 255 255;
+  --brand-focus: 167 139 250; /* #a78bfa */
+  --primary: var(--brand);
+  --primary-hover: var(--brand-hover);
+  --primary-soft: var(--brand-soft);
+  --primary-subtle: var(--brand-subtle);
+  --primary-foreground: var(--brand-foreground);
+  --focus: var(--brand-focus);
 
   --success: 21 128 61;
   --success-soft: 123 216 164;
@@ -115,9 +131,9 @@
   --info-soft: 124 196 236;
   --info-subtle: 18 40 58;
 
-  --dept-neg: 91 100 201;
-  --dept-neg-soft: 163 169 238;
-  --dept-neg-subtle: 30 32 55;
+  --dept-neg: 20 124 154;
+  --dept-neg-soft: 112 200 226;
+  --dept-neg-subtle: 16 38 48;
   --dept-adm: 54 112 186;
   --dept-adm-soft: 141 184 236;
   --dept-adm-subtle: 22 37 54;
@@ -128,8 +144,8 @@
   --dept-midias-soft: 231 154 200;
   --dept-midias-subtle: 44 23 38;
 
-  --chart-1: 45 190 175;
-  --chart-2: 129 140 235;
+  --chart-1: 160 132 245;
+  --chart-2: 80 175 205;
   --chart-3: 230 175 60;
   --chart-4: 235 120 150;
   --chart-5: 80 175 230;

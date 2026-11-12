@@ -194,7 +194,7 @@ Em Negócios → Ferramentas, o card **"Minerador de Leads"** substitui o placeh
 | 5 — Revisão de acesso | Revisão de acesso, dados e painéis; correção do laço de recarga ao deslogar | concluída na branch `etapa-5-revisao-acesso` (PR pendente; ver 8.6 e `docs/AUDITORIA-ACESSO.md`) |
 | 6 — Revisão de design | Unificação visual: tokens, `components/ui`, cabeçalho, kanban, modal do card, modais, emojis e cores | concluída na branch `etapa-6-design` (PR pendente; ver 8.7 e `docs/DESIGN.md`) |
 | 7 — Funil: Diagnóstico, PDF e janela do card | Regra de progresso no Diagnóstico (servidor), PDF da proposta lido por IA (sugestões revisáveis), janela do card em duas colunas, etapas empilhadas na vertical, "Abrir no Funil" | concluída na branch `etapa-7-funil-melhorias` (PR pendente; ver 8.8; a migração `20261111000000_card_attachments` precisa ser aplicada) |
-| 8 — Reestruturação visual | Tema claro/escuro/sistema, tokens semânticos, interface sóbria (teal discreto), guarda de design ampliada | concluída na branch `etapa-7-funil-melhorias` (PR pendente; ver 8.9 e `docs/DESIGN.md`) |
+| 8 — Reestruturação visual | Tema claro/escuro/sistema, tokens semânticos, interface sóbria com o roxo da marca refinado, guarda de design ampliada | concluída na branch `etapa-7-funil-melhorias` (PR pendente; ver 8.9 e `docs/DESIGN.md`) |
 Cada etapa: branch própria a partir desta, PR para `main`, `npm run build` passando antes de entregar.
 
 ### 8.1 Registro da Etapa 0
@@ -453,7 +453,7 @@ Spec em `.kiro/specs/funil-negocios/`. Sem migração nova (usa `CardAttachment`
 
 Guia em `docs/DESIGN.md`. Só apresentação: nenhuma rota de API, permissão, schema ou formato de dado mudou; **sem migração**.
 
-- **Direção.** Superfícies neutras (grafite no escuro, cinza claro com cartões brancos no claro), teal discreto só para ação primária, foco e seleção, cores semânticas para estados e cores próprias dos departamentos (indigo, azul, laranja, magenta; nenhuma é teal). Sem gradientes, brilhos, vidro ou sombras fortes.
+- **Direção.** Superfícies neutras (grafite no escuro, cinza claro com cartões brancos no claro), o roxo da marca (profundo no claro, violeta contido no escuro) só para ação primária, foco, seleção, links e estados ativos, cores semânticas para estados e cores próprias dos departamentos (petróleo, azul, laranja, magenta; nenhuma é violeta). Sem gradientes, brilhos, vidro ou sombras fortes.
 - **Tokens.** Variáveis CSS em `app/globals.css` (`:root` e `.dark`) expostas em `tailwind.config.js`. As telas não usam mais cores da paleta do Tailwind (migradas ~2.660 ocorrências em 93 arquivos e depois ajustadas à mão onde o papel da cor mudou: navbar, funil, departamentos, estados).
 - **Tema.** Preferência `light` | `dark` | sistema em `localStorage` (`scitec-theme`), script no `<head>` para não piscar, `ThemeProvider`, seletor no menu do perfil e no login, toasts acompanham o tema. Por dispositivo; sem banco.
 - **Guarda.** `tests/ui/design-guard.test.ts` falha com paleta crua, branco/preto, hex em classe, gradiente fora da exceção e efeitos antigos; `tests/ui/theme-tokens.test.ts` confere os contrastes dos dois temas; `tests/ui/theme.test.tsx` cobre persistência, modo sistema e o script.

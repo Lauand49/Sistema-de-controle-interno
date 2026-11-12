@@ -369,7 +369,7 @@ export const SectorTaskBoard: React.FC<SectorTaskBoardProps> = ({
                                     task.assignee.avatar ||
                                     `https://ui-avatars.com/api/?name=${encodeURIComponent(
                                       task.assignee.name
-                                    )}&background=0f766e&color=fff`
+                                    )}&background=6d28d9&color=fff`
                                   }
                                   alt={task.assignee.name}
                                   className="w-4 h-4 rounded-full object-cover"

@@ -121,6 +121,12 @@ describe('guarda de design', () => {
     }
   });
 
+  it('o roxo é a identidade: --primary* aponta para --brand* (a matiz violeta é conferida em theme-tokens.test.ts)', () => {
+    const css = readFileSync('app/globals.css', 'utf8');
+    for (const k of ['', '-hover', '-soft', '-subtle', '-foreground']) {
+      expect(css).toContain(`--primary${k}: var(--brand${k});`);
+    }
+  });
   it('o tema é decidido pela preferência (script no <head>), não fixo no <html>', () => {
     const layout = readFileSync('app/layout.tsx', 'utf8');
     expect(layout).toContain('THEME_INIT_SCRIPT');

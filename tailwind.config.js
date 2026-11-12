@@ -27,7 +27,7 @@ module.exports = {
         },
         border: { DEFAULT: v('border'), strong: v('border-strong'), control: v('border-control') },
         fg: { DEFAULT: v('fg'), muted: v('fg-muted'), subtle: v('fg-subtle') },
-        // Ação primária, foco e seleção (teal discreto). Não é cor de departamento.
+        // Ação primária, foco, seleção, links e estados ativos: o ROXO DA MARCA SciTec jr. (refinado). Não é cor de departamento.
         primary: {
           DEFAULT: v('primary'),
           hover: v('primary-hover'),
@@ -49,6 +49,8 @@ module.exports = {
         },
         // Séries de gráficos e dados (categóricas, legíveis nos dois temas).
         chart: { 1: v('chart-1'), 2: v('chart-2'), 3: v('chart-3'), 4: v('chart-4'), 5: v('chart-5'), 6: v('chart-6') },
+        // Alias explícito do roxo de marca (mesmos valores de `primary`).
+        brand: { DEFAULT: v('brand'), hover: v('brand-hover'), soft: v('brand-soft'), subtle: v('brand-subtle') },
         scrim: v('scrim'), // fundo atrás de modais
         muted: v('fg-muted'),
       },

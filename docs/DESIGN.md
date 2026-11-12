@@ -1,5 +1,5 @@
 # Guia de design — SciTec Jr. OS
-Identidade: interface sóbria de sistema interno (CRM, leads, tarefas, painéis), com **tema claro e tema escuro**, ícones `lucide-react`, toasts `sonner` e cantos moderados (`rounded-card` 12px, `rounded-control` 8px). Cinzas neutros (grafite no escuro, cinza claro suave no claro), **uma única cor de destaque (teal)** para ação primária, foco e seleção, e cores semânticas consistentes para estados.
+Identidade: interface sóbria de sistema interno (CRM, leads, tarefas, painéis), com **tema claro e tema escuro**, ícones `lucide-react`, toasts `sonner` e cantos moderados (`rounded-card` 12px, `rounded-control` 8px). Cinzas neutros (grafite no escuro, cinza claro suave no claro) e **o roxo como cor principal da marca SciTec jr.**, em versão refinada e sem neon: roxo profundo no tema claro e violeta contido no escuro. O roxo vale para ação primária, foco, seleção, links e estados ativos; o resto da tela é neutro. Cores semânticas consistentes para estados.
 
 ## Tema (claro, escuro, sistema)
 - Três opções: **Claro**, **Escuro** e **Usar configuração do sistema**. Seletor: `components/ui/ThemeSelector.tsx`, no menu do perfil (navbar) e na tela de login.
@@ -19,17 +19,19 @@ Definidos como variáveis CSS em `app/globals.css` (`:root` = claro, `.dark` = e
 | `bg-surface-hover` | hover e item selecionado neutro; `bg-surface-input` = fundo de campos |
 | `border-border` / `border-border-strong` / `border-border-control` | divisórias / ênfase / borda de campos (3:1) |
 | `text-fg` / `text-fg-muted` / `text-fg-subtle` | texto principal / secundário / só desabilitado e placeholder |
-| `bg-primary`, `hover:bg-primary-hover`, `text-primary-foreground` | ação primária (teal). No máximo uma por tela/modal |
-| `text-primary-soft`, `bg-primary-subtle` | texto de destaque, item selecionado/aba ativa |
+| `bg-primary`, `hover:bg-primary-hover`, `text-primary-foreground` | ação primária: **roxo da marca** (claro `#6d28d9`, escuro `#7546e0`). No máximo uma por tela/modal |
+| `text-primary-soft`, `bg-primary-subtle` | links, texto de destaque, aba ativa, seleção (claro `#5b21b6` / `#f2edfc`; escuro `#beaafa` / `#262042`) |
 | `ring-focus` | anel de foco (`focus-visible:ring-2 ring-focus`) |
 | `success`, `warning`, `danger`, `info` com `DEFAULT` / `-soft` / `-subtle` | sólido (texto branco) / texto e ícone / fundo suave |
 | `dept-neg`, `dept-adm`, `dept-gente`, `dept-midias` com `-soft` / `-subtle` | identidade de departamento (nunca para ação primária) |
+| `brand`, `brand-hover`, `brand-soft`, `brand-subtle` | tokens próprios do roxo da marca (`--brand*` em `globals.css`); `primary*` é o alias que as telas usam |
 | `chart-1` a `chart-6` | séries de gráficos e dados |
 | `bg-scrim/70` | fundo atrás de modais |
 | `shadow-card`, `shadow-overlay` | elevação discreta / menus e modais |
 ## Regras de uso das cores
 - **Só tokens.** Nada de `slate-*`, `purple-*`, `bg-white`, `text-black`, hex em `className`, `dark:` solto. A guarda (`tests/ui/design-guard.test.ts`) falha.
-- **Teal é só ação, foco e seleção.** Departamento usa `dept-*`; estado usa `success`/`warning`/`danger`/`info`; o restante é neutro.
+- **O roxo é a identidade da SciTec jr. e é só ação, foco, seleção, links e estado ativo.** Nunca em grandes áreas: fundos, cards e tabelas são neutros (no máximo `bg-primary-subtle` em item selecionado). Teal e verde **não** substituem o roxo: verde é `success`; departamento usa `dept-*` (nenhum violeta); estado usa `success`/`warning`/`danger`/`info`.
+- **Sem neon:** gradiente, brilho e sombra colorida só em caso pontual e justificado; o padrão é cor sólida e sombra neutra discreta.
 - **Nunca só cor:** estado vem com texto ou ícone (selo "Obrigatório", ícone de alerta, rótulo "pendentes").
 - **Sem enfeite:** sem gradientes (exceção: degradê que indica mais cards na faixa do funil), brilhos, vidro/blur, sombras fortes. Elevação é a diferença entre as superfícies.
 - Contrastes verificados por teste (`tests/ui/theme-tokens.test.ts`): texto 4,5:1 em todas as superfícies, `soft` sobre `subtle` 4,5:1, branco sobre sólidos 4,5:1, borda de campo e foco 3:1, nos dois temas.

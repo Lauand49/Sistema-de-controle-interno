@@ -11,6 +11,8 @@ function block(selector: string): Record<string, Rgb> {
   expect(m, `bloco ${selector} em globals.css`).not.toBeNull();
   const out: Record<string, Rgb> = {};
   for (const [, k, r, g, b] of m![1].matchAll(/--([\w-]+):\s*(\d+) (\d+) (\d+);/g)) out[k] = [Number(r), Number(g), Number(b)];
+  // Aliases (`--primary: var(--brand)`) resolvem para o valor do token apontado.
+  for (const [, k, ref] of m![1].matchAll(/--([\w-]+):\s*var\(--([\w-]+)\);/g)) out[k] = out[ref];
   return out;
 }
 const lum = ([r, g, b]: Rgb) => {
@@ -21,6 +23,19 @@ const contrast = (a: Rgb, b: Rgb) => {
   const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 };
+
+function hsl([r, g, b]: Rgb): [number, number, number] {
+  const [R, G, B] = [r / 255, g / 255, b / 255];
+  const max = Math.max(R, G, B);
+  const min = Math.min(R, G, B);
+  const l = (max + min) / 2;
+  const d = max - min;
+  if (d === 0) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = max === R ? ((G - B) / d) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4;
+  return [((h * 60) + 360) % 360, s, l];
+}
+const hueOf = (c: Rgb) => hsl(c)[0];
 
 const THEMES = { claro: block(':root'), escuro: block('.dark') };
 const SURFACES = ['surface', 'surface-raised', 'surface-sunken', 'surface-hover', 'surface-overlay', 'surface-input'];
@@ -72,6 +87,24 @@ describe('tokens de cor', () => {
       });
     });
   }
+
+  it('o roxo da marca é a cor primária nos dois temas (matiz violeta, sem teal/verde nem neon)', () => {
+    for (const [theme, t] of Object.entries(THEMES)) {
+      for (const k of ['', '-hover', '-soft', '-subtle']) {
+        expect(t[`primary${k}`], `primary${k} (${theme}) aponta para brand${k}`).toEqual(t[`brand${k}`]);
+      }
+      // matiz entre 250° e 290° (violeta/roxo)
+      const hue = hueOf(t.brand);
+      expect(hue, `matiz do roxo no tema ${theme}`).toBeGreaterThanOrEqual(250);
+      expect(hue).toBeLessThanOrEqual(290);
+      // "sem neon": saturação HSL contida e o roxo de marca não passa de 60% de luminosidade
+      const [, sat, light] = hsl(t.brand);
+      expect(sat, 'saturação').toBeLessThanOrEqual(0.8);
+      expect(light, 'luminosidade').toBeLessThanOrEqual(0.6);
+      expect(hueOf(t['brand-soft'])).toBeGreaterThanOrEqual(250);
+      expect(hueOf(t['brand-soft'])).toBeLessThanOrEqual(290);
+    }
+  });
 
   it('a cor primária não é a de nenhum departamento', () => {
     for (const t of Object.values(THEMES)) {

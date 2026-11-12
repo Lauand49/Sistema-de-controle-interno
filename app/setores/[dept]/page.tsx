@@ -1295,7 +1295,7 @@ export default function SectorWorkspacePage() {
                         <img
                           src={
                             u.avatar ||
-                            `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name)}&background=0f766e&color=fff`
+                            `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name)}&background=6d28d9&color=fff`
                           }
                           alt={u.name}
                           className="w-10 h-10 rounded-full object-cover border border-primary/40"

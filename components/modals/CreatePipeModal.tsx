@@ -61,7 +61,7 @@ const AVAILABLE_ICONS = [
 const COLOR_PALETTE = [
   '#4a7bc8', // Azul
   '#6670c9', // Índigo
-  '#0f9d8f', // Verde-água
+  '#7a5fd0', // Violeta
   '#d4a017', // Âmbar
   '#2f9e6e', // Verde
   '#3a9bbf', // Azul-claro
