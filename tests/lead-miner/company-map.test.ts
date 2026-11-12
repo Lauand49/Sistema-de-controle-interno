@@ -12,10 +12,10 @@ import {
 describe('CompanyMap helpers', () => {
   it('usa quatro cores distintas, uma por prioridade e uma sem prioridade (Req. 13.4)', () => {
     expect(new Set(Object.values(MAP_COLORS)).size).toBe(4);
-    expect(markerColor('ALTA')).toBe('#22c55e');
-    expect(markerColor('MEDIA')).toBe('#f59e0b');
-    expect(markerColor('BAIXA')).toBe('#94a3b8');
-    expect(markerColor(null)).toBe('#a855f7');
+    expect(markerColor('ALTA')).toBe('#1f9d6b');
+    expect(markerColor('MEDIA')).toBe('#d99a06');
+    expect(markerColor('BAIXA')).toBe('#7b8794');
+    expect(markerColor(null)).toBe('#6b7fd7');
   });
 
   it('legenda relaciona cada cor a um rótulo em texto (Req. 13.4, 19.7)', () => {

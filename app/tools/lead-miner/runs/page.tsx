@@ -147,7 +147,7 @@ function RunsScreen() {
         <div>
           <Link
             href="/tools/lead-miner"
-            className="mb-2 inline-flex items-center gap-1 rounded text-xs font-semibold text-slate-400 hover:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+            className="mb-2 inline-flex items-center gap-1 rounded text-xs font-semibold text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Minerador de Leads
@@ -162,7 +162,7 @@ function RunsScreen() {
 
       {drivers.length > 0 && (
         <section aria-labelledby="active-runs-title" className="space-y-3">
-          <h2 id="active-runs-title" className="text-sm font-semibold text-slate-300">
+          <h2 id="active-runs-title" className="text-sm font-semibold text-fg">
             Suas minerações em andamento
           </h2>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -182,7 +182,7 @@ function RunsScreen() {
         </section>
       )}
       {active.error && (
-        <p role="alert" className="flex items-center gap-1.5 text-xs text-amber-300">
+        <p role="alert" className="flex items-center gap-1.5 text-xs text-warning-soft">
           <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           {active.error}
         </p>
@@ -195,7 +195,7 @@ function RunsScreen() {
       </div>
 
       {error && !data && (
-        <div role="alert" className="flex items-center gap-2 rounded-2xl border border-red-800/60 bg-red-950/40 p-4 text-sm text-red-300">
+        <div role="alert" className="flex items-center gap-2 rounded-card border border-danger/30 bg-danger-subtle p-4 text-sm text-danger-soft">
           <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{error}</span>
           <Button variant="danger" size="sm" type="button"  onClick={() => setReloadNonce((n) => n + 1)} className="ml-auto">
@@ -205,16 +205,16 @@ function RunsScreen() {
       )}
 
       {!data && loading && (
-        <div role="status" className="flex items-center justify-center gap-2 rounded-2xl border border-slate-800 bg-slate-900/60 p-10 text-sm text-slate-400">
+        <div role="status" className="flex items-center justify-center gap-2 rounded-card border border-border bg-surface-raised/60 p-10 text-sm text-fg-muted">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           Carregando minerações…
         </div>
       )}
 
       {empty && (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-10 text-center">
-          <SearchX className="h-8 w-8 text-slate-400" aria-hidden="true" />
-          <p className="text-sm font-semibold text-slate-300">{NO_RUNS_FOUND}</p>
+        <div className="flex flex-col items-center gap-3 rounded-card border border-border bg-surface-raised/60 p-10 text-center">
+          <SearchX className="h-8 w-8 text-fg-muted" aria-hidden="true" />
+          <p className="text-sm font-semibold text-fg">{NO_RUNS_FOUND}</p>
         </div>
       )}
 
@@ -240,13 +240,13 @@ function RunsScreen() {
 
 export default function LeadMinerRunsPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100">
+    <div className="flex min-h-screen flex-col bg-surface text-fg">
       <SciTecNavbar />
       <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
         <LeadMinerGate>
           <Suspense
             fallback={
-              <div role="status" className="flex items-center gap-2 text-sm text-slate-400">
+              <div role="status" className="flex items-center gap-2 text-sm text-fg-muted">
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 Carregando…
               </div>

@@ -12,19 +12,19 @@ export const BasicEvaluation: React.FC<{ avaliacao: CompanyDetail['avaliacao'] }
     <Section
       id="ficha-avaliacao"
       title="Avaliação básica"
-      icon={<ClipboardCheck className="h-5 w-5 text-purple-400" aria-hidden="true" />}
+      icon={<ClipboardCheck className="h-5 w-5 text-primary-soft" aria-hidden="true" />}
       actions={<EvaluationBadge fonte={avaliacao.fonte} />}
     >
-      <div className="space-y-3 text-sm text-slate-200">
+      <div className="space-y-3 text-sm text-fg">
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">Resumo</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-muted">Resumo</h3>
           <p className="mt-0.5 whitespace-pre-line">{avaliacao.resumo}</p>
         </div>
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">Ação sugerida</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-muted">Ação sugerida</h3>
           <p className="mt-0.5 whitespace-pre-line">{avaliacao.sugestao}</p>
         </div>
-        <p className="text-xs text-slate-400">Avaliado em {formatDate(avaliacao.avaliadoEm)}</p>
+        <p className="text-xs text-fg-muted">Avaliado em {formatDate(avaliacao.avaliadoEm)}</p>
       </div>
     </Section>
   );

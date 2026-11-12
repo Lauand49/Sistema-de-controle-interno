@@ -81,11 +81,11 @@ function UnitSection({
             <li key={unit.code}>
               <Link
                 href={dashboardPages.unit(unit.code)}
-                className={`group flex items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-950/40 px-4 py-3 transition-colors hover:border-purple-500/60 hover:bg-slate-900 ${FOCUS_RING}`}
+                className={`group flex items-center justify-between gap-3 rounded-card border border-border bg-surface-sunken/40 px-4 py-3 transition-colors hover:border-primary/40 hover:bg-surface-raised ${FOCUS_RING}`}
               >
-                <span className="truncate text-sm font-semibold text-slate-100">{unit.name}</span>
+                <span className="truncate text-sm font-semibold text-fg">{unit.name}</span>
                 <ChevronRight
-                  className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover:text-purple-300"
+                  className="h-4 w-4 shrink-0 text-fg-muted transition-colors group-hover:text-primary-soft"
                   aria-hidden="true"
                 />
               </Link>

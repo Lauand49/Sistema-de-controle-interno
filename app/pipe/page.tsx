@@ -120,7 +120,7 @@ function DashboardContent() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100 selection:bg-purple-500 selection:text-white">
+    <div className="min-h-screen flex flex-col bg-surface text-fg">
       {/* SciTec Navbar */}
       <SciTecNavbar
         onRefresh={fetchData}
@@ -133,46 +133,46 @@ function DashboardContent() {
 
       {/* Metrics Subbar */}
       {pipe && (
-        <div className="px-6 py-2.5 bg-purple-950/30 border-b border-purple-900/20 flex items-center gap-8 text-xs text-purple-200/80 overflow-x-auto">
+        <div className="px-6 py-2.5 bg-surface-sunken border-b border-border flex items-center gap-8 text-xs text-fg-muted overflow-x-auto">
           <div className="flex items-center gap-2 font-medium">
-            <div className="p-1 rounded bg-purple-900/40 text-purple-300">
+            <div className="p-1 rounded bg-surface-hover text-fg-muted">
               <Briefcase className="w-3.5 h-3.5" />
             </div>
             <span>
-              Projetos no Funil: <strong className="text-white font-bold">{totalCardsCount}</strong>
+              Projetos no Funil: <strong className="text-fg font-semibold">{totalCardsCount}</strong>
             </span>
           </div>
 
           <div className="flex items-center gap-2 font-medium">
-            <div className="p-1 rounded bg-amber-900/40 text-amber-300">
+            <div className="p-1 rounded bg-warning-subtle text-warning-soft">
               <DollarSign className="w-3.5 h-3.5" />
             </div>
             <span>
               Pipeline Total:{' '}
-              <strong className="text-white font-bold">
+              <strong className="text-fg font-semibold">
                 R$ {totalPipelineValue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
               </strong>
             </span>
           </div>
 
           <div className="flex items-center gap-2 font-medium">
-            <div className="p-1 rounded bg-emerald-900/40 text-emerald-300">
+            <div className="p-1 rounded bg-success-subtle text-success-soft">
               <TrendingUp className="w-3.5 h-3.5" />
             </div>
             <span>
               Fechado / Ganho:{' '}
-              <strong className="text-emerald-400 font-bold">
+              <strong className="text-success-soft font-semibold">
                 R$ {totalWonValue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
               </strong>
             </span>
           </div>
 
           <div className="flex items-center gap-2 font-medium ml-auto">
-            <div className="p-1 rounded bg-indigo-900/40 text-indigo-300">
+            <div className="p-1 rounded bg-surface-hover text-fg-muted">
               <Users className="w-3.5 h-3.5" />
             </div>
             <span>
-              Membros SciTec: <strong className="text-white font-bold">{users.length} consultores</strong>
+              Membros SciTec: <strong className="text-fg font-semibold">{users.length} consultores</strong>
             </span>
           </div>
         </div>
@@ -180,14 +180,14 @@ function DashboardContent() {
 
       {/* Read-Only Mode Banner if not permitted to edit this pipe */}
       {!canEditSector && (
-        <div className="mx-6 mt-4 rounded-2xl bg-amber-950/40 border border-amber-800/60 p-3.5 flex items-center justify-between gap-3 text-amber-200 text-xs shadow-md">
+        <div className="mx-6 mt-4 rounded-card bg-warning-subtle border border-warning/30 p-3.5 flex items-center justify-between gap-3 text-warning-soft text-xs shadow-card">
           <div className="flex items-center gap-2.5">
-            <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />
+            <ShieldAlert className="w-4 h-4 text-warning-soft shrink-0" />
             <span>
               <strong>Modo Somente Leitura:</strong> Você está visualizando o funil de {pipeDepartment} como membro de {unitName(currentProfile?.departmentCode)}. Edições e movimentações de cards estão desabilitadas.
             </span>
           </div>
-          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 uppercase shrink-0">
+          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-warning-subtle border border-warning/40 text-warning-soft uppercase shrink-0">
             Consulta
           </span>
         </div>
@@ -222,7 +222,7 @@ function DashboardContent() {
           />
         ) : (
           <div className="flex flex-col items-center justify-center h-96 space-y-3">
-            <p className="text-sm font-medium text-purple-300/60">Nenhum pipe encontrado.</p>
+            <p className="text-sm font-medium text-primary-soft">Nenhum pipe encontrado.</p>
           </div>
         )}
       </main>
@@ -248,7 +248,7 @@ export default function DashboardPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-950">
+        <div className="min-h-screen bg-surface">
           <LoadingState label="Carregando SciTec jr.…" className="min-h-screen" />
         </div>
       }

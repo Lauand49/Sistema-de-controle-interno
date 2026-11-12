@@ -22,9 +22,9 @@ export const LeadMinerGate: React.FC<{ children: React.ReactNode }> = ({ childre
     return (
       <div role="status" aria-live="polite" aria-busy="true" className="space-y-4 animate-pulse">
         <span className="sr-only">Carregando…</span>
-        <div className="h-8 w-64 rounded-xl bg-slate-800" />
-        <div className="h-40 rounded-2xl border border-slate-800 bg-slate-900/60" />
-        <div className="h-40 rounded-2xl border border-slate-800 bg-slate-900/60" />
+        <div className="h-8 w-64 rounded-control bg-surface-hover" />
+        <div className="h-40 rounded-card border border-border bg-surface-raised/60" />
+        <div className="h-40 rounded-card border border-border bg-surface-raised/60" />
       </div>
     );
   }
@@ -33,12 +33,12 @@ export const LeadMinerGate: React.FC<{ children: React.ReactNode }> = ({ childre
     return (
       <div
         role="alert"
-        className="mx-auto flex max-w-lg flex-col items-center gap-5 rounded-2xl border border-slate-800 bg-slate-900/60 p-8 text-center"
+        className="mx-auto flex max-w-lg flex-col items-center gap-5 rounded-card border border-border bg-surface-raised/60 p-8 text-center"
       >
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-700/60 bg-amber-950/70 text-amber-400">
+        <div className="flex h-14 w-14 items-center justify-center rounded-card border border-warning/30 bg-warning-subtle text-warning-soft">
           <Lock className="h-7 w-7" aria-hidden="true" />
         </div>
-        <p className="text-base font-bold text-white">{LEAD_MINER_ACCESS_DENIED}</p>
+        <p className="text-base font-semibold text-fg">{LEAD_MINER_ACCESS_DENIED}</p>
         <ButtonLink size="md" href="/tools">
           Voltar para Ferramentas
         </ButtonLink>

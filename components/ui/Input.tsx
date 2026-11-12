@@ -3,8 +3,8 @@ import { cn } from '@/lib/ui/format';
 
 /** Estilo único de todo controle de formulário: caixa com fundo, borda e anel de foco. */
 export const CONTROL_CLASS =
-  'w-full min-h-10 px-3 py-2 text-sm rounded-control bg-surface border border-border-strong text-fg ' +
-  'placeholder:text-fg-muted/70 transition-colors ' +
+  'w-full min-h-10 px-3 py-2 text-sm rounded-control bg-surface-input border border-border-control text-fg ' +
+  'placeholder:text-fg-subtle transition-colors ' +
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:border-primary-soft ' +
   'disabled:opacity-60 disabled:cursor-not-allowed';
 const INVALID_CLASS = 'border-danger ring-1 ring-danger/40';
@@ -17,7 +17,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
   },
 );
 
-/** `<input type="date">`; o ícone do calendário fica visível no tema escuro (globals.css). */
+/** `<input type="date">`; o calendário e o ícone seguem o tema (color-scheme e globals.css). */
 export const DateInput = React.forwardRef<HTMLInputElement, Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> & Invalid>(
   function DateInput(props, ref) {
     return <Input ref={ref} type="date" {...props} />;

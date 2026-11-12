@@ -26,11 +26,11 @@ export function MemberSearchList({ members }: { members: (PersonBrief & { title:
   return (
     <div className="space-y-3">
       <div>
-        <label htmlFor={inputId} className="mb-1 block text-xs font-medium text-slate-400">
+        <label htmlFor={inputId} className="mb-1 block text-xs font-medium text-fg-muted">
           Buscar membro
         </label>
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-muted" aria-hidden="true" />
           <Input
             id={inputId}
             type="search"
@@ -38,7 +38,7 @@ export function MemberSearchList({ members }: { members: (PersonBrief & { title:
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Digite um nome"
             autoComplete="off"
-            className={`w-full rounded-xl border border-slate-800 bg-slate-950 py-2 pl-9 pr-3 text-sm text-slate-100 placeholder:text-slate-400 focus:border-purple-500 ${FOCUS_RING}`}
+            className={`w-full rounded-control border border-border bg-surface py-2 pl-9 pr-3 text-sm text-fg placeholder:text-fg-muted focus:border-primary/40 ${FOCUS_RING}`}
           />
         </div>
       </div>
@@ -55,14 +55,14 @@ export function MemberSearchList({ members }: { members: (PersonBrief & { title:
             <li key={m.id}>
               <Link
                 href={dashboardPages.member(m.id)}
-                className={`flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/40 p-3 hover:border-purple-500/50 hover:bg-slate-900 ${FOCUS_RING}`}
+                className={`flex items-center gap-3 rounded-control border border-border bg-surface-sunken/40 p-3 hover:border-primary/40 hover:bg-surface-raised ${FOCUS_RING}`}
               >
-                <img src={avatarUrl(m)} alt="" className="h-9 w-9 shrink-0 rounded-xl object-cover" />
+                <img src={avatarUrl(m)} alt="" className="h-9 w-9 shrink-0 rounded-control object-cover" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-slate-100">{m.name}</span>
-                  {m.title ? <span className="block truncate text-xs text-slate-400">{m.title}</span> : null}
+                  <span className="block truncate text-sm font-medium text-fg">{m.name}</span>
+                  {m.title ? <span className="block truncate text-xs text-fg-muted">{m.title}</span> : null}
                 </span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                <ChevronRight className="h-4 w-4 shrink-0 text-fg-muted" aria-hidden="true" />
               </Link>
             </li>
           ))}

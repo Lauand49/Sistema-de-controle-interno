@@ -37,27 +37,27 @@ export function LeadsSummary({
       ) : (
         <div className="space-y-4">
           {conversion ? (
-            <p className="flex items-center gap-2 rounded-xl border border-purple-500/30 bg-purple-500/10 px-4 py-3 text-sm text-purple-100">
-              <TrendingUp className="h-4 w-4 shrink-0 text-purple-300" aria-hidden="true" />
+            <p className="flex items-center gap-2 rounded-control border border-primary/40 bg-primary-subtle px-4 py-3 text-sm text-primary-soft">
+              <TrendingUp className="h-4 w-4 shrink-0 text-primary-soft" aria-hidden="true" />
               <span>
                 Taxa de conversão no período:{' '}
-                <strong className="font-bold text-white">{formatConversion(conversion)}</strong>
+                <strong className="font-semibold text-fg">{formatConversion(conversion)}</strong>
               </span>
             </p>
           ) : null}
 
-          <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4">
-            <h3 className="mb-3 text-sm font-semibold text-slate-100">Por status</h3>
+          <div className="rounded-control border border-border bg-surface-sunken/40 p-4">
+            <h3 className="mb-3 text-sm font-semibold text-fg">Por status</h3>
             <ul className="space-y-2">
               {LEAD_STATUSES.map((status) => (
                 <li key={status}>
                   <div className="flex items-center justify-between gap-3 text-xs">
-                    <span className="text-slate-300">{LEAD_STATUS_LABEL[status]}</span>
-                    <span className="font-semibold text-white">{formatInt(byStatus[status])}</span>
+                    <span className="text-fg">{LEAD_STATUS_LABEL[status]}</span>
+                    <span className="font-semibold text-fg">{formatInt(byStatus[status])}</span>
                   </div>
-                  <div aria-hidden="true" className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-800">
+                  <div aria-hidden="true" className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-hover">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-purple-600 to-indigo-600"
+                      className="h-full rounded-full bg-primary"
                       style={{ width: max > 0 ? `${(byStatus[status] / max) * 100}%` : '0%' }}
                     />
                   </div>
@@ -76,11 +76,11 @@ export function LeadsSummary({
 function LeadsByAssigneeTable({ rows }: { rows: LeadsByAssigneeDTO[] }) {
   if (rows.length === 0) return null;
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/40">
+    <div className="overflow-x-auto rounded-control border border-border bg-surface-sunken/40">
       <table className="w-full min-w-[640px] text-sm">
-        <caption className="px-4 pt-4 text-left text-sm font-semibold text-slate-100">Por responsável</caption>
+        <caption className="px-4 pt-4 text-left text-sm font-semibold text-fg">Por responsável</caption>
         <thead>
-          <tr className="border-b border-slate-800 text-xs text-slate-400">
+          <tr className="border-b border-border text-xs text-fg-muted">
             <th scope="col" className="px-4 py-2 text-left font-medium">
               Responsável
             </th>
@@ -91,14 +91,14 @@ function LeadsByAssigneeTable({ rows }: { rows: LeadsByAssigneeDTO[] }) {
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-800">
+        <tbody className="divide-y divide-border">
           {rows.map((row) => (
             <tr key={row.assignee?.id ?? 'sem-responsavel'}>
-              <th scope="row" className="px-4 py-2 text-left font-medium text-slate-200">
+              <th scope="row" className="px-4 py-2 text-left font-medium text-fg">
                 {row.assignee ? row.assignee.name : 'Sem responsável'}
               </th>
               {LEAD_STATUSES.map((status) => (
-                <td key={status} className="px-3 py-2 text-right text-slate-100">
+                <td key={status} className="px-3 py-2 text-right text-fg">
                   {formatInt(row.counts[status])}
                 </td>
               ))}

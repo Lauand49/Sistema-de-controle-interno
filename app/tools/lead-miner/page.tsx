@@ -17,7 +17,7 @@ import type { RunProgress } from '@/lib/leads/client-api';
 import { PageHeader } from '@/components/ui/Display';
 
 const navLinkClass =
-  'inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 hover:border-purple-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500';
+  'inline-flex items-center gap-1.5 rounded-control border border-border-strong bg-surface-raised px-3 py-2 text-xs font-semibold text-fg hover:border-primary/40 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
 
 function LeadMinerHome() {
   const active = useActiveRuns();
@@ -38,28 +38,28 @@ function LeadMinerHome() {
       <MiningForm onRunStarted={onRunStarted} />
 
       <section aria-labelledby="active-runs-title" className="space-y-3">
-        <h2 id="active-runs-title" className="text-sm font-bold uppercase tracking-wider text-slate-400">
+        <h2 id="active-runs-title" className="text-sm font-semibold uppercase tracking-wider text-fg-muted">
           Minerações em acompanhamento
         </h2>
         {active.error && (
-          <p role="alert" className="text-sm text-red-300">
+          <p role="alert" className="text-sm text-danger-soft">
             {active.error}{' '}
             <button
               type="button"
               onClick={active.reload}
-              className="rounded font-semibold text-purple-300 underline hover:text-purple-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+              className="rounded font-semibold text-primary-soft underline hover:text-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               Tentar novamente
             </button>
           </p>
         )}
         {active.loading && runs.length === 0 ? (
-          <p role="status" className="flex items-center gap-2 text-sm text-slate-400">
+          <p role="status" className="flex items-center gap-2 text-sm text-fg-muted">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             Carregando minerações em andamento…
           </p>
         ) : runs.length === 0 ? (
-          <p className="rounded-2xl border border-slate-800 bg-slate-900/40 p-4 text-sm text-slate-400">
+          <p className="rounded-card border border-border bg-surface-raised/40 p-4 text-sm text-fg-muted">
             Nenhuma mineração em andamento.
           </p>
         ) : (
@@ -84,14 +84,14 @@ function LeadMinerHome() {
 
 export default function LeadMinerPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100">
+    <div className="flex min-h-screen flex-col bg-surface text-fg">
       <SciTecNavbar />
       <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
         <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="space-y-2">
             <Link
               href="/tools"
-              className="inline-flex items-center gap-1 rounded text-xs font-semibold text-slate-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+              className="inline-flex items-center gap-1 rounded text-xs font-semibold text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Ferramentas

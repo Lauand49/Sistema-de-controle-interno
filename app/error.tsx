@@ -16,13 +16,13 @@ export default function Error({
   }, [error]);
 
   return (
-    <div role="alert" className="min-h-screen flex flex-col items-center justify-center bg-slate-950 text-slate-100 p-6 text-center">
-      <div className="space-y-4 max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl">
-        <div className="w-12 h-12 rounded-2xl bg-rose-950/80 border border-rose-800/60 text-rose-400 flex items-center justify-center mx-auto">
+    <div role="alert" className="min-h-screen flex flex-col items-center justify-center bg-surface text-fg p-6 text-center">
+      <div className="space-y-4 max-w-md bg-surface-raised border border-border rounded-3xl p-8 shadow-overlay">
+        <div className="w-12 h-12 rounded-card bg-danger-subtle border border-danger/30 text-danger-soft flex items-center justify-center mx-auto">
           <AlertTriangle className="w-6 h-6" aria-hidden="true" />
         </div>
-        <h2 className="text-lg font-bold text-white">Ocorreu um erro inesperado</h2>
-        <p className="text-xs text-slate-400 leading-relaxed">
+        <h2 className="text-lg font-semibold text-fg">Ocorreu um erro inesperado</h2>
+        <p className="text-xs text-fg-muted leading-relaxed">
           {error?.message || 'Houve uma falha temporária ao carregar a página.'}
         </p>
         <Button icon={RefreshCw} onClick={() => reset()}>

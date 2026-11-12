@@ -69,7 +69,7 @@ export const ApproachMessages: React.FC<ApproachMessagesProps> = ({ companyId, i
     <Section
       id="ficha-abordagem"
       title="Mensagens de abordagem"
-      icon={<MessageSquarePlus className="h-5 w-5 text-purple-400" aria-hidden="true" />}
+      icon={<MessageSquarePlus className="h-5 w-5 text-primary-soft" aria-hidden="true" />}
       actions={
         <div className="flex items-center gap-2">
           <label htmlFor="approach-canal" className="sr-only">
@@ -100,10 +100,10 @@ export const ApproachMessages: React.FC<ApproachMessagesProps> = ({ companyId, i
           {messages.map((m) => {
             const fb = fallbackLabel(m.fallback);
             return (
-              <li key={m.id} className="rounded-xl border border-slate-800 bg-slate-900/40 p-4">
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+              <li key={m.id} className="rounded-control border border-border bg-surface-raised/40 p-4">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-fg-muted">
                   <span className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full border border-slate-700 px-2 py-0.5 font-semibold text-slate-300">
+                    <span className="rounded-full border border-border-strong px-2 py-0.5 font-semibold text-fg">
                       {CHANNEL_LABEL[m.canal]}
                     </span>
                     <span>{m.origem === 'IA' ? 'Gerada por IA' : 'Modelo padrão'}</span>
@@ -119,7 +119,7 @@ export const ApproachMessages: React.FC<ApproachMessagesProps> = ({ companyId, i
                         href={m.whatsappLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg border border-emerald-800/60 bg-emerald-950/40 px-2 py-1 font-semibold text-emerald-300 hover:bg-emerald-900/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                        className="inline-flex items-center gap-1 rounded-lg border border-success/30 bg-success-subtle px-2 py-1 font-semibold text-success-soft hover:bg-success-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success/40"
                       >
                         <Send className="h-3.5 w-3.5" aria-hidden="true" /> Abrir no WhatsApp
                         <span className="sr-only"> (abre em nova aba)</span>
@@ -127,9 +127,9 @@ export const ApproachMessages: React.FC<ApproachMessagesProps> = ({ companyId, i
                     )}
                   </span>
                 </div>
-                {m.assunto && <p className="mb-1 text-sm font-semibold text-slate-200">Assunto: {m.assunto}</p>}
-                <p className="whitespace-pre-wrap text-sm text-slate-200">{m.texto}</p>
-                {fb && <p className="mt-2 text-xs text-amber-400/90">{fb}</p>}
+                {m.assunto && <p className="mb-1 text-sm font-semibold text-fg">Assunto: {m.assunto}</p>}
+                <p className="whitespace-pre-wrap text-sm text-fg">{m.texto}</p>
+                {fb && <p className="mt-2 text-xs text-warning-soft">{fb}</p>}
               </li>
             );
           })}

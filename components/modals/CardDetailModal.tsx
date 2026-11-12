@@ -167,25 +167,25 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
       <div className="-mx-5 -mt-4">
         {/* Avisos (largura total) */}
         {readOnly && (
-          <div className="bg-amber-950/40 border-b border-amber-800/50 px-5 py-2.5 flex items-center justify-between gap-3 text-xs text-amber-300">
+          <div className="bg-warning-subtle border-b border-warning/30 px-5 py-2.5 flex items-center justify-between gap-3 text-xs text-warning-soft">
             <span className="flex items-center gap-2 font-medium">
-              <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
+              <ShieldAlert className="w-4 h-4 text-warning-soft shrink-0" aria-hidden="true" />
               <span>Modo Somente Leitura • Você pode consultar as informações, mas não tem permissão para alterar dados deste setor.</span>
             </span>
-            <span className="text-[11px] bg-amber-900/50 border border-amber-700/60 px-2 py-0.5 rounded font-bold uppercase shrink-0">
+            <span className="text-[11px] bg-warning-subtle border border-warning/30 px-2 py-0.5 rounded font-semibold uppercase shrink-0">
               Consulta
             </span>
           </div>
         )}
         {isFromLeadSheet && (
-          <div className="bg-indigo-950/40 border-b border-indigo-800/50 px-5 py-2.5 flex items-center justify-between gap-3 text-xs text-indigo-300">
+          <div className="bg-primary-subtle border-b border-primary/30 px-5 py-2.5 flex items-center justify-between gap-3 text-xs text-primary-soft">
             <div className="flex items-center gap-2 font-semibold">
-              <Sparkles className="w-4 h-4 text-indigo-400" aria-hidden="true" />
+              <Sparkles className="w-4 h-4 text-primary-soft" aria-hidden="true" />
               <span>Projeto originado da <strong>Planilha de Triagem de Leads</strong></span>
             </div>
             <Link
               href="/tools/lead-sheet"
-              className="inline-flex items-center gap-1 min-h-10 font-bold text-indigo-300 hover:text-white underline hover:no-underline"
+              className="inline-flex items-center gap-1 min-h-10 font-semibold text-primary-soft hover:text-fg underline hover:no-underline"
             >
               Ver na Planilha <ExternalLink className="w-3 h-3" aria-hidden="true" />
             </Link>
@@ -195,7 +195,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
           {/* Coluna principal: identificação, descrição e campos da fase */}
           <div className="space-y-6 min-w-0">
             <section aria-labelledby="card-ident" className="space-y-4">
-              <h3 id="card-ident" className="text-xs font-bold uppercase tracking-wider text-fg-muted">
+              <h3 id="card-ident" className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
                 Identificação
               </h3>
               <FormField label="Título do card">
@@ -235,7 +235,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
 
             <section aria-labelledby="card-fields" className="space-y-4 border-t border-border pt-5">
               <div className="flex items-center justify-between gap-3">
-                <h3 id="card-fields" className="text-xs font-bold uppercase tracking-wider text-fg-muted truncate" title={currentPhase?.name}>
+                <h3 id="card-fields" className="text-xs font-semibold uppercase tracking-wider text-fg-muted truncate" title={currentPhase?.name}>
                   Campos da fase: {currentPhase?.name}
                 </h3>
                 <span className="text-xs text-fg-muted shrink-0">
@@ -276,7 +276,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
           <div className="space-y-6 min-w-0">
             {/* Sempre montado (para saber se há anexo); só aparece na fase Proposta ou quando já existe PDF */}
             <section aria-labelledby="card-attachment" className="space-y-3" hidden={!(inProposalPhase || hasAttachment)}>
-              <h3 id="card-attachment" className="text-xs font-bold uppercase tracking-wider text-fg-muted">
+              <h3 id="card-attachment" className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
                 Anexo da proposta (PDF)
               </h3>
               <CardAttachmentSection
@@ -288,7 +288,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
               />
             </section>
             <section aria-labelledby="card-history" className="space-y-3">
-              <h3 id="card-history" className="text-xs font-bold uppercase tracking-wider text-fg-muted">
+              <h3 id="card-history" className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
                 Histórico ({card.activities?.length || 0})
               </h3>
               <div className="max-h-[26rem] overflow-y-auto pr-1" tabIndex={0} aria-label="Histórico de movimentações e atividades">

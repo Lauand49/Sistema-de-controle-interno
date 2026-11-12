@@ -18,8 +18,8 @@ import { Input, Select } from '@/components/ui/Input';
 
 const TEXT_DEBOUNCE_MS = 400;
 
-const FIELD = 'aria-[invalid=true]:border-red-500';
-const LABEL = 'mb-1 block text-xs font-semibold text-slate-400';
+const FIELD = 'aria-[invalid=true]:border-danger/40';
+const LABEL = 'mb-1 block text-xs font-semibold text-fg-muted';
 
 interface RankingFiltersProps {
   value: RankingUiState;
@@ -123,7 +123,7 @@ export const RankingFilters: React.FC<RankingFiltersProps> = ({
   return (
     <section
       aria-label="Filtros do ranking"
-      className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-5"
+      className="space-y-4 rounded-card border border-border bg-surface-raised/60 p-5"
     >
       <div className="flex flex-col gap-3 md:flex-row md:items-end">
         <div className="flex-1">
@@ -131,7 +131,7 @@ export const RankingFilters: React.FC<RankingFiltersProps> = ({
             Buscar por nome, endereço ou telefone
           </label>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" aria-hidden="true" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-fg-muted" aria-hidden="true" />
             <DebouncedInput
               id={id('q')}
               type="search"
@@ -216,7 +216,7 @@ export const RankingFilters: React.FC<RankingFiltersProps> = ({
               aria-invalid={scoreInvalid}
               aria-describedby={scoreInvalid ? scoreErrId : undefined}
             />
-            <span className="text-slate-400" aria-hidden="true">
+            <span className="text-fg-muted" aria-hidden="true">
               –
             </span>
             <label htmlFor={id('scoreMax')} className="sr-only">
@@ -234,7 +234,7 @@ export const RankingFilters: React.FC<RankingFiltersProps> = ({
             />
           </div>
           {scoreInvalid && (
-            <p id={scoreErrId} role="alert" className="mt-1 flex items-center gap-1 text-xs text-red-400">
+            <p id={scoreErrId} role="alert" className="mt-1 flex items-center gap-1 text-xs text-danger-soft">
               <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
               {INVALID_MESSAGES.score}
             </p>
@@ -330,7 +330,7 @@ export const RankingFilters: React.FC<RankingFiltersProps> = ({
               aria-invalid={datesInvalid}
               aria-describedby={datesInvalid ? datesErrId : undefined}
             />
-            <span className="text-xs text-slate-400">até</span>
+            <span className="text-xs text-fg-muted">até</span>
             <label htmlFor={id('analyzedTo')} className="sr-only">
               Analisadas até
             </label>
@@ -345,7 +345,7 @@ export const RankingFilters: React.FC<RankingFiltersProps> = ({
             />
           </div>
           {datesInvalid && (
-            <p id={datesErrId} role="alert" className="mt-1 flex items-center gap-1 text-xs text-red-400">
+            <p id={datesErrId} role="alert" className="mt-1 flex items-center gap-1 text-xs text-danger-soft">
               <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
               {INVALID_MESSAGES.datas}
             </p>

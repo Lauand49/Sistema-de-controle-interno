@@ -13,7 +13,7 @@ interface ActivityTimelineProps {
 export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ activities }) => {
   if (!activities || activities.length === 0) {
     return (
-      <div className="text-center py-6 text-slate-400 text-sm">
+      <div className="text-center py-6 text-fg-muted text-sm">
         Nenhuma atividade registrada ainda.
       </div>
     );
@@ -22,13 +22,13 @@ export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ activities }
   const getActivityIcon = (type: string) => {
     switch (type) {
       case 'PHASE_CHANGE':
-        return <ArrowRight className="w-4 h-4 text-purple-600" />;
+        return <ArrowRight className="w-4 h-4 text-primary-soft" />;
       case 'CARD_CREATED':
-        return <PlusCircle className="w-4 h-4 text-emerald-600" />;
+        return <PlusCircle className="w-4 h-4 text-success-soft" />;
       case 'FIELD_UPDATED':
-        return <Edit3 className="w-4 h-4 text-blue-600" />;
+        return <Edit3 className="w-4 h-4 text-info-soft" />;
       default:
-        return <Clock className="w-4 h-4 text-slate-600" />;
+        return <Clock className="w-4 h-4 text-fg-subtle" />;
     }
   };
 
@@ -59,14 +59,14 @@ export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ activities }
               <div className="relative pb-8">
                 {idx !== activities.length - 1 ? (
                   <span
-                    className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-slate-200 dark:bg-slate-800"
+                    className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-border"
                     aria-hidden="true"
                   />
                 ) : null}
 
                 <div className="relative flex space-x-3 items-start">
                   <div>
-                    <span className="h-8 w-8 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center ring-4 ring-white dark:ring-slate-900">
+                    <span className="h-8 w-8 rounded-full bg-surface-hover border border-border-strong flex items-center justify-center ring-4 ring-surface-raised">
                       {getActivityIcon(activity.type)}
                     </span>
                   </div>
@@ -75,7 +75,7 @@ export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ activities }
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         {activity.user ? (
-                          <span className="text-xs font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-1">
+                          <span className="text-xs font-semibold text-fg flex items-center gap-1">
                             {activity.user.avatar ? (
                               <img
                                 src={activity.user.avatar}
@@ -88,25 +88,25 @@ export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ activities }
                             {activity.user.name}
                           </span>
                         ) : (
-                          <span className="text-xs font-medium text-slate-400">Sistema</span>
+                          <span className="text-xs font-medium text-fg-muted">Sistema</span>
                         )}
                       </div>
-                      <span className="text-xs text-slate-400">
+                      <span className="text-xs text-fg-muted">
                         {formatDate(activity.createdAt)}
                       </span>
                     </div>
 
-                    <p className="text-sm text-slate-700 dark:text-slate-300 mt-1">
+                    <p className="text-sm text-fg mt-1">
                       {activity.description}
                     </p>
 
                     {metadataObj && metadataObj.fromPhase && metadataObj.toPhase && (
                       <div className="mt-1.5 flex items-center gap-2 text-xs">
-                        <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-medium">
+                        <span className="px-2 py-0.5 rounded bg-surface-sunken text-fg-muted font-medium">
                           {metadataObj.fromPhase}
                         </span>
-                        <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-                        <span className="px-2 py-0.5 rounded bg-purple-100 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 font-semibold">
+                        <ArrowRight className="w-3.5 h-3.5 text-fg-muted" />
+                        <span className="px-2 py-0.5 rounded bg-primary-subtle text-primary-soft font-semibold">
                           {metadataObj.toPhase}
                         </span>
                       </div>

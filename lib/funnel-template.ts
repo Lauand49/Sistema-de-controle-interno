@@ -31,7 +31,7 @@ export const SALES_TEMPLATE: TemplatePhase[] = [
   {
     name: 'Reunião marcada',
     kind: 'reuniao',
-    color: '#0284c7',
+    color: '#4a7bc8',
     isFinal: false,
     fields: [
       { name: 'company_name', label: 'Nome da Empresa / Cliente', type: 'TEXT', required: false },
@@ -45,7 +45,7 @@ export const SALES_TEMPLATE: TemplatePhase[] = [
   {
     name: 'Diagnóstico',
     kind: 'diagnostico',
-    color: '#7c3aed',
+    color: '#6670c9',
     isFinal: false,
     fields: [
       { name: 'client_need', label: 'Necessidade do cliente', type: 'TEXTAREA', required: true },
@@ -58,7 +58,7 @@ export const SALES_TEMPLATE: TemplatePhase[] = [
   {
     name: 'Proposta',
     kind: 'proposta',
-    color: '#c026d3',
+    color: '#b0609c',
     isFinal: false,
     fields: [
       { name: 'proposal_value', label: 'Valor proposto (R$)', type: 'CURRENCY', required: true },
@@ -71,7 +71,7 @@ export const SALES_TEMPLATE: TemplatePhase[] = [
   {
     name: 'Fechado/Ganho',
     kind: 'ganho',
-    color: '#059669',
+    color: '#2f9e6e',
     isFinal: true,
     fields: [
       { name: 'final_value', label: 'Valor final fechado (R$)', type: 'CURRENCY', required: true },
@@ -83,7 +83,7 @@ export const SALES_TEMPLATE: TemplatePhase[] = [
   {
     name: 'Perdido',
     kind: 'perdido',
-    color: '#e11d48',
+    color: '#c4505a',
     isFinal: true,
     fields: [
       { name: 'loss_reason', label: 'Motivo da perda', type: 'TEXTAREA', required: true },

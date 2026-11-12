@@ -60,7 +60,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, ariaLabel, class
             {Icon && <Icon className="w-4 h-4" aria-hidden="true" />}
             {label}
             {count !== undefined && (
-              <span className={cn('text-[11px] px-1.5 rounded-full', active ? 'bg-primary-subtle' : 'bg-surface-overlay')}>{count}</span>
+              <span className={cn('text-[11px] px-1.5 rounded-full', active ? 'bg-primary-subtle' : 'bg-surface-hover')}>{count}</span>
             )}
           </button>
         );

@@ -59,14 +59,14 @@ const AVAILABLE_ICONS = [
 ];
 
 const COLOR_PALETTE = [
-  '#3b82f6', // Blue
-  '#8b5cf6', // Violet
-  '#a855f7', // Purple
-  '#f59e0b', // Amber
-  '#10b981', // Emerald
-  '#06b6d4', // Cyan
-  '#ec4899', // Pink
-  '#64748b', // Slate
+  '#4a7bc8', // Azul
+  '#6670c9', // Índigo
+  '#0f9d8f', // Verde-água
+  '#d4a017', // Âmbar
+  '#2f9e6e', // Verde
+  '#3a9bbf', // Azul-claro
+  '#c0577e', // Rosa
+  '#6b7785', // Cinza
 ];
 
 export const CreatePipeModal: React.FC<CreatePipeModalProps> = ({
@@ -81,10 +81,10 @@ export const CreatePipeModal: React.FC<CreatePipeModalProps> = ({
   const [description, setDescription] = useState('');
   const [selectedIcon, setSelectedIcon] = useState('Users');
   const [phases, setPhases] = useState<PhaseDraft[]>(initialPhases ?? [
-    { name: 'Inscrito / Backlog', color: '#3b82f6', isFinal: false },
-    { name: 'Em Andamento', color: '#8b5cf6', isFinal: false },
-    { name: 'Avaliação / Validação', color: '#f59e0b', isFinal: false },
-    { name: 'Concluído / Aprovado', color: '#10b981', isFinal: true },
+    { name: 'Inscrito / Backlog', color: '#4a7bc8', isFinal: false },
+    { name: 'Em Andamento', color: '#6670c9', isFinal: false },
+    { name: 'Avaliação / Validação', color: '#d4a017', isFinal: false },
+    { name: 'Concluído / Aprovado', color: '#2f9e6e', isFinal: true },
   ]);
   const [loading, setLoading] = useState(false);
 
@@ -217,10 +217,10 @@ export const CreatePipeModal: React.FC<CreatePipeModalProps> = ({
                     key={item.name}
                     type="button"
                     onClick={() => setSelectedIcon(item.name)}
-                    className={`p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1 transition-all ${
+                    className={`p-2.5 rounded-control border flex flex-col items-center justify-center gap-1 transition-all ${
                       isSelected
-                        ? 'bg-purple-950/80 border-purple-500 text-purple-300 shadow-md shadow-purple-900/30 font-bold'
-                        : 'bg-slate-950/60 border-slate-800 text-fg-muted hover:text-white hover:border-slate-700'
+                        ? 'bg-primary-subtle border-primary/40 text-primary-soft shadow-card font-semibold'
+                        : 'bg-surface-sunken/60 border-border text-fg-muted hover:text-fg hover:border-border-strong'
                     }`}
                     title={item.label}
                     aria-pressed={isSelected}
@@ -234,7 +234,7 @@ export const CreatePipeModal: React.FC<CreatePipeModalProps> = ({
           </div>
 
           {/* Phases Builder */}
-          <div className="space-y-3 pt-2 border-t border-slate-800">
+          <div className="space-y-3 pt-2 border-t border-border">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold text-fg block">Fases do Funil (Etapas do Processo)</p>
@@ -251,9 +251,9 @@ export const CreatePipeModal: React.FC<CreatePipeModalProps> = ({
               {phases.map((phase, idx) => (
                 <div
                   key={idx}
-                  className="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center gap-3"
+                  className="p-3 rounded-control bg-surface-sunken/70 border border-border flex items-center gap-3"
                 >
-                  <div className="w-6 h-6 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center font-bold text-[11px] text-fg-muted shrink-0">
+                  <div className="w-6 h-6 rounded-lg bg-surface-raised border border-border-strong flex items-center justify-center font-semibold text-[11px] text-fg-muted shrink-0">
                     {idx + 1}
                   </div>
 
@@ -279,7 +279,7 @@ export const CreatePipeModal: React.FC<CreatePipeModalProps> = ({
                         aria-pressed={phase.color === color}
                         className={`w-6 h-6 rounded-full border transition-transform ${
                           phase.color === color
-                            ? 'scale-125 border-white ring-2 ring-purple-500/50'
+                            ? 'scale-125 border-border ring-2 ring-focus'
                             : 'border-transparent hover:scale-110 opacity-70 hover:opacity-100'
                         }`}
                         style={{ backgroundColor: color }}
@@ -293,7 +293,7 @@ export const CreatePipeModal: React.FC<CreatePipeModalProps> = ({
                       type="checkbox"
                       checked={phase.isFinal}
                       onChange={(e) => handleUpdatePhase(idx, 'isFinal', e.target.checked)}
-                      className="w-3.5 h-3.5 rounded text-purple-600 bg-slate-900 border-slate-700 focus:ring-purple-500"
+                      className="w-3.5 h-3.5 rounded text-primary-soft bg-surface-raised border-border-strong focus:ring-focus"
                     />
                     <span>Final</span>
                   </label>

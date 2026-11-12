@@ -22,7 +22,7 @@ const pipe: any = {
     id: `ph${i}`,
     name,
     order: i,
-    color: '#7c3aed',
+    color: '#6670c9',
     isFinal: i >= 3,
     fields: [],
     cards: i === 0 ? ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => card(id, 'ph0')) : [],

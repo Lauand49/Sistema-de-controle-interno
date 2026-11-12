@@ -170,9 +170,9 @@ export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({ card
       title={title}
       description={
         <span className="inline-flex flex-wrap items-center gap-2">
-          <PhaseChip phase={sourcePhase} fallback="#0284c7" />
+          <PhaseChip phase={sourcePhase} fallback="#4a7bc8" />
           <ArrowRight className="w-3.5 h-3.5 text-primary-soft" aria-label="para" />
-          <PhaseChip phase={targetPhase} fallback="#7c3aed" />
+          <PhaseChip phase={targetPhase} fallback="#6670c9" />
           <span className="text-fg-muted">· {card.title}</span>
         </span>
       }
@@ -223,7 +223,7 @@ export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({ card
 
           {req.attachment.required && (
             <section aria-labelledby="tr-attachment" className="space-y-3">
-              <h3 id="tr-attachment" className="text-xs font-bold uppercase tracking-wider text-fg-muted flex items-center gap-1.5">
+              <h3 id="tr-attachment" className="text-xs font-semibold uppercase tracking-wider text-fg-muted flex items-center gap-1.5">
                 <FileText className="w-4 h-4" aria-hidden="true" /> PDF da proposta (obrigatório)
               </h3>
               <CardAttachmentSection
@@ -247,7 +247,7 @@ export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({ card
 
           {req.requiredFields.length > 0 && (
             <section aria-labelledby="tr-required" className="space-y-3">
-              <h3 id="tr-required" className="text-xs font-bold uppercase tracking-wider text-fg-muted">
+              <h3 id="tr-required" className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
                 Campos obrigatórios{missingRequired.length > 0 ? ` (${missingRequired.length} pendentes)` : ' (completos)'}
               </h3>
               {renderFields(req.requiredFields)}
@@ -256,7 +256,7 @@ export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({ card
 
           {req.optionalFields.length > 0 && (
             <section aria-labelledby="tr-optional" className="space-y-3">
-              <h3 id="tr-optional" className="text-xs font-bold uppercase tracking-wider text-fg-muted">
+              <h3 id="tr-optional" className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
                 Campos opcionais
               </h3>
               {renderFields(req.optionalFields)}
@@ -271,7 +271,7 @@ export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({ card
 function PhaseChip({ phase, fallback }: { phase: Phase; fallback: string }) {
   const color = phase.color || fallback;
   return (
-    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold border" style={{ borderColor: color, color, backgroundColor: `${color}15` }}>
+    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border" style={{ borderColor: color, color, backgroundColor: `${color}15` }}>
       {phase.name}
     </span>
   );

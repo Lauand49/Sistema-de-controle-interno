@@ -20,7 +20,7 @@ export function MemberSummaryTable({ members }: { members: MemberSummaryDTO[] })
         <div className="overflow-x-auto">
           <table className="w-full min-w-[520px] text-sm">
             <thead>
-              <tr className="border-b border-slate-800 text-xs text-slate-400">
+              <tr className="border-b border-border text-xs text-fg-muted">
                 <th scope="col" className="px-3 py-2 text-left font-medium">
                   Membro
                 </th>
@@ -35,23 +35,23 @@ export function MemberSummaryTable({ members }: { members: MemberSummaryDTO[] })
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800">
+            <tbody className="divide-y divide-border">
               {members.map((m) => (
                 <tr key={m.user.id}>
                   <th scope="row" className="px-3 py-2 text-left font-medium">
                     <Link
                       href={dashboardPages.member(m.user.id)}
-                      className={`inline-flex items-center gap-2 rounded-lg text-slate-100 hover:text-purple-300 ${FOCUS_RING}`}
+                      className={`inline-flex items-center gap-2 rounded-lg text-fg hover:text-primary-soft ${FOCUS_RING}`}
                     >
                       <img src={avatarUrl(m.user)} alt="" className="h-6 w-6 rounded-full object-cover" />
                       {m.user.name}
                     </Link>
                   </th>
-                  <td className="px-3 py-2 text-right text-slate-100">{formatInt(m.open)}</td>
-                  <td className={`px-3 py-2 text-right ${m.overdue > 0 ? 'font-semibold text-red-300' : 'text-slate-100'}`}>
+                  <td className="px-3 py-2 text-right text-fg">{formatInt(m.open)}</td>
+                  <td className={`px-3 py-2 text-right ${m.overdue > 0 ? 'font-semibold text-danger-soft' : 'text-fg'}`}>
                     {formatInt(m.overdue)}
                   </td>
-                  <td className="px-3 py-2 text-right text-slate-100">{formatInt(m.doneInPeriod)}</td>
+                  <td className="px-3 py-2 text-right text-fg">{formatInt(m.doneInPeriod)}</td>
                 </tr>
               ))}
             </tbody>

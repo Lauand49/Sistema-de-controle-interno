@@ -84,7 +84,7 @@ export function isAdminEmail(email: string): boolean {
 function defaultAvatar(name: string): string {
   return `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(
     name
-  )}&backgroundColor=7c3aed,4f46e5,6366f1&textColor=ffffff`;
+  )}&backgroundColor=0f766e,4f5bb5,2b6cb0&textColor=ffffff`;
 }
 
 /**

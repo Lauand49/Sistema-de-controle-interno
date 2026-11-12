@@ -48,19 +48,19 @@ export const DigitalPresence: React.FC<DigitalPresenceProps> = ({ sinais }) => {
     <Section
       id="ficha-presenca"
       title="Presença digital"
-      icon={<Cpu className="h-5 w-5 text-purple-400" aria-hidden="true" />}
+      icon={<Cpu className="h-5 w-5 text-primary-soft" aria-hidden="true" />}
     >
       <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Instagram">
           <span className="inline-flex items-center gap-1.5">
-            <Instagram className="h-4 w-4 text-pink-400" aria-hidden="true" />
+            <Instagram className="h-4 w-4 text-dept-midias-soft" aria-hidden="true" />
             {instagram ? (
               igHref ? (
                 <a
                   href={igHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded text-purple-300 underline hover:text-purple-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                  className="rounded text-primary-soft underline hover:text-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                   {instagram}
                   <span className="sr-only"> (abre em nova aba)</span>
@@ -71,20 +71,20 @@ export const DigitalPresence: React.FC<DigitalPresenceProps> = ({ sinais }) => {
             ) : (
               <Muted>não encontrado</Muted>
             )}
-            {instagram && <span className="text-xs text-slate-400">{originNote(sinais?.instagramOrigem)}</span>}
+            {instagram && <span className="text-xs text-fg-muted">{originNote(sinais?.instagramOrigem)}</span>}
           </span>
         </Field>
         <Field label="WhatsApp">
           <span className="inline-flex items-center gap-1.5">
-            <MessageCircle className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+            <MessageCircle className="h-4 w-4 text-success-soft" aria-hidden="true" />
             {whats ? <span>{whats}</span> : <Muted>não encontrado</Muted>}
-            {whats && <span className="text-xs text-slate-400">{originNote(sinais?.whatsappOrigem)}</span>}
+            {whats && <span className="text-xs text-fg-muted">{originNote(sinais?.whatsappOrigem)}</span>}
           </span>
         </Field>
       </dl>
 
       <div className="mt-4">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">Tecnologias</h3>
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-muted">Tecnologias</h3>
         {grupos.size === 0 ? (
           <p className="mt-1 text-sm">
             <Muted>Nenhuma tecnologia detectada</Muted>
@@ -93,12 +93,12 @@ export const DigitalPresence: React.FC<DigitalPresenceProps> = ({ sinais }) => {
           <ul className="mt-2 space-y-2">
             {Array.from(grupos.entries()).map(([grupo, labels]: [string, string[]]) => (
               <li key={grupo}>
-                <span className="text-xs font-semibold text-slate-400">{grupo}: </span>
+                <span className="text-xs font-semibold text-fg-muted">{grupo}: </span>
                 <span className="flex flex-wrap gap-1.5 pt-1">
                   {labels.map((label) => (
                     <span
                       key={label}
-                      className="rounded-full border border-slate-700 bg-slate-800/60 px-2 py-0.5 text-xs text-slate-200"
+                      className="rounded-full border border-border-strong bg-surface-hover/60 px-2 py-0.5 text-xs text-fg"
                     >
                       {label}
                     </span>
@@ -108,7 +108,7 @@ export const DigitalPresence: React.FC<DigitalPresenceProps> = ({ sinais }) => {
             ))}
           </ul>
         )}
-        <p className="mt-2 text-xs text-slate-400">Tecnologias detectadas no site da empresa.</p>
+        <p className="mt-2 text-xs text-fg-muted">Tecnologias detectadas no site da empresa.</p>
       </div>
     </Section>
   );

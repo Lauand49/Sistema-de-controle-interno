@@ -128,7 +128,7 @@ const CompanyMap: React.FC<CompanyMapProps> = ({ points, shown, total, semCoords
       const color = markerColor(p.prioridade);
       const marker = L.circleMarker([p.latitude, p.longitude], {
         radius: 7,
-        color: '#0f172a',
+        color: '#1f2933',
         weight: 1,
         fillColor: color,
         fillOpacity: 0.9,
@@ -147,45 +147,45 @@ const CompanyMap: React.FC<CompanyMapProps> = ({ points, shown, total, semCoords
   return (
     <section
       aria-label="Mapa de empresas"
-      className={`rounded-2xl border border-slate-800 bg-slate-950 p-4 text-slate-100 ${className}`}
+      className={`rounded-card border border-border bg-surface p-4 text-fg ${className}`}
     >
       {tileError && (
-        <p role="alert" className="mb-3 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+        <p role="alert" className="mb-3 rounded-control border border-danger/40 bg-danger-subtle px-3 py-2 text-sm text-danger-soft">
           Não foi possível carregar o mapa
         </p>
       )}
       {notice && (
-        <p role="status" className="mb-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-200">
+        <p role="status" className="mb-3 rounded-control border border-warning/40 bg-warning-subtle px-3 py-2 text-sm text-warning-soft">
           {notice}
         </p>
       )}
       {googleNotice && (
-        <p role="status" className="mb-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-200">
+        <p role="status" className="mb-3 rounded-control border border-warning/40 bg-warning-subtle px-3 py-2 text-sm text-warning-soft">
           {googleNotice}
         </p>
       )}
       {empty && (
-        <p role="status" className="mb-3 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-300">
+        <p role="status" className="mb-3 rounded-control border border-border-strong bg-surface-raised px-3 py-2 text-sm text-fg">
           Não há empresas com localização para os filtros atuais.
         </p>
       )}
       {loading && (
-        <p role="status" className="mb-3 text-sm text-slate-400">
+        <p role="status" className="mb-3 text-sm text-fg-muted">
           Carregando mapa…
         </p>
       )}
 
       <div
         ref={containerRef}
-        className="h-[480px] w-full overflow-hidden rounded-xl border border-slate-800 text-slate-900"
+        className="h-[480px] w-full overflow-hidden rounded-control border border-border text-fg"
       />
 
-      <ul aria-label="Legenda do mapa" className="mt-3 flex flex-wrap gap-4 text-xs text-slate-300">
+      <ul aria-label="Legenda do mapa" className="mt-3 flex flex-wrap gap-4 text-xs text-fg">
         {MAP_LEGEND.map((item) => (
           <li key={item.key} className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="inline-block h-3 w-3 rounded-full border border-slate-900"
+              className="inline-block h-3 w-3 rounded-full border border-border"
               style={{ backgroundColor: item.color }}
             />
             {item.label}

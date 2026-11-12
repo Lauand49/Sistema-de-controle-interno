@@ -44,32 +44,32 @@ export const CompanyHeader: React.FC<{ company: CompanyDetail; claimSlot?: React
   return (
     <section
       aria-labelledby="ficha-nome"
-      className="relative overflow-hidden rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900 via-indigo-950/60 to-purple-950/70 p-6"
+      className="relative overflow-hidden rounded-card border border-border bg-surface-raised p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 items-start gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-purple-600 to-indigo-600 text-white">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-primary text-primary-foreground">
             <Building2 className="h-6 w-6" aria-hidden="true" />
           </div>
           <div className="min-w-0 space-y-1">
-            <h1 id="ficha-nome" className="break-words text-2xl font-black tracking-tight text-white">
+            <h1 id="ficha-nome" className="break-words text-2xl font-semibold tracking-tight text-fg">
               {company.nome}
             </h1>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-fg">
               <span>{niche.label}</span>
               {niche.tier !== null && (
-                <span className="rounded-full border border-purple-700/60 bg-purple-950/70 px-2 py-0.5 font-semibold text-purple-300">
+                <span className="rounded-full border border-primary/30 bg-primary-subtle px-2 py-0.5 font-semibold text-primary-soft">
                   Tier {niche.tier}
                 </span>
               )}
               <PriorityBadge prioridade={company.prioridade} />
               {company.scoreFinal !== null && (
-                <span className="font-semibold text-slate-200">Score {company.scoreFinal}/100</span>
+                <span className="font-semibold text-fg">Score {company.scoreFinal}/100</span>
               )}
               {(() => {
                 const sit = situacaoAlert(company.situacaoCadastral);
                 return sit && sit.alerta ? (
-                  <span className={`rounded-full border border-amber-700/60 bg-amber-950/60 px-2 py-0.5 font-semibold ${sit.className}`}>
+                  <span className={`rounded-full border border-warning/30 bg-warning-subtle px-2 py-0.5 font-semibold ${sit.className}`}>
                     {sit.label}
                   </span>
                 ) : null;
@@ -81,7 +81,7 @@ export const CompanyHeader: React.FC<{ company: CompanyDetail; claimSlot?: React
                   href={company.google.mapsLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded text-xs text-purple-300 underline hover:text-purple-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                  className="inline-flex items-center gap-1 rounded text-xs text-primary-soft underline hover:text-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                   <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                   Ver no Google Maps
@@ -89,7 +89,7 @@ export const CompanyHeader: React.FC<{ company: CompanyDetail; claimSlot?: React
                   <span className="sr-only"> (abre em nova aba)</span>
                 </a>
                 {company.google.aviso && (
-                  <span className="text-xs text-amber-400/90">{GOOGLE_NOTICE_TEXT[company.google.aviso]}</span>
+                  <span className="text-xs text-warning-soft">{GOOGLE_NOTICE_TEXT[company.google.aviso]}</span>
                 )}
               </div>
             )}
@@ -115,7 +115,7 @@ export const CompanyHeader: React.FC<{ company: CompanyDetail; claimSlot?: React
           {company.telefone?.trim() ? (
             <a
               href={`tel:${company.telefone.replace(/[^\d+]/g, '')}`}
-              className="rounded text-purple-300 underline hover:text-purple-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+              className="rounded text-primary-soft underline hover:text-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               {company.telefone.trim()}
             </a>
@@ -129,7 +129,7 @@ export const CompanyHeader: React.FC<{ company: CompanyDetail; claimSlot?: React
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded text-purple-300 underline hover:text-purple-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+              className="rounded text-primary-soft underline hover:text-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               {website}
               <span className="sr-only"> (abre em nova aba)</span>

@@ -7,11 +7,11 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dang
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-gradient-to-r from-primary-from to-primary-to text-white hover:brightness-110 shadow-glow',
-  secondary: 'bg-surface-overlay text-fg border border-border-strong hover:bg-border-strong',
-  ghost: 'bg-transparent text-fg-muted hover:bg-surface-overlay hover:text-fg',
+  primary: 'bg-primary text-primary-foreground hover:bg-primary-hover',
+  secondary: 'bg-surface-raised text-fg border border-border-strong hover:bg-surface-hover',
+  ghost: 'bg-transparent text-fg-muted hover:bg-surface-hover hover:text-fg',
   'danger-ghost': 'bg-transparent text-fg-muted hover:bg-danger-subtle hover:text-danger-soft',
-  danger: 'bg-danger-subtle text-danger-soft border border-danger/40 hover:bg-danger/25',
+  danger: 'bg-danger-subtle text-danger-soft border border-danger/40 hover:bg-danger/20',
 };
 // Alvo de toque mínimo de 40px em todos os tamanhos.
 const SIZES: Record<ButtonSize, string> = {
@@ -23,7 +23,7 @@ const SIZES: Record<ButtonSize, string> = {
 /** Classes do botão, para usar em <Link>/<a> (sem aninhar <button> dentro de <a>). */
 export function buttonVariants({ variant = 'primary', size = 'md', className }: { variant?: ButtonVariant; size?: ButtonSize; className?: string } = {}): string {
   return cn(
-    'inline-flex items-center justify-center rounded-control font-bold transition-all',
+    'inline-flex items-center justify-center rounded-control font-semibold transition-all',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
     VARIANTS[variant],
     SIZES[size],
@@ -50,7 +50,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex items-center justify-center rounded-control font-bold transition-all',
+        'inline-flex items-center justify-center rounded-control font-semibold transition-all',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
         'disabled:opacity-50 disabled:cursor-not-allowed',
         VARIANTS[variant],

@@ -253,8 +253,8 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
   return (
     <>
       {/* Resumo do funil */}
-      <div className="px-4 md:px-6 py-2 flex items-center gap-2 border-b border-slate-800/80 bg-slate-950/40 text-xs text-slate-400">
-        <span className="font-semibold text-slate-200">{phases.reduce((acc, p) => acc + p.cards.length, 0)} cards ativos</span>
+      <div className="px-4 md:px-6 py-2 flex items-center gap-2 border-b border-border/80 bg-surface-sunken/40 text-xs text-fg-muted">
+        <span className="font-semibold text-fg">{phases.reduce((acc, p) => acc + p.cards.length, 0)} cards ativos</span>
         <span aria-hidden="true">•</span>
         <span>{phases.length} fases, da primeira à última, de cima para baixo</span>
       </div>

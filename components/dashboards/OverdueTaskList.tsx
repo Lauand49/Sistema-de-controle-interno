@@ -29,16 +29,16 @@ export function OverdueTaskList({
       {tasks.length === 0 ? (
         <SectionEmpty>Nenhuma tarefa atrasada</SectionEmpty>
       ) : (
-        <ul className="divide-y divide-slate-800">
+        <ul className="divide-y divide-border">
           {tasks.map((task) => (
             <li key={task.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-slate-100">{task.title}</p>
-                <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-400">
+                <p className="truncate text-sm font-medium text-fg">{task.title}</p>
+                <p className="mt-0.5 flex items-center gap-1.5 text-xs text-fg-muted">
                   {show === 'assignee' ? <AssigneeLabel task={task} /> : <UnitLabel task={task} />}
                 </p>
               </div>
-              <p className="flex shrink-0 items-center gap-1.5 text-xs font-semibold text-red-300">
+              <p className="flex shrink-0 items-center gap-1.5 text-xs font-semibold text-danger-soft">
                 <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>
                   Prazo: <time dateTime={task.dueDate}>{formatDayKey(task.dueDate)}</time>

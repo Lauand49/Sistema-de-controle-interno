@@ -1,3 +1,8 @@
+## Reestruturação visual (tema claro/escuro/sistema)
+- Guia: `docs/DESIGN.md`. Plano: seção 8.9. Cores só por tokens (`app/globals.css` + `tailwind.config.js`); paleta crua do Tailwind é barrada por `tests/ui/design-guard.test.ts`.
+- Tema: `lib/theme.ts` (script do `<head>`), `contexts/ThemeContext.tsx`, `components/ui/ThemeSelector.tsx`. Preferência em `localStorage` (`scitec-theme`).
+- Departamentos: classes `dept-neg|adm|gente|midias`. Ação primária: `primary` (teal).
+- Não verificado: revisão manual em todas as telas com dados reais (o banco de desenvolvimento tinha 1 card e nenhum lead/tarefa) e em navegadores além do Chrome.
 # Handoff — SciTec jr. (Minerador de Leads, pós-Etapa 3 + Etapa 4 em arquivos)
 
 > **Etapa 4 (deploy):** branch `etapa-4-deploy` (a partir de `etapa-3-melhorias`), só arquivos e guias; **nada foi implantado**. Resumo e pendências logo abaixo; registro completo em `docs/PLANO-INTEGRACAO.md` 8.5 e texto do PR em `docs/PR-ETAPA-4.md`.

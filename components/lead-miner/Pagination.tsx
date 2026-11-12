@@ -12,7 +12,7 @@ interface PaginationProps {
 }
 
 const BUTTON =
-  'inline-flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500';
+  'inline-flex items-center gap-1 rounded-control border border-border bg-surface-raised px-3 py-1.5 text-xs font-semibold text-fg hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
 
 /** Paginação simples "anterior / Página X de Y / próxima". */
 export const Pagination: React.FC<PaginationProps> = ({ page, totalPages, onPageChange, disabled, className = '' }) => {
@@ -30,7 +30,7 @@ export const Pagination: React.FC<PaginationProps> = ({ page, totalPages, onPage
         <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         Anterior
       </button>
-      <span className="text-xs text-slate-400" aria-live="polite">
+      <span className="text-xs text-fg-muted" aria-live="polite">
         Página {current} de {total}
       </span>
       <button

@@ -57,7 +57,7 @@ describe('PipePhases', () => {
     const items = within(container.querySelector('ol') as HTMLElement).getAllByRole('listitem');
     expect(items.map((li) => li.textContent)).toEqual(['Contato5', 'Proposta0', 'Fechado(fase final)2']);
     for (const li of items) {
-      const bar = li.querySelector('.rounded-full.bg-slate-800') as HTMLElement;
+      const bar = li.querySelector('.rounded-full.bg-surface-hover') as HTMLElement;
       expect(bar.getAttribute('aria-hidden')).toBe('true');
     }
     expect(screen.getByText('7 cards')).toBeTruthy();

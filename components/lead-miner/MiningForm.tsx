@@ -215,7 +215,7 @@ export const MiningForm: React.FC<MiningFormProps> = ({ onRunStarted }) => {
     const text = error ?? pending[field];
     if (!text) return null;
     return (
-      <p id={`mining-${field}-hint`} className={`mt-1 text-xs ${error ? 'text-red-300' : 'text-amber-300/90'}`}>
+      <p id={`mining-${field}-hint`} className={`mt-1 text-xs ${error ? 'text-danger-soft' : 'text-warning-soft'}`}>
         {text}
       </p>
     );
@@ -237,14 +237,14 @@ export const MiningForm: React.FC<MiningFormProps> = ({ onRunStarted }) => {
         void submit();
       }}
       aria-busy={submitting}
-      className="space-y-6 rounded-2xl border border-slate-800 bg-slate-900/60 p-6"
+      className="space-y-6 rounded-card border border-border bg-surface-raised/60 p-6"
     >
       <ServiceStatusPanel services={services} loading={ia === 'loading'} />
 
       {/* Localização em cascata: UF → Cidade → Bairro (T2). Cada campo só habilita após o anterior. */}
       <div className="grid gap-4 md:grid-cols-[8rem_1fr_1fr]">
         <div>
-          <label htmlFor="mining-uf" className="mb-1 block text-sm font-semibold text-slate-200">
+          <label htmlFor="mining-uf" className="mb-1 block text-sm font-semibold text-fg">
             UF
           </label>
           <Select
@@ -266,7 +266,7 @@ export const MiningForm: React.FC<MiningFormProps> = ({ onRunStarted }) => {
           {hint('uf')}
         </div>
         <div>
-          <label htmlFor="mining-cidade" className="mb-1 block text-sm font-semibold text-slate-200">
+          <label htmlFor="mining-cidade" className="mb-1 block text-sm font-semibold text-fg">
             Cidade
           </label>
           <Combobox
@@ -286,13 +286,13 @@ export const MiningForm: React.FC<MiningFormProps> = ({ onRunStarted }) => {
           />
           {hint('cidade')}
           {cidadeNote && (
-            <p id="mining-cidade-note" className="mt-1 text-xs text-slate-400">
+            <p id="mining-cidade-note" className="mt-1 text-xs text-fg-muted">
               {cidadeNote}
             </p>
           )}
         </div>
         <div>
-          <label htmlFor="mining-bairro" className="mb-1 block text-sm font-semibold text-slate-200">
+          <label htmlFor="mining-bairro" className="mb-1 block text-sm font-semibold text-fg">
             Bairro
           </label>
           <Combobox
@@ -311,7 +311,7 @@ export const MiningForm: React.FC<MiningFormProps> = ({ onRunStarted }) => {
           />
           {hint('bairro')}
           {bairroNote && (
-            <p id="mining-bairro-note" className="mt-1 text-xs text-slate-400">
+            <p id="mining-bairro-note" className="mt-1 text-xs text-fg-muted">
               {bairroNote}
             </p>
           )}
@@ -351,9 +351,9 @@ export const MiningForm: React.FC<MiningFormProps> = ({ onRunStarted }) => {
             type="checkbox"
             checked={values.excluirRedes}
             onChange={(e) => update('excluirRedes', e.target.checked)}
-            className="h-4 w-4 rounded border-slate-600 bg-slate-900 accent-purple-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+            className="h-4 w-4 rounded border-border-strong bg-surface-raised accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           />
-          <label htmlFor="mining-excluir-redes" className="text-sm text-slate-300">
+          <label htmlFor="mining-excluir-redes" className="text-sm text-fg">
             Excluir redes e franquias
           </label>
         </div>
@@ -366,18 +366,18 @@ export const MiningForm: React.FC<MiningFormProps> = ({ onRunStarted }) => {
               disabled={!iaAvailable}
               onChange={(e) => update('iaEnabled', e.target.checked)}
               aria-describedby={!iaAvailable ? 'mining-ia-hint' : undefined}
-              className="h-4 w-4 rounded border-slate-600 bg-slate-900 accent-purple-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-4 w-4 rounded border-border-strong bg-surface-raised accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
             />
             <label
               htmlFor="mining-ia"
-              className={`flex items-center gap-1 text-sm ${iaAvailable ? 'text-slate-300' : 'text-slate-400'}`}
+              className={`flex items-center gap-1 text-sm ${iaAvailable ? 'text-fg' : 'text-fg-muted'}`}
             >
-              <Sparkles className="h-3.5 w-3.5 text-purple-400" aria-hidden="true" />
+              <Sparkles className="h-3.5 w-3.5 text-primary-soft" aria-hidden="true" />
               Usar IA
             </label>
           </div>
           {!iaAvailable && (
-            <p id="mining-ia-hint" className="text-xs text-slate-400">
+            <p id="mining-ia-hint" className="text-xs text-fg-muted">
               {ia === 'loading'
                 ? 'Verificando disponibilidade da IA…'
                 : ia === 'error'
@@ -395,13 +395,13 @@ export const MiningForm: React.FC<MiningFormProps> = ({ onRunStarted }) => {
               disabled={!!pagespeedBlocked}
               onChange={(e) => update('pagespeedEnabled', e.target.checked)}
               aria-describedby="mining-pagespeed-hint"
-              className="h-4 w-4 rounded border-slate-600 bg-slate-900 accent-purple-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-4 w-4 rounded border-border-strong bg-surface-raised accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
             />
-            <label htmlFor="mining-pagespeed" className={`text-sm ${pagespeedBlocked ? 'text-slate-400' : 'text-slate-300'}`}>
+            <label htmlFor="mining-pagespeed" className={`text-sm ${pagespeedBlocked ? 'text-fg-muted' : 'text-fg'}`}>
               Analisar desempenho (PageSpeed)
             </label>
           </div>
-          <p id="mining-pagespeed-hint" className="text-xs text-slate-400">
+          <p id="mining-pagespeed-hint" className="text-xs text-fg-muted">
             {pagespeedBlocked ?? (services?.pagespeed.semChave ? 'Sem chave: usa a cota reduzida do Google' : '')}
           </p>
         </div>
@@ -411,16 +411,16 @@ export const MiningForm: React.FC<MiningFormProps> = ({ onRunStarted }) => {
             type="checkbox"
             checked={values.cnpjEnabled}
             onChange={(e) => update('cnpjEnabled', e.target.checked)}
-            className="h-4 w-4 rounded border-slate-600 bg-slate-900 accent-purple-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+            className="h-4 w-4 rounded border-border-strong bg-surface-raised accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           />
-          <label htmlFor="mining-cnpj" className="text-sm text-slate-300">
+          <label htmlFor="mining-cnpj" className="text-sm text-fg">
             Consultar CNPJ (BrasilAPI)
           </label>
         </div>
       </div>
 
       {generalError && (
-        <p role="alert" className="flex items-start gap-1.5 text-sm text-red-300">
+        <p role="alert" className="flex items-start gap-1.5 text-sm text-danger-soft">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
             {RUN_NOT_STARTED_TEXT} {generalError}
@@ -428,8 +428,8 @@ export const MiningForm: React.FC<MiningFormProps> = ({ onRunStarted }) => {
         </p>
       )}
 
-      <div className="flex flex-col items-start gap-2 border-t border-slate-800 pt-4 sm:flex-row sm:items-center sm:justify-between">
-        <p id="mining-submit-hint" className="text-xs text-slate-400" aria-live="polite">
+      <div className="flex flex-col items-start gap-2 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <p id="mining-submit-hint" className="text-xs text-fg-muted" aria-live="polite">
           {submitting
             ? 'Iniciando mineração…'
             : pendingCount > 0

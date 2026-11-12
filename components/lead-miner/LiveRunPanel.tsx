@@ -35,30 +35,30 @@ export const LiveRunPanel: React.FC<LiveRunPanelProps> = ({ run, live, className
   return (
     <section
       aria-label="Andamento da mineração"
-      className={`rounded-2xl border border-slate-800 bg-slate-900/60 p-4 ${className}`}
+      className={`rounded-card border border-border bg-surface-raised/60 p-4 ${className}`}
     >
-      <p className="flex items-center gap-2 text-sm text-slate-300">
-        <Icon className={`h-4 w-4 ${live ? 'animate-spin text-purple-300' : 'text-slate-400'}`} aria-hidden="true" />
+      <p className="flex items-center gap-2 text-sm text-fg">
+        <Icon className={`h-4 w-4 ${live ? 'animate-spin text-primary-soft' : 'text-fg-muted'}`} aria-hidden="true" />
         <span role="status" aria-live="polite">
           {stateText}
         </span>
       </p>
       <dl className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
         <div>
-          <dt className="text-xs text-slate-400">Encontradas</dt>
-          <dd className="text-lg font-bold text-white" data-testid="live-encontradas">
+          <dt className="text-xs text-fg-muted">Encontradas</dt>
+          <dd className="text-lg font-semibold text-fg" data-testid="live-encontradas">
             {nf.format(c.encontradas)}
           </dd>
         </div>
         <div>
-          <dt className="text-xs text-slate-400">Com contato</dt>
-          <dd className="text-lg font-bold text-white" data-testid="live-com-contato">
+          <dt className="text-xs text-fg-muted">Com contato</dt>
+          <dd className="text-lg font-semibold text-fg" data-testid="live-com-contato">
             {nf.format(c.comContato)}
           </dd>
         </div>
         <div>
-          <dt className="text-xs text-slate-400">Analisadas</dt>
-          <dd className="text-lg font-bold text-white" data-testid="live-analisadas">
+          <dt className="text-xs text-fg-muted">Analisadas</dt>
+          <dd className="text-lg font-semibold text-fg" data-testid="live-analisadas">
             {c.total === null ? nf.format(c.analisadas) : `${nf.format(c.analisadas)} de ${nf.format(c.total)}`}
           </dd>
         </div>

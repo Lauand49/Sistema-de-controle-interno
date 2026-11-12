@@ -11,36 +11,36 @@ const ComponentRow: React.FC<{ title: string; comp: DisplayComponent | null; has
   hasCriteria,
   iaMotivo,
 }) => (
-  <li className="rounded-xl border border-slate-800 bg-slate-950/50 p-4">
+  <li className="rounded-control border border-border bg-surface-sunken/50 p-4">
     <div className="flex items-baseline justify-between gap-2">
-      <h3 className="text-sm font-semibold text-slate-200">{title}</h3>
+      <h3 className="text-sm font-semibold text-fg">{title}</h3>
       {comp ? (
-        <span className="text-sm font-bold text-white">
-          {comp.value} <span className="font-normal text-slate-400">de {comp.max}</span>
+        <span className="text-sm font-semibold text-fg">
+          {comp.value} <span className="font-normal text-fg-muted">de {comp.max}</span>
         </span>
       ) : (
-        <span className="text-sm font-semibold text-amber-300">{AI_NOT_APPLIED}</span>
+        <span className="text-sm font-semibold text-warning-soft">{AI_NOT_APPLIED}</span>
       )}
     </div>
     {comp ? (
       <>
         <div
-          className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-800"
+          className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-hover"
           role="img"
           aria-label={`${comp.value} de ${comp.max} pontos`}
         >
           <div
-            className="h-full bg-gradient-to-r from-purple-600 to-indigo-600"
+            className="h-full bg-primary"
             style={{ width: `${Math.min(100, Math.max(0, (comp.value / comp.max) * 100))}%` }}
           />
         </div>
         {hasCriteria ? (
           comp.criteria.length > 0 ? (
-            <ul className="mt-2 space-y-0.5 text-xs text-slate-300">
+            <ul className="mt-2 space-y-0.5 text-xs text-fg">
               {comp.criteria.map((c) => (
                 <li key={c.id} className="flex justify-between gap-2">
                   <span>{c.label}</span>
-                  <span className="font-semibold text-slate-200">+{c.points}</span>
+                  <span className="font-semibold text-fg">+{c.points}</span>
                 </li>
               ))}
             </ul>
@@ -56,7 +56,7 @@ const ComponentRow: React.FC<{ title: string; comp: DisplayComponent | null; has
         )}
       </>
     ) : (
-      iaMotivo && <p className="mt-1 text-xs text-slate-400">Motivo: {iaMotivo}</p>
+      iaMotivo && <p className="mt-1 text-xs text-fg-muted">Motivo: {iaMotivo}</p>
     )}
   </li>
 );
@@ -68,12 +68,12 @@ export const ScoreBreakdownCard: React.FC<{ analysis: CompanyAnalysis }> = ({ an
     <Section
       id="ficha-score"
       title="Detalhamento do score"
-      icon={<Gauge className="h-5 w-5 text-purple-400" aria-hidden="true" />}
+      icon={<Gauge className="h-5 w-5 text-primary-soft" aria-hidden="true" />}
       actions={
         <div className="flex items-center gap-3">
-          <span className="text-2xl font-black text-white">
+          <span className="text-2xl font-semibold text-fg">
             {b.final}
-            <span className="text-sm font-normal text-slate-400">/100</span>
+            <span className="text-sm font-normal text-fg-muted">/100</span>
             <span className="sr-only"> pontos de Score Final</span>
           </span>
           <PriorityBadge prioridade={b.prioridade} />
@@ -85,13 +85,13 @@ export const ScoreBreakdownCard: React.FC<{ analysis: CompanyAnalysis }> = ({ an
         <ComponentRow title="ICP" comp={b.icp} hasCriteria={b.hasCriteria} />
         <ComponentRow title="IA" comp={b.ia} hasCriteria={b.hasCriteria} iaMotivo={b.iaMotivo} />
       </ul>
-      <p className="mt-4 text-xs text-slate-400">
-        Score objetivo: <span className="font-semibold text-slate-200">{b.objetivo} de 65</span>
+      <p className="mt-4 text-xs text-fg-muted">
+        Score objetivo: <span className="font-semibold text-fg">{b.objetivo} de 65</span>
       </p>
       {b.rescaled && (
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-fg-muted">
           IA não aplicada: o Score_Final foi calculado por{' '}
-          <code className="rounded bg-slate-800 px-1 py-0.5 text-slate-200">{rescaledFormulaText(b.objetivo, b.final)}</code>
+          <code className="rounded bg-surface-hover px-1 py-0.5 text-fg">{rescaledFormulaText(b.objetivo, b.final)}</code>
         </p>
       )}
     </Section>

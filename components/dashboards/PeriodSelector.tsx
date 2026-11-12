@@ -41,8 +41,8 @@ export function PeriodSelector() {
 
   return (
     <div className="flex items-center gap-2">
-      <CalendarRange className="h-4 w-4 text-purple-400" aria-hidden="true" />
-      <label htmlFor={id} className="text-sm font-medium text-slate-300">
+      <CalendarRange className="h-4 w-4 text-primary-soft" aria-hidden="true" />
+      <label htmlFor={id} className="text-sm font-medium text-fg">
         Período
       </label>
       <Select

@@ -375,21 +375,21 @@ SciTec jr. - Consultoria & Engenharia em Computação
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+    <div className="min-h-screen flex flex-col bg-surface text-fg">
       <SciTecNavbar />
 
       <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
         {/* Navigation Breadcrumb & Hero */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-xs text-purple-300/80">
+          <div className="flex items-center gap-2 text-xs text-primary-soft">
             <Link
               href="/setores/negocios?tab=TOOLS"
-              className="hover:text-purple-200 transition-colors flex items-center gap-1"
+              className="hover:text-primary-soft transition-colors flex items-center gap-1"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Ferramentas de Negócios
             </Link>
-            <ChevronRight className="w-3 h-3 text-slate-600" />
-            <span className="text-purple-400 font-semibold">
+            <ChevronRight className="w-3 h-3 text-fg-subtle" />
+            <span className="text-primary-soft font-semibold">
               Motor de Simulação e Precificação
             </span>
           </div>
@@ -397,15 +397,15 @@ SciTec jr. - Consultoria & Engenharia em Computação
           <div className="flex items-center gap-2">
             <button
               onClick={loadSpecificationExample}
-              className="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-purple-950/80 border border-purple-700/60 text-purple-200 hover:bg-purple-900/60 hover:text-white transition-all flex items-center gap-2 shadow-sm"
+              className="px-3.5 py-1.5 text-xs font-semibold rounded-control bg-primary-subtle border border-primary/30 text-primary-soft hover:bg-primary-subtle hover:text-fg transition-all flex items-center gap-2 shadow-sm"
               title="Carrega o cenário oficial da documentação (70h Front/Back, Média, R$ 3.850)"
             >
-              <Zap className="w-3.5 h-3.5 text-amber-400" />
+              <Zap className="w-3.5 h-3.5 text-warning-soft" />
               Carregar Exemplo da Especificação
             </button>
             <button
               onClick={resetForm}
-              className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700 transition-all"
+              className="px-3 py-1.5 text-xs font-semibold rounded-control bg-surface-raised border border-border text-fg-muted hover:text-fg hover:border-border-strong transition-all"
             >
               Limpar
             </button>
@@ -422,17 +422,17 @@ SciTec jr. - Consultoria & Engenharia em Computação
           {/* LEFT COLUMN: Inputs & Parameters (7 Cols) */}
           <div className="lg:col-span-7 space-y-6">
             {/* CARD 1: Dados Gerais e Modificadores */}
-            <div className="rounded-2xl bg-slate-900/90 border border-purple-900/40 p-5 md:p-6 shadow-xl space-y-5">
-              <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
-                <h2 className="text-sm font-bold uppercase tracking-wider text-purple-300 flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-purple-400" /> 1. Parâmetros do Projeto & Cliente
+            <div className="rounded-card bg-surface-raised/90 border border-primary/30 p-5 md:p-6 shadow-card space-y-5">
+              <div className="flex items-center justify-between border-b border-border/80 pb-3">
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-primary-soft flex items-center gap-2">
+                  <Building2 className="w-4 h-4 text-primary-soft" /> 1. Parâmetros do Projeto & Cliente
                 </h2>
-                <span className="text-[11px] text-slate-400 font-medium">Matriz de Modificadores</span>
+                <span className="text-[11px] text-fg-muted font-medium">Matriz de Modificadores</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="page-1" className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  <label htmlFor="page-1" className="block text-xs font-semibold text-fg mb-1.5">
                     Nome da Empresa / Cliente
                   </label>
                   <Input id="page-1"
@@ -445,7 +445,7 @@ SciTec jr. - Consultoria & Engenharia em Computação
                 </div>
 
                 <div>
-                  <label htmlFor="page-2" className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  <label htmlFor="page-2" className="block text-xs font-semibold text-fg mb-1.5">
                     Nome do Projeto / Escopo
                   </label>
                   <Input id="page-2"
@@ -463,8 +463,8 @@ SciTec jr. - Consultoria & Engenharia em Computação
                 {/* Porte do Cliente */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label htmlFor="pr-1" className="text-xs font-semibold text-slate-300">Porte do Cliente</label>
-                    <span className="text-[11px] font-bold text-purple-400">
+                    <label htmlFor="pr-1" className="text-xs font-semibold text-fg">Porte do Cliente</label>
+                    <span className="text-[11px] font-semibold text-primary-soft">
                       +{(pricingResult.modificadores.porte * 100).toFixed(0)}%
                     </span>
                   </div>
@@ -484,10 +484,10 @@ SciTec jr. - Consultoria & Engenharia em Computação
                 {/* Urgência */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label htmlFor="pr-2" className="text-xs font-semibold text-slate-300 flex items-center gap-1">
-                      <Flame className="w-3.5 h-3.5 text-amber-400" /> Urgência do Projeto
+                    <label htmlFor="pr-2" className="text-xs font-semibold text-fg flex items-center gap-1">
+                      <Flame className="w-3.5 h-3.5 text-warning-soft" /> Urgência do Projeto
                     </label>
-                    <span className="text-[11px] font-bold text-amber-400">
+                    <span className="text-[11px] font-semibold text-warning-soft">
                       +{(pricingResult.modificadores.urgencia * 100).toFixed(0)}%
                     </span>
                   </div>
@@ -507,16 +507,16 @@ SciTec jr. - Consultoria & Engenharia em Computação
                 {/* Experiência da Equipe no Escopo */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label htmlFor="pr-3" className="text-xs font-semibold text-slate-300 flex items-center gap-1">
-                      <Award className="w-3.5 h-3.5 text-purple-400" /> Experiência no Escopo
+                    <label htmlFor="pr-3" className="text-xs font-semibold text-fg flex items-center gap-1">
+                      <Award className="w-3.5 h-3.5 text-primary-soft" /> Experiência no Escopo
                     </label>
                     <span
-                      className={`text-[11px] font-bold ${
+                      className={`text-[11px] font-semibold ${
                         pricingResult.modificadores.experiencia < 0
-                          ? 'text-emerald-400'
+                          ? 'text-success-soft'
                           : pricingResult.modificadores.experiencia > 0
-                          ? 'text-purple-400'
-                          : 'text-slate-400'
+                          ? 'text-primary-soft'
+                          : 'text-fg-muted'
                       }`}
                     >
                       {pricingResult.modificadores.experiencia >= 0 ? '+' : ''}
@@ -540,16 +540,16 @@ SciTec jr. - Consultoria & Engenharia em Computação
                 {/* Complexidade Técnica */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label htmlFor="pr-4" className="text-xs font-semibold text-slate-300 flex items-center gap-1">
-                      <Layers className="w-3.5 h-3.5 text-indigo-400" /> Complexidade Técnica
+                    <label htmlFor="pr-4" className="text-xs font-semibold text-fg flex items-center gap-1">
+                      <Layers className="w-3.5 h-3.5 text-primary-soft" /> Complexidade Técnica
                     </label>
                     <span
-                      className={`text-[11px] font-bold ${
+                      className={`text-[11px] font-semibold ${
                         pricingResult.modificadores.complexidade < 0
-                          ? 'text-emerald-400'
+                          ? 'text-success-soft'
                           : pricingResult.modificadores.complexidade > 0
-                          ? 'text-purple-400'
-                          : 'text-slate-400'
+                          ? 'text-primary-soft'
+                          : 'text-fg-muted'
                       }`}
                     >
                       {pricingResult.modificadores.complexidade >= 0 ? '+' : ''}
@@ -572,14 +572,14 @@ SciTec jr. - Consultoria & Engenharia em Computação
               </div>
 
               {/* Team size, Loyalty & Commercial Discount */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-800/60">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-border/60">
                 {/* Team Size */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label htmlFor="pr-5" className="text-xs font-semibold text-slate-300 flex items-center gap-1">
-                      <Users className="w-3.5 h-3.5 text-blue-400" /> Equipe (Pessoas)
+                    <label htmlFor="pr-5" className="text-xs font-semibold text-fg flex items-center gap-1">
+                      <Users className="w-3.5 h-3.5 text-info-soft" /> Equipe (Pessoas)
                     </label>
-                    <span className="text-[11px] font-bold text-blue-400">
+                    <span className="text-[11px] font-semibold text-info-soft">
                       {pricingResult.modificadores.pessoas >= 0 ? '+' : ''}
                       {(pricingResult.modificadores.pessoas * 100).toFixed(0)}%
                     </span>
@@ -592,27 +592,27 @@ SciTec jr. - Consultoria & Engenharia em Computação
                     onChange={(e) => setNumPessoas(Math.max(1, Number(e.target.value)))}
                     className="w-full"
                   />
-                  <span className="text-[11px] text-slate-400 block mt-1">
+                  <span className="text-[11px] text-fg-muted block mt-1">
                     Base: 4 pessoas (±5% por pessoa)
                   </span>
                 </div>
 
                 {/* Loyalty Discount Toggle */}
                 <div className="flex flex-col justify-between">
-                  <span className="text-xs font-semibold text-slate-300">Cliente Recorrente</span>
-                  <label className="cursor-pointer flex items-center gap-2.5 p-2 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-purple-800/50 transition-all">
+                  <span className="text-xs font-semibold text-fg">Cliente Recorrente</span>
+                  <label className="cursor-pointer flex items-center gap-2.5 p-2 rounded-control bg-surface-sunken/80 border border-border hover:border-primary/30 transition-all">
                     <input
                       type="checkbox"
                       checked={descontoFidelidade}
                       onChange={(e) => setDescontoFidelidade(e.target.checked)}
-                      className="w-4 h-4 rounded text-purple-600 bg-slate-900 border-slate-700 focus:ring-purple-500"
+                      className="w-4 h-4 rounded text-primary-soft bg-surface-raised border-border-strong focus:ring-focus"
                     />
                     <div className="text-xs">
-                      <span className="font-semibold text-white">Fidelidade</span>
-                      <span className="block text-[11px] text-emerald-400 font-bold">-5% no projeto</span>
+                      <span className="font-semibold text-fg">Fidelidade</span>
+                      <span className="block text-[11px] text-success-soft font-semibold">-5% no projeto</span>
                     </div>
                   </label>
-                  <span className="text-[11px] text-slate-400 block mt-1">
+                  <span className="text-[11px] text-fg-muted block mt-1">
                     Bonificação institucional
                   </span>
                 </div>
@@ -620,10 +620,10 @@ SciTec jr. - Consultoria & Engenharia em Computação
                 {/* Commercial Discount */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label htmlFor="pr-7" className="text-xs font-semibold text-slate-300 flex items-center gap-1">
-                      <Percent className="w-3.5 h-3.5 text-emerald-400" /> Desconto Comercial
+                    <label htmlFor="pr-7" className="text-xs font-semibold text-fg flex items-center gap-1">
+                      <Percent className="w-3.5 h-3.5 text-success-soft" /> Desconto Comercial
                     </label>
-                    <span className="text-[11px] font-bold text-emerald-400">
+                    <span className="text-[11px] font-semibold text-success-soft">
                       -{descontoComercialPct}%
                     </span>
                   </div>
@@ -639,9 +639,9 @@ SciTec jr. - Consultoria & Engenharia em Computação
                       }
                       className="w-full pl-3 pr-8"
                     />
-                    <span className="absolute right-3 top-2.5 text-xs text-slate-400">%</span>
+                    <span className="absolute right-3 top-2.5 text-xs text-fg-muted">%</span>
                   </div>
-                  <span className="text-[11px] text-slate-400 block mt-1">
+                  <span className="text-[11px] text-fg-muted block mt-1">
                     Negociação diretoria comercial
                   </span>
                 </div>
@@ -649,20 +649,20 @@ SciTec jr. - Consultoria & Engenharia em Computação
             </div>
 
             {/* CARD 2: Alocação de Horas de Serviços Técnicos */}
-            <div className="rounded-2xl bg-slate-900/90 border border-purple-900/40 p-5 md:p-6 shadow-xl space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
+            <div className="rounded-card bg-surface-raised/90 border border-primary/30 p-5 md:p-6 shadow-card space-y-4">
+              <div className="flex items-center justify-between border-b border-border/80 pb-3">
                 <div>
-                  <h2 className="text-sm font-bold uppercase tracking-wider text-purple-300 flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-purple-400" /> 2. Alocação de Horas Técnicas
+                  <h2 className="text-sm font-semibold uppercase tracking-wider text-primary-soft flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-primary-soft" /> 2. Alocação de Horas Técnicas
                   </h2>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-fg-muted mt-0.5">
                     Tabela oficial de Valor/Hora por especialidade técnica da SciTec jr.
                   </p>
                 </div>
 
                 <button
                   onClick={addServiceRow}
-                  className="px-3 py-1.5 text-xs font-bold rounded-xl bg-purple-600 hover:bg-purple-500 text-white transition-all flex items-center gap-1.5 shadow-md"
+                  className="px-3 py-1.5 text-xs font-semibold rounded-control bg-primary hover:bg-primary-hover text-primary-foreground transition-all flex items-center gap-1.5 shadow-card"
                 >
                   <Plus className="w-3.5 h-3.5" /> Adicionar Cargo
                 </button>
@@ -678,11 +678,11 @@ SciTec jr. - Consultoria & Engenharia em Computação
                   return (
                     <div
                       key={index}
-                      className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-slate-700 transition-all flex flex-col md:flex-row items-start md:items-center gap-3"
+                      className="p-3.5 rounded-control bg-surface-sunken/70 border border-border hover:border-border-strong transition-all flex flex-col md:flex-row items-start md:items-center gap-3"
                     >
                       {/* Cargo Dropdown */}
                       <div className="flex-1 w-full">
-                        <label htmlFor="page-3" className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+                        <label htmlFor="page-3" className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider block mb-1">
                           Função Técnica
                         </label>
                         <Select id="page-3"
@@ -700,7 +700,7 @@ SciTec jr. - Consultoria & Engenharia em Computação
 
                       {/* Horas Input */}
                       <div className="w-full md:w-28">
-                        <label htmlFor={`pr-8-${index}`} className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+                        <label htmlFor={`pr-8-${index}`} className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider block mb-1">
                           Horas
                         </label>
                         <div className="relative">
@@ -712,13 +712,13 @@ SciTec jr. - Consultoria & Engenharia em Computação
                             onChange={(e) => updateServiceRow(index, 'horas', e.target.value)}
                             className="w-full"
                           />
-                          <span className="absolute right-2.5 top-1.5 text-xs text-slate-400">h</span>
+                          <span className="absolute right-2.5 top-1.5 text-xs text-fg-muted">h</span>
                         </div>
                       </div>
 
                       {/* Descrição Opcional */}
                       <div className="flex-1 w-full">
-                        <label htmlFor="page-4" className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+                        <label htmlFor="page-4" className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider block mb-1">
                           Atividades / Escopo Detalhado
                         </label>
                         <Input id="page-4"
@@ -733,8 +733,8 @@ SciTec jr. - Consultoria & Engenharia em Computação
                       {/* Subtotal & Delete */}
                       <div className="w-full md:w-32 flex items-center justify-between md:justify-end gap-3 pt-2 md:pt-4">
                         <div className="text-right">
-                          <span className="text-[11px] text-slate-400 block">Subtotal</span>
-                          <span className="text-xs font-bold text-purple-300">
+                          <span className="text-[11px] text-fg-muted block">Subtotal</span>
+                          <span className="text-xs font-semibold text-primary-soft">
                             {formatCurrency(rowSubtotal)}
                           </span>
                         </div>
@@ -747,13 +747,13 @@ SciTec jr. - Consultoria & Engenharia em Computação
               </div>
 
               {/* Subtotal of Hours */}
-              <div className="p-3 rounded-xl bg-purple-950/40 border border-purple-800/40 flex items-center justify-between text-xs">
-                <span className="font-semibold text-purple-300">
-                  Total de Horas: <strong className="text-white">{pricingResult.horas_totais}h</strong>
+              <div className="p-3 rounded-control bg-primary-subtle border border-primary/30 flex items-center justify-between text-xs">
+                <span className="font-semibold text-primary-soft">
+                  Total de Horas: <strong className="text-fg">{pricingResult.horas_totais}h</strong>
                 </span>
-                <span className="font-semibold text-purple-300">
+                <span className="font-semibold text-primary-soft">
                   Subtotal Mão de Obra Base:{' '}
-                  <strong className="text-white text-sm">
+                  <strong className="text-fg text-sm">
                     {formatCurrency(pricingResult.preco_parcial_horas)}
                   </strong>
                 </span>
@@ -761,13 +761,13 @@ SciTec jr. - Consultoria & Engenharia em Computação
             </div>
 
             {/* CARD 3: Custos Diretos & Despesas Adicionais (Extras) */}
-            <div className="rounded-2xl bg-slate-900/90 border border-purple-900/40 p-5 md:p-6 shadow-xl space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
+            <div className="rounded-card bg-surface-raised/90 border border-primary/30 p-5 md:p-6 shadow-card space-y-4">
+              <div className="flex items-center justify-between border-b border-border/80 pb-3">
                 <div>
-                  <h2 className="text-sm font-bold uppercase tracking-wider text-purple-300 flex items-center gap-2">
-                    <DollarSign className="w-4 h-4 text-purple-400" /> 3. Custos Diretos & Despesas Extras
+                  <h2 className="text-sm font-semibold uppercase tracking-wider text-primary-soft flex items-center gap-2">
+                    <DollarSign className="w-4 h-4 text-primary-soft" /> 3. Custos Diretos & Despesas Extras
                   </h2>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-fg-muted mt-0.5">
                     Infraestrutura, servidores, licenças de software e despesas de terceiros repassadas ao cliente.
                   </p>
                 </div>
@@ -784,10 +784,10 @@ SciTec jr. - Consultoria & Engenharia em Computação
                   {custosExtras.map((cost, idx) => (
                     <div
                       key={idx}
-                      className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col md:flex-row items-start md:items-center gap-3"
+                      className="p-3.5 rounded-control bg-surface-sunken/70 border border-border flex flex-col md:flex-row items-start md:items-center gap-3"
                     >
                       <div className="flex-1 w-full">
-                        <label htmlFor={`pr-9-${idx}`} className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+                        <label htmlFor={`pr-9-${idx}`} className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider block mb-1">
                           Descrição da Despesa
                         </label>
                         <Input id={`pr-9-${idx}`}
@@ -800,7 +800,7 @@ SciTec jr. - Consultoria & Engenharia em Computação
                       </div>
 
                       <div className="w-full md:w-36">
-                        <label htmlFor="page-5" className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+                        <label htmlFor="page-5" className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider block mb-1">
                           Valor (R$)
                         </label>
                         <Input id="page-5"
@@ -821,9 +821,9 @@ SciTec jr. - Consultoria & Engenharia em Computação
                 </div>
               )}
 
-              <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between text-xs">
-                <span className="text-slate-400 font-medium">Subtotal Custos Extras:</span>
-                <span className="font-bold text-slate-200">
+              <div className="p-3 rounded-control bg-surface-sunken/80 border border-border flex items-center justify-between text-xs">
+                <span className="text-fg-muted font-medium">Subtotal Custos Extras:</span>
+                <span className="font-semibold text-fg">
                   {formatCurrency(pricingResult.total_custos_extras)}
                 </span>
               </div>
@@ -833,30 +833,30 @@ SciTec jr. - Consultoria & Engenharia em Computação
           {/* RIGHT COLUMN: Live Simulation & Results Dashboard (5 Cols, Sticky) */}
           <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-6">
             {/* BIG HIGHLIGHT CARD: PREÇO FINAL */}
-            <div className="rounded-3xl bg-gradient-to-b from-purple-900/60 via-slate-900 to-indigo-950/80 border-2 border-purple-500/50 p-6 md:p-7 shadow-2xl shadow-purple-950/50 relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-48 h-48 bg-purple-500/10 rounded-full blur-2xl pointer-events-none" />
+            <div className="rounded-3xl bg-surface-raised border-2 border-primary/40 p-6 md:p-7 shadow-overlay relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-48 h-48 bg-primary-subtle rounded-full blur-2xl pointer-events-none" />
 
               <div className="space-y-4 relative z-10">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/40">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-primary-subtle text-primary-soft border border-primary/40">
                     Preço Final Sugerido
                   </span>
-                  <span className="text-xs text-slate-400 flex items-center gap-1">
-                    <TrendingUp className="w-3.5 h-3.5 text-emerald-400" /> Simulação Ativa
+                  <span className="text-xs text-fg-muted flex items-center gap-1">
+                    <TrendingUp className="w-3.5 h-3.5 text-success-soft" /> Simulação Ativa
                   </span>
                 </div>
 
                 <div>
-                  <h3 className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-teal-200 to-purple-200">
+                  <h3 className="text-4xl md:text-5xl font-semibold text-transparent bg-clip-text bg-surface-raised">
                     {formatCurrency(pricingResult.preco_final)}
                   </h3>
 
                   {(descontoComercialPct > 0 || descontoFidelidade) && (
                     <div className="mt-2 flex items-center gap-2">
-                      <span className="text-xs text-slate-400 line-through">
+                      <span className="text-xs text-fg-muted line-through">
                         {formatCurrency(pricingResult.preco_sem_desconto)}
                       </span>
-                      <span className="text-[11px] font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-2 py-0.5 rounded-full">
+                      <span className="text-[11px] font-semibold text-success-soft bg-success-subtle border border-success/30 px-2 py-0.5 rounded-full">
                         Economia:{' '}
                         {formatCurrency(
                           pricingResult.preco_sem_desconto - pricingResult.preco_final
@@ -867,20 +867,20 @@ SciTec jr. - Consultoria & Engenharia em Computação
                 </div>
 
                 {/* Quick Metrics Bar */}
-                <div className="grid grid-cols-2 gap-3 pt-3 border-t border-purple-800/40 text-xs">
-                  <div className="p-3 rounded-xl bg-slate-950/60 border border-purple-900/30">
-                    <span className="text-slate-400 block text-[11px]">Horas Totais</span>
-                    <span className="text-sm font-bold text-white">
+                <div className="grid grid-cols-2 gap-3 pt-3 border-t border-primary/30 text-xs">
+                  <div className="p-3 rounded-control bg-surface-sunken/60 border border-primary/30">
+                    <span className="text-fg-muted block text-[11px]">Horas Totais</span>
+                    <span className="text-sm font-semibold text-fg">
                       {pricingResult.horas_totais} horas
                     </span>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-950/60 border border-purple-900/30">
-                    <span className="text-slate-400 block text-[11px]">Modificador Global</span>
+                  <div className="p-3 rounded-control bg-surface-sunken/60 border border-primary/30">
+                    <span className="text-fg-muted block text-[11px]">Modificador Global</span>
                     <span
-                      className={`text-sm font-bold ${
+                      className={`text-sm font-semibold ${
                         pricingResult.modificadores.modificador_total >= 0
-                          ? 'text-purple-300'
-                          : 'text-emerald-300'
+                          ? 'text-primary-soft'
+                          : 'text-success-soft'
                       }`}
                     >
                       {pricingResult.modificadores.modificador_total >= 0 ? '+' : ''}
@@ -891,68 +891,68 @@ SciTec jr. - Consultoria & Engenharia em Computação
 
                 {/* Breakdown Details */}
                 <div className="space-y-2 pt-2 text-xs">
-                  <div className="flex justify-between text-slate-300">
+                  <div className="flex justify-between text-fg">
                     <span>Mão de Obra Base (Horas):</span>
-                    <span className="font-semibold text-white">
+                    <span className="font-semibold text-fg">
                       {formatCurrency(pricingResult.preco_parcial_horas)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-slate-300">
+                  <div className="flex justify-between text-fg">
                     <span>Impacto dos Modificadores:</span>
                     <span
                       className={`font-semibold ${
                         pricingResult.impactos_financeiros.total_acrescimos >= 0
-                          ? 'text-purple-300'
-                          : 'text-emerald-300'
+                          ? 'text-primary-soft'
+                          : 'text-success-soft'
                       }`}
                     >
                       {pricingResult.impactos_financeiros.total_acrescimos >= 0 ? '+' : ''}
                       {formatCurrency(pricingResult.impactos_financeiros.total_acrescimos)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-slate-300">
+                  <div className="flex justify-between text-fg">
                     <span>Custos Extras / Infraestrutura:</span>
-                    <span className="font-semibold text-white">
+                    <span className="font-semibold text-fg">
                       +{formatCurrency(pricingResult.total_custos_extras)}
                     </span>
                   </div>
                 </div>
 
                 {/* Formula Breakdown Details Drawer/List */}
-                <div className="pt-3 border-t border-purple-800/40 space-y-2 text-[11px]">
-                  <span className="font-bold uppercase tracking-wider text-purple-300 block">
+                <div className="pt-3 border-t border-primary/30 space-y-2 text-[11px]">
+                  <span className="font-semibold uppercase tracking-wider text-primary-soft block">
                     Composição do Modificador ({(pricingResult.modificadores.modificador_total * 100).toFixed(1)}%)
                   </span>
 
-                  <div className="grid grid-cols-2 gap-1.5 text-slate-400">
+                  <div className="grid grid-cols-2 gap-1.5 text-fg-muted">
                     <div>• Porte ({porteCliente}):</div>
-                    <div className="text-right text-slate-200 font-medium">
+                    <div className="text-right text-fg font-medium">
                       +{(pricingResult.modificadores.porte * 100).toFixed(0)}% (
                       {formatCurrency(pricingResult.impactos_financeiros.impacto_porte)})
                     </div>
 
                     <div>• Urgência ({urgencia}):</div>
-                    <div className="text-right text-slate-200 font-medium">
+                    <div className="text-right text-fg font-medium">
                       +{(pricingResult.modificadores.urgencia * 100).toFixed(0)}% (
                       {formatCurrency(pricingResult.impactos_financeiros.impacto_urgencia)})
                     </div>
 
                     <div>• Experiência no Escopo:</div>
-                    <div className="text-right text-slate-200 font-medium">
+                    <div className="text-right text-fg font-medium">
                       {pricingResult.modificadores.experiencia >= 0 ? '+' : ''}
                       {(pricingResult.modificadores.experiencia * 100).toFixed(0)}% (
                       {formatCurrency(pricingResult.impactos_financeiros.impacto_experiencia)})
                     </div>
 
                     <div>• Complexidade Técnica:</div>
-                    <div className="text-right text-slate-200 font-medium">
+                    <div className="text-right text-fg font-medium">
                       {pricingResult.modificadores.complexidade >= 0 ? '+' : ''}
                       {(pricingResult.modificadores.complexidade * 100).toFixed(0)}% (
                       {formatCurrency(pricingResult.impactos_financeiros.impacto_complexidade)})
                     </div>
 
                     <div>• Equipe ({numPessoas} pessoas):</div>
-                    <div className="text-right text-slate-200 font-medium">
+                    <div className="text-right text-fg font-medium">
                       {pricingResult.modificadores.pessoas >= 0 ? '+' : ''}
                       {(pricingResult.modificadores.pessoas * 100).toFixed(0)}% (
                       {formatCurrency(pricingResult.impactos_financeiros.impacto_pessoas)})
@@ -960,8 +960,8 @@ SciTec jr. - Consultoria & Engenharia em Computação
 
                     {descontoFidelidade && (
                       <>
-                        <div className="text-emerald-400">• Desconto Fidelidade:</div>
-                        <div className="text-right text-emerald-400 font-bold">
+                        <div className="text-success-soft">• Desconto Fidelidade:</div>
+                        <div className="text-right text-success-soft font-semibold">
                           -5% ({formatCurrency(pricingResult.impactos_financeiros.impacto_fidelidade)})
                         </div>
                       </>
@@ -969,8 +969,8 @@ SciTec jr. - Consultoria & Engenharia em Computação
 
                     {descontoComercialPct > 0 && (
                       <>
-                        <div className="text-emerald-400">• Desconto Comercial:</div>
-                        <div className="text-right text-emerald-400 font-bold">
+                        <div className="text-success-soft">• Desconto Comercial:</div>
+                        <div className="text-right text-success-soft font-semibold">
                           -{descontoComercialPct}% (
                           {formatCurrency(
                             pricingResult.impactos_financeiros.impacto_desconto_comercial
@@ -986,11 +986,11 @@ SciTec jr. - Consultoria & Engenharia em Computação
                 <div className="pt-4 space-y-3">
                   <button
                     onClick={handleCopyProposal}
-                    className="w-full py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-purple-900/40 transition-all transform active:scale-95"
+                    className="w-full py-2.5 px-4 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-semibold text-xs flex items-center justify-center gap-2 shadow-card transition-all transform active:scale-95"
                   >
                     {copiedProposal ? (
                       <>
-                        <Check className="w-4 h-4 text-emerald-300" /> Resumo Copiado!
+                        <Check className="w-4 h-4 text-success-soft" /> Resumo Copiado!
                       </>
                     ) : (
                       <>
@@ -999,10 +999,10 @@ SciTec jr. - Consultoria & Engenharia em Computação
                     )}
                   </button>
 
-                  <div className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2.5">
+                  <div className="p-3.5 rounded-control bg-surface-sunken/80 border border-border space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
-                        <Send className="w-3.5 h-3.5 text-purple-400" /> Enviar para Funil de Vendas
+                      <span className="text-[11px] font-semibold text-fg flex items-center gap-1.5">
+                        <Send className="w-3.5 h-3.5 text-primary-soft" /> Enviar para Funil de Vendas
                       </span>
                     </div>
 
@@ -1023,7 +1023,7 @@ SciTec jr. - Consultoria & Engenharia em Computação
                       <button
                         onClick={handleSendToFunnel}
                         disabled={isSendingToPipe}
-                        className="px-4 py-2 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all disabled:opacity-50"
+                        className="px-4 py-2 rounded-lg bg-success hover:bg-success/90 text-primary-foreground font-semibold text-xs flex items-center gap-1.5 transition-all disabled:opacity-50"
                       >
                         {isSendingToPipe ? 'Enviando...' : 'Criar Card'}
                       </button>
@@ -1038,7 +1038,7 @@ SciTec jr. - Consultoria & Engenharia em Computação
         <section className="rounded-card border border-border bg-surface-raised p-5 space-y-4" aria-labelledby="saved-proposals-title">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 id="saved-proposals-title" className="text-base font-bold text-fg flex items-center gap-2">
+              <h2 id="saved-proposals-title" className="text-base font-semibold text-fg flex items-center gap-2">
                 <FileSpreadsheet className="w-4 h-4 text-primary-soft" aria-hidden="true" /> Propostas salvas
               </h2>
               <p className="mt-1 text-xs text-fg-muted">As 30 propostas mais recentes. Carregue uma para revisar os parâmetros e salvar uma nova versão.</p>
@@ -1059,7 +1059,7 @@ SciTec jr. - Consultoria & Engenharia em Computação
                   <div className="min-w-0">
                     <p className="font-semibold text-sm text-fg truncate">{proposal.projectName}</p>
                     <p className="text-xs text-fg-muted truncate">{proposal.clientName} · {proposal.createdBy.name} · {new Date(proposal.createdAt).toLocaleString('pt-BR')}</p>
-                    <p className="mt-1 text-sm font-bold text-success-soft">{formatCurrency(proposal.finalPrice)}</p>
+                    <p className="mt-1 text-sm font-semibold text-success-soft">{formatCurrency(proposal.finalPrice)}</p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {proposal.cardId && (

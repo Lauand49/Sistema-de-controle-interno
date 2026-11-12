@@ -28,7 +28,7 @@ interface Line {
 export const ServiceStatusPanel: React.FC<ServiceStatusPanelProps> = ({ services, loading, className = '' }) => {
   if (loading) {
     return (
-      <div className={`rounded-2xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-400 ${className}`}>
+      <div className={`rounded-card border border-border bg-surface-raised/60 p-4 text-sm text-fg-muted ${className}`}>
         Verificando os serviços externos…
       </div>
     );
@@ -49,28 +49,28 @@ export const ServiceStatusPanel: React.FC<ServiceStatusPanelProps> = ({ services
   return (
     <section
       aria-label="Estado dos serviços externos"
-      className={`rounded-2xl border border-slate-800 bg-slate-900/60 p-4 ${className}`}
+      className={`rounded-card border border-border bg-surface-raised/60 p-4 ${className}`}
     >
-      <h3 className="mb-3 text-sm font-semibold text-slate-200">Serviços externos</h3>
+      <h3 className="mb-3 text-sm font-semibold text-fg">Serviços externos</h3>
       <ul className="space-y-2">
         {lines.map((l) => {
           const Icon = l.available ? CheckCircle2 : KeyRound;
           const estado = l.available ? 'disponível' : unavailableLabel(l.motivo);
           return (
             <li key={l.nome} className="flex items-start justify-between gap-3 text-sm">
-              <span className="flex items-center gap-2 text-slate-300">
+              <span className="flex items-center gap-2 text-fg">
                 <Icon
-                  className={`h-4 w-4 shrink-0 ${l.available ? 'text-emerald-400' : 'text-amber-400'}`}
+                  className={`h-4 w-4 shrink-0 ${l.available ? 'text-success-soft' : 'text-warning-soft'}`}
                   aria-hidden="true"
                 />
                 <span>
                   {l.nome}
-                  {l.nota ? <span className="block text-xs text-slate-400">{l.nota}</span> : null}
+                  {l.nota ? <span className="block text-xs text-fg-muted">{l.nota}</span> : null}
                 </span>
               </span>
               <span className="shrink-0 text-right">
-                <span className={l.available ? 'text-emerald-400' : 'text-amber-400'}>{estado}</span>
-                <span className="block text-xs text-slate-400">{usageSummary(l.usados, l.limite)}</span>
+                <span className={l.available ? 'text-success-soft' : 'text-warning-soft'}>{estado}</span>
+                <span className="block text-xs text-fg-muted">{usageSummary(l.usados, l.limite)}</span>
               </span>
             </li>
           );

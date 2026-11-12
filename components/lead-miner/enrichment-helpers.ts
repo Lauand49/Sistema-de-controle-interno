@@ -22,9 +22,9 @@ export interface PageSpeedBandInfo {
 /** Faixa de uma nota 0–100 do PageSpeed: "Bom" ≥ 90, "Precisa melhorar" 50–89, "Ruim" < 50. */
 export function pageSpeedBand(score: number | null | undefined): PageSpeedBandInfo | null {
   if (typeof score !== 'number' || !Number.isFinite(score)) return null;
-  if (score >= 90) return { band: 'BOM', label: 'Bom', className: 'text-emerald-400' };
-  if (score >= 50) return { band: 'MELHORAR', label: 'Precisa melhorar', className: 'text-amber-400' };
-  return { band: 'RUIM', label: 'Ruim', className: 'text-rose-400' };
+  if (score >= 90) return { band: 'BOM', label: 'Bom', className: 'text-success-soft' };
+  if (score >= 50) return { band: 'MELHORAR', label: 'Precisa melhorar', className: 'text-warning-soft' };
+  return { band: 'RUIM', label: 'Ruim', className: 'text-danger-soft' };
 }
 
 /** Motivo da ausência do Resultado_PageSpeed, em português (Req. 17.2). */
@@ -79,7 +79,7 @@ export function situacaoAlert(situacao: string | null | undefined): SituacaoAler
   return {
     alerta: !ativa,
     label: ativa ? 'Ativa' : `CNPJ ${s.toUpperCase()}`,
-    className: ativa ? 'text-emerald-400' : 'text-amber-400',
+    className: ativa ? 'text-success-soft' : 'text-warning-soft',
   };
 }
 

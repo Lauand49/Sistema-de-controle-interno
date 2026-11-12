@@ -13,7 +13,7 @@ export const GoogleUnusedNote: React.FC<{
   const texto = googleUnusedText(motivo);
   if (!texto) return null;
   return (
-    <p className={`flex items-center gap-1.5 text-xs text-amber-400/90 ${className}`}>
+    <p className={`flex items-center gap-1.5 text-xs text-warning-soft ${className}`}>
       <MapPinOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>{texto}</span>
     </p>

@@ -111,20 +111,20 @@ export default function CrossDeptRequestsPage() {
   const getDeptColor = (dept: string) => {
     switch (dept) {
       case 'NEGOCIOS':
-        return 'text-purple-400 bg-purple-950/60 border-purple-800/60';
+        return 'text-dept-neg-soft bg-dept-neg-subtle border-dept-neg/30';
       case 'ADMJURFIN':
-        return 'text-blue-400 bg-blue-950/60 border-blue-800/60';
+        return 'text-dept-adm-soft bg-dept-adm-subtle border-dept-adm/30';
       case 'GENTE':
-        return 'text-amber-400 bg-amber-950/60 border-amber-800/60';
+        return 'text-dept-gente-soft bg-dept-gente-subtle border-dept-gente/30';
       case 'MIDIAS':
-        return 'text-pink-400 bg-pink-950/60 border-pink-800/60';
+        return 'text-dept-midias-soft bg-dept-midias-subtle border-dept-midias/30';
       default:
-        return 'text-slate-400 bg-slate-900 border-slate-800';
+        return 'text-fg-muted bg-surface-raised border-border';
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+    <div className="min-h-screen flex flex-col bg-surface text-fg">
       <SciTecNavbar onRefresh={fetchRequests} loading={loading} />
 
       <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
@@ -146,14 +146,14 @@ export default function CrossDeptRequestsPage() {
           <StatCard label="Concluídas" value={completedCount} tone="success" hint="Entregues com sucesso" />
         </div>
         {/* Filter Controls Bar */}
-        <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
-          <div className="flex items-center justify-between border-b border-slate-800/60 pb-2.5">
-            <span className="text-xs font-bold text-slate-300 flex items-center gap-1.5 uppercase tracking-wider">
-              <Filter className="w-3.5 h-3.5 text-purple-400" /> Filtros de Busca
+        <div className="p-4 rounded-card bg-surface-raised/80 border border-border space-y-3">
+          <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
+            <span className="text-xs font-semibold text-fg flex items-center gap-1.5 uppercase tracking-wider">
+              <Filter className="w-3.5 h-3.5 text-primary-soft" /> Filtros de Busca
             </span>
 
             <div className="relative w-64">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+              <Search className="w-3.5 h-3.5 text-fg-muted absolute left-3 top-2.5" />
               <Input
                 type="text"
                 value={searchQuery}
@@ -166,7 +166,7 @@ export default function CrossDeptRequestsPage() {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             <div>
-              <label htmlFor="page-1" className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
+              <label htmlFor="page-1" className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">
                 Setor de Destino
               </label>
               <Select id="page-1"
@@ -183,7 +183,7 @@ export default function CrossDeptRequestsPage() {
             </div>
 
             <div>
-              <label htmlFor="page-2" className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
+              <label htmlFor="page-2" className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">
                 Setor de Origem
               </label>
               <Select id="page-2"
@@ -200,7 +200,7 @@ export default function CrossDeptRequestsPage() {
             </div>
 
             <div>
-              <label htmlFor="page-3" className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
+              <label htmlFor="page-3" className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">
                 Status
               </label>
               <Select id="page-3"
@@ -217,7 +217,7 @@ export default function CrossDeptRequestsPage() {
             </div>
 
             <div>
-              <label htmlFor="page-4" className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
+              <label htmlFor="page-4" className="block text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">
                 Prioridade
               </label>
               <Select id="page-4"
@@ -247,7 +247,7 @@ export default function CrossDeptRequestsPage() {
             filteredRequests.map((req) => (
               <div
                 key={req.id}
-                className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="p-5 rounded-card bg-surface-raised/80 border border-border hover:border-border-strong transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 <div className="space-y-2 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -258,15 +258,15 @@ export default function CrossDeptRequestsPage() {
 
                     {/* Department Flow Badge */}
                     <span
-                      className={`text-[11px] font-bold px-2 py-0.5 rounded-lg border ${getDeptColor(
+                      className={`text-[11px] font-semibold px-2 py-0.5 rounded-lg border ${getDeptColor(
                         req.fromDept
                       )}`}
                     >
                       {req.fromDept}
                     </span>
-                    <ArrowRight className="w-3 h-3 text-slate-400" />
+                    <ArrowRight className="w-3 h-3 text-fg-muted" />
                     <span
-                      className={`text-[11px] font-bold px-2 py-0.5 rounded-lg border ${getDeptColor(
+                      className={`text-[11px] font-semibold px-2 py-0.5 rounded-lg border ${getDeptColor(
                         req.toDept
                       )}`}
                     >
@@ -275,34 +275,34 @@ export default function CrossDeptRequestsPage() {
 
                     {/* Status Badge */}
                     <span
-                      className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ml-auto md:ml-2 ${
+                      className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ml-auto md:ml-2 ${
                         req.status === 'COMPLETED'
-                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                          ? 'bg-success-subtle text-success-soft border border-success/40'
                           : req.status === 'IN_PROGRESS'
-                          ? 'bg-blue-500/20 text-blue-300 border border-blue-500/40'
-                          : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                          ? 'bg-info-subtle text-info-soft border border-info/40'
+                          : 'bg-warning-subtle text-warning-soft border border-warning/40'
                       }`}
                     >
                       ● {req.status}
                     </span>
                   </div>
 
-                  <h3 className="text-sm font-bold text-white">{req.title}</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed whitespace-pre-line line-clamp-2">
+                  <h3 className="text-sm font-semibold text-fg">{req.title}</h3>
+                  <p className="text-xs text-fg-muted leading-relaxed whitespace-pre-line line-clamp-2">
                     {req.description}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-400 pt-1">
+                  <div className="flex flex-wrap items-center gap-4 text-[11px] text-fg-muted pt-1">
                     <span>
-                      Solicitante: <strong className="text-slate-300">{req.requester?.name || 'Membro'}</strong>
+                      Solicitante: <strong className="text-fg">{req.requester?.name || 'Membro'}</strong>
                     </span>
                     {req.handler && (
                       <span>
-                        Responsável: <strong className="text-slate-300">{req.handler.name}</strong>
+                        Responsável: <strong className="text-fg">{req.handler.name}</strong>
                       </span>
                     )}
                     {req.dueDate && (
-                      <span className="flex items-center gap-1 text-amber-400 font-medium">
+                      <span className="flex items-center gap-1 text-warning-soft font-medium">
                         <Calendar className="w-3 h-3" /> SLA:{' '}
                         {formatDueDate(req.dueDate)}
                       </span>
@@ -311,7 +311,7 @@ export default function CrossDeptRequestsPage() {
                 </div>
 
                 {/* Right Actions */}
-                <div className="flex items-center gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-slate-800 shrink-0">
+                <div className="flex items-center gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-border shrink-0">
                   {req.status === 'PENDING' && (
                     <Button size="sm" onClick={() => handleUpdateStatus(req.id, 'IN_PROGRESS')}>
                       Iniciar Atendimento
@@ -321,7 +321,7 @@ export default function CrossDeptRequestsPage() {
                   {req.status === 'IN_PROGRESS' && (
                     <button
                       onClick={() => handleUpdateStatus(req.id, 'COMPLETED')}
-                      className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors flex items-center gap-1 shadow-md shadow-emerald-900/30"
+                      className="px-3.5 py-1.5 rounded-control bg-success hover:bg-success/90 text-primary-foreground font-semibold text-xs transition-colors flex items-center gap-1 shadow-card"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" /> Concluir
                     </button>
@@ -330,7 +330,7 @@ export default function CrossDeptRequestsPage() {
                   {req.linkedCardId && (
                     <Link
                       href={`/setores/${req.toDept.toLowerCase()}?openCard=${req.linkedCardId}`}
-                      className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors flex items-center gap-1.5 text-xs font-semibold"
+                      className="p-2 rounded-control bg-surface-hover hover:bg-surface-hover text-fg-muted hover:text-fg transition-colors flex items-center gap-1.5 text-xs font-semibold"
                       title="Abrir card vinculado no Kanban do setor destino"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />

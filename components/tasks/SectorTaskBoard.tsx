@@ -52,25 +52,25 @@ const COLUMNS: ColumnConfig[] = [
     id: 'TODO',
     title: 'A Fazer / Backlog',
     icon: Clock,
-    color: 'text-amber-400',
-    badgeBg: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-    borderColor: 'border-amber-500/40',
+    color: 'text-warning-soft',
+    badgeBg: 'bg-warning-subtle text-warning-soft border-warning/40',
+    borderColor: 'border-warning/40',
   },
   {
     id: 'IN_PROGRESS',
     title: 'Em Andamento',
     icon: Sparkles,
-    color: 'text-blue-400',
-    badgeBg: 'bg-blue-500/20 text-blue-300 border-blue-500/40',
-    borderColor: 'border-blue-500/40',
+    color: 'text-info-soft',
+    badgeBg: 'bg-info-subtle text-info-soft border-info/40',
+    borderColor: 'border-info/40',
   },
   {
     id: 'DONE',
     title: 'Concluído',
     icon: CheckCircle2,
-    color: 'text-emerald-400',
-    badgeBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-    borderColor: 'border-emerald-500/40',
+    color: 'text-success-soft',
+    badgeBg: 'bg-success-subtle text-success-soft border-success/40',
+    borderColor: 'border-success/40',
   },
 ];
 
@@ -244,16 +244,16 @@ export const SectorTaskBoard: React.FC<SectorTaskBoardProps> = ({
   return (
     <div className="space-y-5">
       {/* Board Control Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-card bg-surface-raised/80 border border-border">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-purple-950/80 border border-purple-800/60 text-purple-400">
+          <div className="p-2.5 rounded-control bg-primary-subtle border border-primary/30 text-primary-soft">
             <CheckSquare className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-fg flex items-center gap-2">
               Quadro Livre de Tarefas • {department.toUpperCase()}
             </h3>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-fg-muted">
               Posicione, organize e acompanhe as atividades internas sem as restrições rígidas de um funil
             </p>
           </div>
@@ -262,7 +262,7 @@ export const SectorTaskBoard: React.FC<SectorTaskBoardProps> = ({
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Search */}
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+            <Search className="w-3.5 h-3.5 text-fg-muted absolute left-3 top-2.5" />
             <Input
               type="text"
               value={searchQuery}
@@ -288,7 +288,7 @@ export const SectorTaskBoard: React.FC<SectorTaskBoardProps> = ({
 
           {/* New Task Button */}
           {readOnly ? (
-            <span className="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300">
+            <span className="text-[11px] font-semibold px-3 py-1.5 rounded-control bg-warning-subtle border border-warning/40 text-warning-soft">
               <Lock className="w-3.5 h-3.5 inline mr-1 -mt-0.5" aria-hidden="true" />Somente Leitura
             </span>
           ) : (
@@ -308,17 +308,17 @@ export const SectorTaskBoard: React.FC<SectorTaskBoardProps> = ({
           return (
             <div
               key={col.id}
-              className="rounded-2xl bg-slate-900/60 border border-slate-800/80 p-4 space-y-3 min-h-[450px] flex flex-col justify-between"
+              className="rounded-card bg-surface-raised/60 border border-border/80 p-4 space-y-3 min-h-[450px] flex flex-col justify-between"
             >
               {/* Column Header */}
               <div className="space-y-3">
-                <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                <div className="flex items-center justify-between border-b border-border/80 pb-3">
                   <div className="flex items-center gap-2">
                     <ColIcon className={`w-4 h-4 ${col.color}`} />
-                    <span className="font-bold text-xs text-white">{col.title}</span>
+                    <span className="font-semibold text-xs text-fg">{col.title}</span>
                   </div>
 
-                  <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${col.badgeBg}`}>
+                  <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${col.badgeBg}`}>
                     {colTasks.length}
                   </span>
                 </div>
@@ -331,7 +331,7 @@ export const SectorTaskBoard: React.FC<SectorTaskBoardProps> = ({
                     colTasks.map((task) => (
                       <div
                         key={task.id}
-                        className="group p-4 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-purple-600/50 shadow-md transition-all space-y-3"
+                        className="group p-4 rounded-control bg-surface-sunken/80 border border-border hover:border-primary/40 shadow-card transition-all space-y-3"
                       >
                         {/* Priority & Actions Header */}
                         <div className="flex items-center justify-between">
@@ -349,18 +349,18 @@ export const SectorTaskBoard: React.FC<SectorTaskBoardProps> = ({
 
                         {/* Title & Description */}
                         <div>
-                          <h4 className="text-xs font-bold text-white group-hover:text-purple-300 transition-colors">
+                          <h4 className="text-xs font-semibold text-fg group-hover:text-primary-soft transition-colors">
                             {task.title}
                           </h4>
                           {task.description && (
-                            <p className="text-[11px] text-slate-400 mt-1 line-clamp-2 leading-relaxed">
+                            <p className="text-[11px] text-fg-muted mt-1 line-clamp-2 leading-relaxed">
                               {task.description}
                             </p>
                           )}
                         </div>
 
                         {/* Footer Details: Assignee & Due Date */}
-                        <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+                        <div className="pt-2 border-t border-border/80 flex items-center justify-between text-[11px] text-fg-muted">
                           <div className="flex items-center gap-1.5 truncate max-w-[140px]">
                             {task.assignee ? (
                               <>
@@ -369,21 +369,21 @@ export const SectorTaskBoard: React.FC<SectorTaskBoardProps> = ({
                                     task.assignee.avatar ||
                                     `https://ui-avatars.com/api/?name=${encodeURIComponent(
                                       task.assignee.name
-                                    )}&background=7c3aed&color=fff`
+                                    )}&background=0f766e&color=fff`
                                   }
                                   alt={task.assignee.name}
                                   className="w-4 h-4 rounded-full object-cover"
                                 />
-                                <span className="truncate text-slate-300">{task.assignee.name}</span>
+                                <span className="truncate text-fg">{task.assignee.name}</span>
                               </>
                             ) : (
-                              <span className="text-slate-400 italic">Sem responsável</span>
+                              <span className="text-fg-muted italic">Sem responsável</span>
                             )}
                           </div>
 
                           {task.dueDate && (
-                            <span className="flex items-center gap-1 text-slate-400 text-[11px]">
-                              <Calendar className="w-3.5 h-3.5 text-purple-400" />
+                            <span className="flex items-center gap-1 text-fg-muted text-[11px]">
+                              <Calendar className="w-3.5 h-3.5 text-primary-soft" />
                               {formatDueDate(task.dueDate)}
                             </span>
                           )}
@@ -400,7 +400,7 @@ export const SectorTaskBoard: React.FC<SectorTaskBoardProps> = ({
                                     col.id === 'DONE' ? 'IN_PROGRESS' : 'TODO'
                                   )
                                 }
-                                className="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 text-[11px] text-slate-400 hover:text-white flex items-center gap-1 transition-colors"
+                                className="px-2 py-1 rounded bg-surface-raised hover:bg-surface-hover text-[11px] text-fg-muted hover:text-fg flex items-center gap-1 transition-colors"
                                 title="Voltar etapa"
                               >
                                 <ArrowLeft className="w-3 h-3" /> Voltar
@@ -417,7 +417,7 @@ export const SectorTaskBoard: React.FC<SectorTaskBoardProps> = ({
                                     col.id === 'TODO' ? 'IN_PROGRESS' : 'DONE'
                                   )
                                 }
-                                className="px-2 py-1 rounded bg-purple-950/60 border border-purple-800/50 hover:bg-purple-900/80 text-[11px] text-purple-300 hover:text-white flex items-center gap-1 transition-all ml-auto"
+                                className="px-2 py-1 rounded bg-primary-subtle border border-primary/30 hover:bg-primary-subtle text-[11px] text-primary-soft hover:text-fg flex items-center gap-1 transition-all ml-auto"
                                 title="Avançar etapa"
                               >
                                 Avançar <ArrowRight className="w-3 h-3" />
@@ -435,7 +435,7 @@ export const SectorTaskBoard: React.FC<SectorTaskBoardProps> = ({
               {!readOnly && (
                 <button
                   onClick={() => openNewTaskModal(col.id)}
-                  className="w-full py-2 rounded-xl bg-slate-950/60 hover:bg-slate-900 border border-dashed border-slate-800 hover:border-purple-600/50 text-slate-400 hover:text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-all mt-4"
+                  className="w-full py-2 rounded-control bg-surface-sunken/60 hover:bg-surface-raised border border-dashed border-border hover:border-primary/40 text-fg-muted hover:text-fg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all mt-4"
                 >
                   <Plus className="w-3.5 h-3.5" /> Adicionar nesta coluna
                 </button>

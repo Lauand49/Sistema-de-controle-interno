@@ -48,30 +48,30 @@ function PipeCard({ pipe }: { pipe: PipePhasesItem }) {
   const max = phases.reduce((m, p) => Math.max(m, p.cards), 0);
   const total = phases.reduce((s, p) => s + p.cards, 0);
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4">
+    <div className="rounded-control border border-border bg-surface-sunken/40 p-4">
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h3 className="truncate text-sm font-semibold text-slate-100">
+        <h3 className="truncate text-sm font-semibold text-fg">
           {pipe.name}
-          {pipe.unitName ? <span className="ml-2 text-xs font-normal text-slate-400">{pipe.unitName}</span> : null}
+          {pipe.unitName ? <span className="ml-2 text-xs font-normal text-fg-muted">{pipe.unitName}</span> : null}
         </h3>
-        <span className="shrink-0 text-xs text-slate-400">{formatInt(total)} cards</span>
+        <span className="shrink-0 text-xs text-fg-muted">{formatInt(total)} cards</span>
       </div>
       {phases.length === 0 ? (
-        <p className="text-xs text-slate-400">Nenhuma fase neste funil</p>
+        <p className="text-xs text-fg-muted">Nenhuma fase neste funil</p>
       ) : (
         <ol className="space-y-2">
           {phases.map((phase) => (
             <li key={phase.id}>
               <div className="flex items-center justify-between gap-3 text-xs">
-                <span className="truncate text-slate-300">
+                <span className="truncate text-fg">
                   {phase.name}
-                  {phase.isFinal ? <span className="ml-1.5 text-slate-400">(fase final)</span> : null}
+                  {phase.isFinal ? <span className="ml-1.5 text-fg-muted">(fase final)</span> : null}
                 </span>
-                <span className="shrink-0 font-semibold text-white">{formatInt(phase.cards)}</span>
+                <span className="shrink-0 font-semibold text-fg">{formatInt(phase.cards)}</span>
               </div>
-              <div aria-hidden="true" className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-800">
+              <div aria-hidden="true" className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-hover">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-purple-600 to-indigo-600"
+                  className="h-full rounded-full bg-primary"
                   style={{ width: max > 0 ? `${(phase.cards / max) * 100}%` : '0%' }}
                 />
               </div>

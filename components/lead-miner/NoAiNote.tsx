@@ -11,7 +11,7 @@ export const NoAiNote: React.FC<{ iaDisabledReason: IaDisabledReason | null | un
 }) => {
   if (iaDisabledReason !== 'SEM_CHAVE') return null;
   return (
-    <p className={`flex items-center gap-1.5 text-xs text-slate-400 ${className}`}>
+    <p className={`flex items-center gap-1.5 text-xs text-fg-muted ${className}`}>
       <BotOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>{NO_AI_TEXT}</span>
     </p>

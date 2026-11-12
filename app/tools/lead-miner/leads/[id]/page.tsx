@@ -90,9 +90,9 @@ function FichaContent({ id }: { id: string }) {
     return (
       <div role="status" aria-live="polite" aria-busy="true" className="space-y-4 animate-pulse">
         <span className="sr-only">Carregando ficha da empresa…</span>
-        <div className="h-40 rounded-2xl border border-slate-800 bg-slate-900/60" />
-        <div className="h-48 rounded-2xl border border-slate-800 bg-slate-900/60" />
-        <div className="h-48 rounded-2xl border border-slate-800 bg-slate-900/60" />
+        <div className="h-40 rounded-card border border-border bg-surface-raised/60" />
+        <div className="h-48 rounded-card border border-border bg-surface-raised/60" />
+        <div className="h-48 rounded-card border border-border bg-surface-raised/60" />
       </div>
     );
   }
@@ -101,19 +101,19 @@ function FichaContent({ id }: { id: string }) {
     return (
       <div
         role="alert"
-        className="mx-auto flex max-w-lg flex-col items-center gap-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-8 text-center"
+        className="mx-auto flex max-w-lg flex-col items-center gap-4 rounded-card border border-border bg-surface-raised/60 p-8 text-center"
       >
-        <SearchX className="h-10 w-10 text-slate-400" aria-hidden="true" />
-        <h1 className="text-lg font-bold text-white">{COMPANY_NOT_FOUND}</h1>
-        <p className="text-sm text-slate-400">A empresa solicitada não existe ou foi removida.</p>
+        <SearchX className="h-10 w-10 text-fg-muted" aria-hidden="true" />
+        <h1 className="text-lg font-semibold text-fg">{COMPANY_NOT_FOUND}</h1>
+        <p className="text-sm text-fg-muted">A empresa solicitada não existe ou foi removida.</p>
       </div>
     );
   }
 
   if (state.kind === 'forbidden') {
     return (
-      <div role="alert" className="mx-auto max-w-lg rounded-2xl border border-slate-800 bg-slate-900/60 p-8 text-center">
-        <p className="text-base font-bold text-white">{LEAD_MINER_ACCESS_DENIED}</p>
+      <div role="alert" className="mx-auto max-w-lg rounded-card border border-border bg-surface-raised/60 p-8 text-center">
+        <p className="text-base font-semibold text-fg">{LEAD_MINER_ACCESS_DENIED}</p>
       </div>
     );
   }
@@ -122,10 +122,10 @@ function FichaContent({ id }: { id: string }) {
     return (
       <div
         role="alert"
-        className="mx-auto flex max-w-lg flex-col items-center gap-4 rounded-2xl border border-red-900/60 bg-red-950/30 p-8 text-center"
+        className="mx-auto flex max-w-lg flex-col items-center gap-4 rounded-card border border-danger/30 bg-danger-subtle p-8 text-center"
       >
-        <AlertTriangle className="h-8 w-8 text-red-400" aria-hidden="true" />
-        <p className="text-sm text-red-200">{state.message}</p>
+        <AlertTriangle className="h-8 w-8 text-danger-soft" aria-hidden="true" />
+        <p className="text-sm text-danger-soft">{state.message}</p>
         <Button size="sm" type="button" onClick={() => setReloadKey((k) => k + 1)}>
           <RefreshCw className="h-4 w-4" aria-hidden="true" /> Tentar novamente
         </Button>
@@ -154,7 +154,7 @@ function FichaContent({ id }: { id: string }) {
       {conflictNotice && (
         <p
           role="alert"
-          className="flex items-center gap-2 rounded-xl border border-amber-700/60 bg-amber-950/40 px-4 py-3 text-sm text-amber-200"
+          className="flex items-center gap-2 rounded-control border border-warning/30 bg-warning-subtle px-4 py-3 text-sm text-warning-soft"
         >
           <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
           {conflictNotice}
@@ -175,8 +175,8 @@ function FichaContent({ id }: { id: string }) {
           <AnalysisHistory analyses={company.analyses} />
         </>
       ) : (
-        <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 text-center">
-          <p className="text-sm font-semibold text-slate-300">{NOT_ANALYZED}</p>
+        <section className="rounded-card border border-border bg-surface-raised/60 p-6 text-center">
+          <p className="text-sm font-semibold text-fg">{NOT_ANALYZED}</p>
         </section>
       )}
 
@@ -193,12 +193,12 @@ export default function CompanyFichaPage() {
   const id = Array.isArray(raw) ? raw[0] : raw;
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100">
+    <div className="flex min-h-screen flex-col bg-surface text-fg">
       <SciTecNavbar />
       <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
         <Link
           href={BACK_HREF}
-          className="inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold text-purple-300 hover:text-purple-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+          className="inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold text-primary-soft hover:text-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Voltar para o ranking
         </Link>

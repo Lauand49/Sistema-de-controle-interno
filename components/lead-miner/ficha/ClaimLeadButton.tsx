@@ -76,10 +76,10 @@ export const ClaimLeadButton: React.FC<{
         {pending ? 'Assumindo…' : 'Assumir lead'}
       </Button>
       <div aria-live="polite" className="text-right text-xs">
-        {state.phase === 'pending' && state.slow && <p className="text-amber-300">{CLAIM_SLOW_TEXT}</p>}
+        {state.phase === 'pending' && state.slow && <p className="text-warning-soft">{CLAIM_SLOW_TEXT}</p>}
       </div>
       {state.phase === 'idle' && state.error && (
-        <p role="alert" className="max-w-xs text-right text-xs text-red-300">
+        <p role="alert" className="max-w-xs text-right text-xs text-danger-soft">
           {state.error}
         </p>
       )}

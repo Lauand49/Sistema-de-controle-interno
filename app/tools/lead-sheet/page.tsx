@@ -404,19 +404,19 @@ export default function LeadSheetPage() {
   const discardedLeads = leads.filter((l) => l.status === 'DISCARDED');
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+    <div className="min-h-screen flex flex-col bg-surface text-fg">
       <SciTecNavbar />
 
       <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
         {/* Header & Stats Banner */}
-        <div className="flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-4 bg-gradient-to-r from-purple-950/80 via-slate-900 to-indigo-950/80 border border-purple-800/40 p-6 rounded-2xl shadow-xl">
+        <div className="flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-4 bg-surface-raised border border-primary/30 p-6 rounded-card shadow-card">
           <div className="space-y-1 min-w-0 flex-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-purple-400 pb-1">
+            <div className="flex items-center gap-2 text-xs font-semibold text-primary-soft pb-1">
               <Link href="/setores/negocios?tab=TOOLS" className="hover:underline flex items-center gap-1">
                 <ArrowLeft className="w-3.5 h-3.5" /> Ferramentas de Negócios
               </Link>
-              <span className="text-slate-600">/</span>
-              <span className="text-slate-300">Planilha de Leads</span>
+              <span className="text-fg-subtle">/</span>
+              <span className="text-fg">Planilha de Leads</span>
             </div>
             <PageHeader icon={FileSpreadsheet} title="Anotação e Triagem de Leads via Planilha" subtitle="Importe listas de prospecção em Excel/CSV, anote o plano de ação de cada lead e converta direto para a fase Reunião marcada do Funil SciTec." />
           </div>
@@ -424,23 +424,23 @@ export default function LeadSheetPage() {
           <div className="flex items-center gap-3 flex-wrap">
             <Link
               href="/tools/lead-filter"
-              className="px-4 py-2.5 rounded-xl bg-purple-900/60 hover:bg-purple-800/80 border border-purple-600/50 text-purple-200 font-bold text-xs flex items-center justify-center gap-2 shadow transition-all hover:scale-[1.02]"
+              className="px-4 py-2.5 rounded-control bg-primary-subtle hover:bg-primary-subtle border border-primary/40 text-primary-soft font-semibold text-xs flex items-center justify-center gap-2 shadow transition-all hover:scale-[1.02]"
               title="Abrir modo de decisão rápida individual de leads"
             >
-              <Filter className="w-4 h-4 text-purple-300" /> Triagem Rápida
+              <Filter className="w-4 h-4 text-primary-soft" /> Triagem Rápida
             </Link>
 
             <a
               href="/planilha_teste_leads_scitec.xlsx"
               download="planilha_teste_leads_scitec.xlsx"
-              className="px-4 py-2.5 rounded-xl bg-purple-950/80 hover:bg-purple-900 border border-purple-700/60 text-purple-200 font-bold text-xs flex items-center justify-center gap-2 shadow transition-colors"
+              className="px-4 py-2.5 rounded-control bg-primary-subtle hover:bg-primary-subtle border border-primary/30 text-primary-soft font-semibold text-xs flex items-center justify-center gap-2 shadow transition-colors"
               title="Baixar planilha de teste com 5 leads reais da SciTec"
             >
-              <Download className="w-4 h-4 text-purple-400" /> Baixar Planilha Teste (.xlsx)
+              <Download className="w-4 h-4 text-primary-soft" /> Baixar Planilha Teste (.xlsx)
             </a>
 
             {canManageLeads ? (
-              <label className="cursor-pointer px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-purple-900/40 transition-all transform hover:-translate-y-0.5">
+              <label className="cursor-pointer px-5 py-2.5 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-semibold text-xs flex items-center justify-center gap-2 shadow-card transition-all transform hover:-translate-y-0.5">
                 <Upload className="w-4 h-4" /> Importar Planilha (.xlsx/.csv)
                 <input
                   type="file"
@@ -450,7 +450,7 @@ export default function LeadSheetPage() {
                 />
               </label>
             ) : (
-              <div className="px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-400 font-medium flex items-center justify-center gap-2">
+              <div className="px-4 py-2.5 rounded-control bg-surface-raised/90 border border-border text-xs text-fg-muted font-medium flex items-center justify-center gap-2">
                 <Lock className="w-3.5 h-3.5 inline mr-1 -mt-0.5" aria-hidden="true" />Importação restrita a Negócios
               </div>
             )}
@@ -468,13 +468,13 @@ export default function LeadSheetPage() {
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <Link
                   href="/setores/negocios"
-                  className="inline-flex items-center min-h-10 px-5 rounded-control bg-primary hover:bg-primary-hover text-white font-bold text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  className="inline-flex items-center min-h-10 px-5 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-semibold text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                   Ir para o Setor de Negócios
                 </Link>
                 <Link
                   href="/"
-                  className="inline-flex items-center min-h-10 px-5 rounded-control bg-surface-overlay hover:bg-border-strong text-fg font-semibold text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  className="inline-flex items-center min-h-10 px-5 rounded-control bg-surface-hover hover:bg-surface-hover text-fg font-semibold text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                   Voltar à Página Inicial
                 </Link>
@@ -487,63 +487,63 @@ export default function LeadSheetPage() {
 
         {/* Stats Quick Overview (Clickable Tabs/Filters) */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-          <div className="bg-slate-900/80 border border-slate-800 p-3.5 rounded-xl flex items-center justify-between">
-            <span className="text-slate-400 font-medium">Total de Leads:</span>
-            <span className="font-extrabold text-white text-sm">{stats.total}</span>
+          <div className="bg-surface-raised/80 border border-border p-3.5 rounded-control flex items-center justify-between">
+            <span className="text-fg-muted font-medium">Total de Leads:</span>
+            <span className="font-semibold text-fg text-sm">{stats.total}</span>
           </div>
 
           <button
             onClick={() => setActiveTab('TRIAGE')}
-            className={`p-3.5 rounded-xl flex items-center justify-between transition-all text-left border ${
+            className={`p-3.5 rounded-control flex items-center justify-between transition-all text-left border ${
               activeTab === 'TRIAGE'
-                ? 'bg-purple-950/80 border-purple-600 shadow-lg shadow-purple-900/30'
-                : 'bg-slate-900/80 border-purple-900/40 hover:border-purple-700'
+                ? 'bg-primary-subtle border-primary/40 shadow-card'
+                : 'bg-surface-raised/80 border-primary/30 hover:border-primary/30'
             }`}
           >
-            <span className="text-purple-300 font-medium">Leads em Triagem:</span>
-            <span className="font-extrabold text-purple-200 text-sm">{triageLeads.length}</span>
+            <span className="text-primary-soft font-medium">Leads em Triagem:</span>
+            <span className="font-semibold text-primary-soft text-sm">{triageLeads.length}</span>
           </button>
 
           <button
             onClick={() => setActiveTab('MEETING')}
-            className={`p-3.5 rounded-xl flex items-center justify-between transition-all text-left border ${
+            className={`p-3.5 rounded-control flex items-center justify-between transition-all text-left border ${
               activeTab === 'MEETING'
-                ? 'bg-indigo-950/80 border-indigo-500 shadow-lg shadow-indigo-900/30'
-                : 'bg-slate-900/80 border-indigo-900/40 hover:border-indigo-700'
+                ? 'bg-primary-subtle border-primary/40 shadow-card'
+                : 'bg-surface-raised/80 border-primary/30 hover:border-primary/30'
             }`}
           >
-            <span className="text-indigo-300 font-medium">Reunião Marcada:</span>
-            <span className="font-extrabold text-indigo-200 text-sm">{meetingLeads.length}</span>
+            <span className="text-primary-soft font-medium">Reunião Marcada:</span>
+            <span className="font-semibold text-primary-soft text-sm">{meetingLeads.length}</span>
           </button>
 
           <button
             onClick={() => setShowDiscardedDrawer((prev) => !prev)}
-            className={`p-3.5 rounded-xl flex items-center justify-between transition-all text-left border ${
+            className={`p-3.5 rounded-control flex items-center justify-between transition-all text-left border ${
               showDiscardedDrawer
-                ? 'bg-rose-950/80 border-rose-600 shadow-lg shadow-rose-900/30'
-                : 'bg-slate-900/80 border-rose-900/40 hover:border-rose-700'
+                ? 'bg-danger-subtle border-danger/40 shadow-card'
+                : 'bg-surface-raised/80 border-danger/30 hover:border-danger/30'
             }`}
           >
-            <span className="text-rose-300 font-medium">Lista Oculta (Descartados):</span>
-            <span className="font-extrabold text-rose-200 text-sm">{discardedLeads.length}</span>
+            <span className="text-danger-soft font-medium">Lista Oculta (Descartados):</span>
+            <span className="font-semibold text-danger-soft text-sm">{discardedLeads.length}</span>
           </button>
         </div>
 
         {/* Excel Import Mapping Modal / Preview */}
         {parsedPreview && (
-          <div className="bg-slate-900 border border-purple-500/50 p-6 rounded-2xl space-y-6 shadow-2xl animate-in fade-in duration-200">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+          <div className="bg-surface-raised border border-primary/40 p-6 rounded-card space-y-6 shadow-overlay animate-in fade-in duration-200">
+            <div className="flex items-center justify-between border-b border-border pb-4">
               <div>
-                <h3 className="font-bold text-lg text-white flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-purple-400" /> Mapeamento de Colunas da Planilha
+                <h3 className="font-semibold text-lg text-fg flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-primary-soft" /> Mapeamento de Colunas da Planilha
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-fg-muted">
                   {parsedPreview.length} linhas detectadas. Confirme quais colunas da sua planilha correspondem a cada atributo do lead.
                 </p>
               </div>
               <button
                 onClick={() => setParsedPreview(null)}
-                className="text-xs text-slate-400 hover:text-white px-3 py-1.5 rounded-lg border border-slate-700"
+                className="text-xs text-fg-muted hover:text-fg px-3 py-1.5 rounded-lg border border-border-strong"
               >
                 Cancelar
               </button>
@@ -552,8 +552,8 @@ export default function LeadSheetPage() {
             {/* Select Mappers Grid */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
               <div>
-                <label htmlFor="page-1" className="block font-semibold text-purple-300 mb-1">
-                  Nome da Empresa / Cliente <span className="text-red-400">*</span>
+                <label htmlFor="page-1" className="block font-semibold text-primary-soft mb-1">
+                  Nome da Empresa / Cliente <span className="text-danger-soft">*</span>
                 </label>
                 <Select id="page-1"
                   value={mapping.companyName}
@@ -569,7 +569,7 @@ export default function LeadSheetPage() {
               </div>
 
               <div>
-                <label htmlFor="ls-2" className="block font-semibold text-slate-300 mb-1">
+                <label htmlFor="ls-2" className="block font-semibold text-fg mb-1">
                   Contato Principal (Nome)
                 </label>
                 <Select id="ls-2"
@@ -587,7 +587,7 @@ export default function LeadSheetPage() {
               </div>
 
               <div>
-                <label htmlFor="ls-3" className="block font-semibold text-slate-300 mb-1">
+                <label htmlFor="ls-3" className="block font-semibold text-fg mb-1">
                   Telefone / E-mail / WhatsApp
                 </label>
                 <Select id="ls-3"
@@ -605,7 +605,7 @@ export default function LeadSheetPage() {
               </div>
 
               <div>
-                <label htmlFor="ls-4" className="block font-semibold text-slate-300 mb-1">
+                <label htmlFor="ls-4" className="block font-semibold text-fg mb-1">
                   Segmento / Nicho
                 </label>
                 <Select id="ls-4"
@@ -623,7 +623,7 @@ export default function LeadSheetPage() {
               </div>
 
               <div>
-                <label htmlFor="ls-5" className="block font-semibold text-slate-300 mb-1">
+                <label htmlFor="ls-5" className="block font-semibold text-fg mb-1">
                   Plano de Ação / Recomendação
                 </label>
                 <Select id="ls-5"
@@ -641,7 +641,7 @@ export default function LeadSheetPage() {
               </div>
 
               <div>
-                <label htmlFor="ls-6" className="block font-semibold text-slate-300 mb-1">
+                <label htmlFor="ls-6" className="block font-semibold text-fg mb-1">
                   Observações / Contexto
                 </label>
                 <Select id="ls-6"
@@ -660,13 +660,13 @@ export default function LeadSheetPage() {
             </div>
 
             {/* Preview First 3 Rows */}
-            <div className="border border-slate-800 rounded-xl overflow-hidden bg-slate-950/60 p-3 space-y-2">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            <div className="border border-border rounded-control overflow-hidden bg-surface-sunken/60 p-3 space-y-2">
+              <span className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider">
                 Pré-visualização dos 3 primeiros registros:
               </span>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[720px] text-left text-xs text-slate-300">
-                  <thead className="border-b border-slate-800 text-purple-400">
+                <table className="w-full min-w-[720px] text-left text-xs text-fg">
+                  <thead className="border-b border-border text-primary-soft">
                     <tr>
                       <th className="p-2">Empresa</th>
                       <th className="p-2">Contato</th>
@@ -677,8 +677,8 @@ export default function LeadSheetPage() {
                   </thead>
                   <tbody>
                     {parsedPreview.slice(0, 3).map((row, idx) => (
-                      <tr key={idx} className="border-b border-slate-800/40">
-                        <td className="p-2 font-bold text-white">{row[mapping.companyName] || '-'}</td>
+                      <tr key={idx} className="border-b border-border/40">
+                        <td className="p-2 font-semibold text-fg">{row[mapping.companyName] || '-'}</td>
                         <td className="p-2">{mapping.contactName ? row[mapping.contactName] : '-'}</td>
                         <td className="p-2">{mapping.contactInfo ? row[mapping.contactInfo] : '-'}</td>
                         <td className="p-2">{mapping.segment ? row[mapping.segment] : '-'}</td>
@@ -693,7 +693,7 @@ export default function LeadSheetPage() {
             <div className="flex justify-end gap-3 pt-2">
               <button
                 onClick={handleSaveBatch}
-                className="px-6 py-2.5 text-xs font-bold text-white bg-purple-600 hover:bg-purple-500 rounded-xl shadow-lg shadow-purple-900/40 transition-colors flex items-center gap-2"
+                className="px-6 py-2.5 text-xs font-semibold text-primary-foreground bg-primary hover:bg-primary-hover rounded-control shadow-card transition-colors flex items-center gap-2"
               >
                 <Save className="w-4 h-4" /> Confirmar & Salvar {parsedPreview.length} Leads
               </button>
@@ -702,21 +702,21 @@ export default function LeadSheetPage() {
         )}
 
         {/* Main Navigation Tabs Bar */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-800 pb-3">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <button
               onClick={() => setActiveTab('TRIAGE')}
-              className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
+              className={`px-4 py-2.5 rounded-control font-semibold text-xs flex items-center gap-2 transition-all ${
                 activeTab === 'TRIAGE'
-                  ? 'bg-purple-600 text-white shadow-lg shadow-purple-900/40'
-                  : 'bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 hover:bg-slate-850'
+                  ? 'bg-primary text-primary-foreground shadow-card'
+                  : 'bg-surface-raised/80 text-fg-muted hover:text-fg border border-border hover:bg-surface-hover'
               }`}
             >
               <FileSpreadsheet className="w-4 h-4" />
               <span>Leads em Triagem</span>
               <span
-                className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
-                  activeTab === 'TRIAGE' ? 'bg-purple-800 text-white' : 'bg-slate-800 text-purple-300'
+                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                  activeTab === 'TRIAGE' ? 'bg-primary-subtle text-fg' : 'bg-surface-hover text-primary-soft'
                 }`}
               >
                 {triageLeads.length}
@@ -725,17 +725,17 @@ export default function LeadSheetPage() {
 
             <button
               onClick={() => setActiveTab('MEETING')}
-              className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
+              className={`px-4 py-2.5 rounded-control font-semibold text-xs flex items-center gap-2 transition-all ${
                 activeTab === 'MEETING'
-                  ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-900/40'
-                  : 'bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 hover:bg-slate-850'
+                  ? 'bg-primary text-primary-foreground shadow-card'
+                  : 'bg-surface-raised/80 text-fg-muted hover:text-fg border border-border hover:bg-surface-hover'
               }`}
             >
               <Calendar className="w-4 h-4" />
               <span>Reunião Marcada</span>
               <span
-                className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
-                  activeTab === 'MEETING' ? 'bg-indigo-800 text-white' : 'bg-slate-800 text-indigo-300'
+                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                  activeTab === 'MEETING' ? 'bg-primary-subtle text-fg' : 'bg-surface-hover text-primary-soft'
                 }`}
               >
                 {meetingLeads.length}
@@ -771,28 +771,28 @@ export default function LeadSheetPage() {
             </Select>
 
             <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 text-purple-400 absolute left-3 top-2.5" />
+              <Search className="w-4 h-4 text-primary-soft absolute left-3 top-2.5" />
               <Input
                 type="text"
                 placeholder="Buscar por empresa, contato..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 placeholder:text-slate-400"
+                className="w-full pl-9 pr-4 placeholder:text-fg-muted"
               />
             </div>
 
             <button
               onClick={() => setShowDiscardedDrawer((prev) => !prev)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition-colors shrink-0 ${
+              className={`px-3 py-1.5 rounded-control text-xs font-semibold border flex items-center gap-1.5 transition-colors shrink-0 ${
                 showDiscardedDrawer
-                  ? 'bg-rose-950/70 text-rose-300 border-rose-800 shadow'
-                  : 'bg-slate-900/70 text-slate-400 hover:text-slate-200 border-slate-800'
+                  ? 'bg-danger-subtle text-danger-soft border-danger/30 shadow'
+                  : 'bg-surface-raised/70 text-fg-muted hover:text-fg border-border'
               }`}
               title="Alternar visibilidade da lista oculta de descartados"
             >
-              <EyeOff className="w-3.5 h-3.5 text-rose-400" />
+              <EyeOff className="w-3.5 h-3.5 text-danger-soft" />
               <span className="hidden md:inline">Descartados</span>
-              <span className="px-1.5 py-0.2 rounded-full bg-rose-950 text-rose-300 text-[11px] font-bold">
+              <span className="px-1.5 py-0.2 rounded-full bg-danger-subtle text-danger-soft text-[11px] font-semibold">
                 {discardedLeads.length}
               </span>
             </button>
@@ -818,7 +818,7 @@ export default function LeadSheetPage() {
                     <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                       <div className="min-w-0 space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-base font-bold text-fg break-words">{lead.companyName}</h3>
+                          <h3 className="text-base font-semibold text-fg break-words">{lead.companyName}</h3>
                           {lead.segment && <Badge tone="primary">{lead.segment}</Badge>}
                         </div>
                         <p className="text-xs text-fg-muted">
@@ -845,7 +845,7 @@ export default function LeadSheetPage() {
                               handleUpdateLead(lead.id, { status: newStatus });
                             }
                           }}
-                          className={`w-40 font-bold ${
+                          className={`w-40 font-semibold ${
                             lead.status === 'IN_PROGRESS' ? 'text-primary-soft border-primary/60' : 'text-warning-soft border-warning/50'
                           }`}
                         >
@@ -858,7 +858,7 @@ export default function LeadSheetPage() {
                         ) : (
                           <>
                             <Button size="sm" onClick={() => setConvertingLead(lead)} title="Agendar reunião e criar Card no Funil de Vendas">
-                              <Zap className="w-3.5 h-3.5 text-yellow-300" aria-hidden="true" /> Converter p/ Card
+                              <Zap className="w-3.5 h-3.5 text-warning-soft" aria-hidden="true" /> Converter p/ Card
                             </Button>
                             <IconButton variant="danger-ghost" icon={Ban} onClick={() => handleDiscardLead(lead.id)} aria-label="Descartar lead (mover para lista escondida)" />
                             <IconButton variant="danger-ghost" icon={Trash2} onClick={() => handleDeleteLead(lead.id)} aria-label="Excluir permanentemente" />
@@ -933,15 +933,15 @@ export default function LeadSheetPage() {
         {activeTab === 'MEETING' && (
           <div className="space-y-4 animate-in fade-in duration-200">
             {meetingLeads.length === 0 ? (
-              <div className="p-12 text-center bg-slate-900/40 border border-slate-800/80 rounded-2xl space-y-3">
-                <Calendar className="w-10 h-10 text-indigo-400 mx-auto" />
-                <h4 className="text-base font-bold text-white">Nenhuma reunião marcada ainda</h4>
-                <p className="text-xs text-slate-400 max-w-md mx-auto">
+              <div className="p-12 text-center bg-surface-raised/40 border border-border/80 rounded-card space-y-3">
+                <Calendar className="w-10 h-10 text-primary-soft mx-auto" />
+                <h4 className="text-base font-semibold text-fg">Nenhuma reunião marcada ainda</h4>
+                <p className="text-xs text-fg-muted max-w-md mx-auto">
                   Converta leads na aba "Leads em Triagem" definindo a data da reunião e o consultor. Eles se transformarão automaticamente em plaquinhas aqui e entrarão no Funil de Vendas!
                 </p>
                 <button
                   onClick={() => setActiveTab('TRIAGE')}
-                  className="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs rounded-xl shadow-md transition-colors inline-flex items-center gap-2"
+                  className="px-4 py-2 bg-primary hover:bg-primary-hover text-primary-foreground font-semibold text-xs rounded-control shadow-card transition-colors inline-flex items-center gap-2"
                 >
                   <FileSpreadsheet className="w-4 h-4" /> Ir para Leads em Triagem
                 </button>
@@ -951,32 +951,32 @@ export default function LeadSheetPage() {
                 {meetingLeads.map((lead) => (
                   <div
                     key={lead.id}
-                    className="p-5 rounded-2xl bg-gradient-to-br from-slate-900/95 via-slate-900/70 to-indigo-950/40 border border-indigo-800/40 hover:border-indigo-500/70 transition-all duration-200 shadow-xl flex flex-col justify-between group hover:shadow-indigo-900/20"
+                    className="p-5 rounded-card bg-surface-raised border border-primary/30 hover:border-primary/40 transition-all duration-200 shadow-card flex flex-col justify-between group"
                   >
                     {/* Header da Plaquinha */}
                     <div className="space-y-2.5">
                       <div className="flex items-start justify-between gap-3">
                         <div className="space-y-1">
-                          <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-400 flex items-center gap-1">
-                            <Sparkles className="w-3 h-3 text-indigo-400" /> Reunião Marcada
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-primary-soft flex items-center gap-1">
+                            <Sparkles className="w-3 h-3 text-primary-soft" /> Reunião Marcada
                           </span>
-                          <h4 className="text-base font-bold text-white group-hover:text-indigo-200 transition-colors">
+                          <h4 className="text-base font-semibold text-fg group-hover:text-primary-soft transition-colors">
                             {lead.companyName}
                           </h4>
                         </div>
 
                         {lead.pipeCard && (
                           <span
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border shadow-sm shrink-0"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border shadow-sm shrink-0"
                             style={{
                               borderColor: lead.pipeCard.phaseColor ? `${lead.pipeCard.phaseColor}60` : '#6366f160',
                               backgroundColor: lead.pipeCard.phaseColor ? `${lead.pipeCard.phaseColor}20` : '#6366f120',
-                              color: lead.pipeCard.phaseColor || '#818cf8',
+                              color: lead.pipeCard.phaseColor || '#6670c9',
                             }}
                           >
                             <span
                               className="w-2 h-2 rounded-full animate-pulse"
-                              style={{ backgroundColor: lead.pipeCard.phaseColor || '#818cf8' }}
+                              style={{ backgroundColor: lead.pipeCard.phaseColor || '#6670c9' }}
                             />
                             {lead.pipeCard.phaseName}
                           </span>
@@ -984,11 +984,11 @@ export default function LeadSheetPage() {
                       </div>
 
                       {/* Box Destaque de Agendamento da Reunião */}
-                      <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-indigo-950/60 border border-indigo-800/50 text-indigo-200 text-xs">
-                        <Clock className="w-4 h-4 text-indigo-400 shrink-0" />
+                      <div className="flex items-center gap-2.5 p-2.5 rounded-control bg-primary-subtle border border-primary/30 text-primary-soft text-xs">
+                        <Clock className="w-4 h-4 text-primary-soft shrink-0" />
                         <div>
-                          <span className="text-[11px] text-indigo-300/70 uppercase block font-semibold">Data da Reunião:</span>
-                          <strong className="text-white font-bold text-xs">
+                          <span className="text-[11px] text-primary-soft uppercase block font-semibold">Data da Reunião:</span>
+                          <strong className="text-fg font-semibold text-xs">
                             {formatMeetingDate(lead.pipeCard?.meetingDate)}
                           </strong>
                         </div>
@@ -996,48 +996,48 @@ export default function LeadSheetPage() {
                     </div>
 
                     {/* Informações da Plaquinha */}
-                    <div className="my-4 space-y-2 text-xs text-slate-300">
+                    <div className="my-4 space-y-2 text-xs text-fg">
                       <div className="flex items-center gap-2">
-                        <UserIcon className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <span className="font-semibold text-slate-200">{lead.contactName || 'Contato a qualificar'}</span>
+                        <UserIcon className="w-3.5 h-3.5 text-fg-muted shrink-0" />
+                        <span className="font-semibold text-fg">{lead.contactName || 'Contato a qualificar'}</span>
                       </div>
 
                       {lead.contactInfo && (
-                        <div className="flex items-center gap-2 text-slate-400">
-                          <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <div className="flex items-center gap-2 text-fg-muted">
+                          <Phone className="w-3.5 h-3.5 text-fg-muted shrink-0" />
                           <span className="truncate">{lead.contactInfo}</span>
                         </div>
                       )}
 
                       {lead.pipeCard?.assigneeName && (
-                        <div className="flex items-center gap-2 text-purple-300">
-                          <Users className="w-3.5 h-3.5 text-purple-400 shrink-0" />
-                          <span>Consultor: <strong className="text-white">{lead.pipeCard.assigneeName}</strong></span>
+                        <div className="flex items-center gap-2 text-primary-soft">
+                          <Users className="w-3.5 h-3.5 text-primary-soft shrink-0" />
+                          <span>Consultor: <strong className="text-fg">{lead.pipeCard.assigneeName}</strong></span>
                         </div>
                       )}
 
                       {lead.segment && (
                         <div className="pt-1">
-                          <span className="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700/60 text-[11px] font-semibold text-purple-300">
+                          <span className="px-2 py-0.5 rounded-md bg-surface-hover border border-border-strong text-[11px] font-semibold text-primary-soft">
                             {lead.segment}
                           </span>
                         </div>
                       )}
 
                       {lead.actionPlan && (
-                        <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/80 text-[11px] text-slate-400 line-clamp-2">
-                          <strong className="text-slate-300 not-italic block mb-0.5">Plano de Ação:</strong>
+                        <div className="p-2.5 rounded-control bg-surface-sunken/80 border border-border/80 text-[11px] text-fg-muted line-clamp-2">
+                          <strong className="text-fg not-italic block mb-0.5">Plano de Ação:</strong>
                           {lead.actionPlan}
                         </div>
                       )}
                     </div>
 
                     {/* Rodapé da Plaquinha com Ações */}
-                    <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                    <div className="pt-3 border-t border-border/80 flex items-center justify-between gap-2">
                       {canManageLeads && (
                         <button
                           onClick={() => handleRevertLead(lead.id)}
-                          className="text-[11px] font-medium text-slate-400 hover:text-slate-300 transition-colors"
+                          className="text-[11px] font-medium text-fg-muted hover:text-fg transition-colors"
                           title="Reverter este lead para a lista de triagem"
                         >
                           Reverter p/ Triagem
@@ -1065,36 +1065,36 @@ export default function LeadSheetPage() {
         )}
 
         {/* SEÇÃO ESCONDIDA: Leads Descartados */}
-        <div className="mt-8 border border-slate-800/80 rounded-2xl bg-slate-950/70 overflow-hidden shadow-lg transition-all">
+        <div className="mt-8 border border-border/80 rounded-card bg-surface-sunken/70 overflow-hidden shadow-card transition-all">
           <button
             onClick={() => setShowDiscardedDrawer(!showDiscardedDrawer)}
-            className="w-full px-6 py-4 flex items-center justify-between text-left text-xs font-bold text-slate-400 hover:text-slate-200 hover:bg-slate-900/50 transition-colors"
+            className="w-full px-6 py-4 flex items-center justify-between text-left text-xs font-semibold text-fg-muted hover:text-fg hover:bg-surface-raised/50 transition-colors"
           >
             <div className="flex items-center gap-2.5">
-              <EyeOff className="w-4 h-4 text-rose-400" />
+              <EyeOff className="w-4 h-4 text-danger-soft" />
               <span>Lista Oculta de Leads Descartados</span>
-              <span className="px-2 py-0.5 rounded-full bg-rose-950/70 text-rose-300 border border-rose-900/60 text-[11px] font-extrabold">
+              <span className="px-2 py-0.5 rounded-full bg-danger-subtle text-danger-soft border border-danger/30 text-[11px] font-semibold">
                 {discardedLeads.length} descartados
               </span>
             </div>
-            <div className="flex items-center gap-1 text-[11px] text-slate-400">
+            <div className="flex items-center gap-1 text-[11px] text-fg-muted">
               <span>{showDiscardedDrawer ? 'Ocultar lista' : 'Exibir lista escondida'}</span>
               <ChevronDown
                 className={`w-4 h-4 transition-transform duration-200 ${
-                  showDiscardedDrawer ? 'rotate-180 text-purple-400' : ''
+                  showDiscardedDrawer ? 'rotate-180 text-primary-soft' : ''
                 }`}
               />
             </div>
           </button>
 
           {showDiscardedDrawer && (
-            <div className="p-6 border-t border-slate-800 bg-slate-900/40 space-y-4 animate-in fade-in duration-200">
+            <div className="p-6 border-t border-border bg-surface-raised/40 space-y-4 animate-in fade-in duration-200">
               {discardedLeads.length === 0 ? (
-                <p className="text-center py-6 text-xs text-slate-400">
+                <p className="text-center py-6 text-xs text-fg-muted">
                   Nenhum lead descartado nesta lista oculta.
                 </p>
               ) : (
-                <div className="divide-y divide-slate-800/60">
+                <div className="divide-y divide-border">
                   {discardedLeads.map((lead) => (
                     <div
                       key={lead.id}
@@ -1102,20 +1102,20 @@ export default function LeadSheetPage() {
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-white line-through opacity-70">
+                          <span className="font-semibold text-fg line-through opacity-70">
                             {lead.companyName}
                           </span>
                           {lead.segment && (
-                            <span className="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">
+                            <span className="text-[11px] px-2 py-0.5 rounded bg-surface-hover text-fg-muted">
                               {lead.segment}
                             </span>
                           )}
                         </div>
-                        <div className="text-slate-400 text-[11px]">
+                        <div className="text-fg-muted text-[11px]">
                           {lead.contactName || 'Sem contato'} {lead.contactInfo ? `• ${lead.contactInfo}` : ''}
                         </div>
                         {lead.notes && (
-                          <p className="text-[11px] text-rose-300/80 italic">
+                          <p className="text-[11px] text-danger-soft italic">
                             Obs: {lead.notes}
                           </p>
                         )}
@@ -1125,16 +1125,16 @@ export default function LeadSheetPage() {
                         <div className="flex items-center gap-2 shrink-0">
                           <button
                             onClick={() => handleRestoreLead(lead.id)}
-                            className="px-3 py-1.5 rounded-xl bg-purple-950/60 hover:bg-purple-900/80 border border-purple-800/60 text-purple-200 font-bold text-xs flex items-center gap-1.5 transition-colors"
+                            className="px-3 py-1.5 rounded-control bg-primary-subtle hover:bg-primary-subtle border border-primary/30 text-primary-soft font-semibold text-xs flex items-center gap-1.5 transition-colors"
                             title="Restaurar lead de volta para a triagem ativa"
                           >
-                            <RotateCcw className="w-3.5 h-3.5 text-purple-400" />
+                            <RotateCcw className="w-3.5 h-3.5 text-primary-soft" />
                             Restaurar Lead
                           </button>
                           <IconButton variant="danger-ghost" icon={Trash2} onClick={() => handleDeleteLead(lead.id)} aria-label="Excluir definitivamente" />
                         </div>
                       ) : (
-                        <span className="text-[11px] text-slate-400 italic shrink-0">Descartado</span>
+                        <span className="text-[11px] text-fg-muted italic shrink-0">Descartado</span>
                       )}
                     </div>
                   ))}
