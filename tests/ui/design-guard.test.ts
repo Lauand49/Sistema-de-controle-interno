@@ -40,6 +40,7 @@ const GRADIENT_EXCEPTIONS: Record<string, string> = {
   'components/lead-miner/RunProgressCard.tsx': 'barra de progresso da mineração',
   'components/lead-miner/BulkActionsBar.tsx': 'ação primária da barra em massa (links/botões próprios)',
   'components/navigation/SciTecNavbar.tsx': 'estado ativo da navbar e marca',
+  'components/kanban/KanbanColumn.tsx': 'degradê que indica mais cards na faixa horizontal',
   'components/dashboards/PipePhases.tsx': 'barra de progresso',
   'components/dashboards/DashboardSection.tsx': 'ícone decorativo da seção',
   'components/dashboards/LeadsSummary.tsx': 'barra de progresso',

@@ -425,6 +425,14 @@ Guia em `docs/DESIGN.md`, inventário em `docs/DESIGN-AUDITORIA.md`, roteiro de 
 
 ---
 
+### 8.8.1 Rodada 2 do funil: campos por etapa, janela de movimentação e funil horizontal
+
+- **Campos padrão por etapa** (`lib/funnel-template.ts`, `SALES_TEMPLATE`): Reunião marcada (data, horário, participantes, objetivo, resultado), Diagnóstico (necessidade, problema/oportunidade, escopo preliminar, solução recomendada, conclusão), Proposta (valor, escopo, validade, data de envio; observações opcional), Fechado/Ganho (valor final, data do fechamento, responsável pela decisão; observações opcional), Perdido (motivo; concorrente e observações opcionais). Campos equivalentes já existentes não são duplicados (`aliases`). Funil novo nasce com o modelo; funis existentes recebem o modelo pelo botão "Aplicar campos padrão" (`POST /api/pipes/[id]/default-fields`, idempotente).
+- **Regra de movimentação** (`lib/funnel-gate.ts`, aplicada em `PATCH /api/cards/[id]/move`): avançar exige os obrigatórios da fase de origem e das puladas; Ganho exige também os campos do destino e o PDF da proposta; Perdido exige só o motivo; voltar não exige nada. Mudança: Reunião → Diagnóstico agora exige todos os obrigatórios da Reunião, não só a data.
+- **Janela de movimentação** (`PhaseTransitionModal`): mostra origem e destino, obrigatórios e opcionais, permite cancelar sem mover. Usa `dryRun: true` na mesma rota para consultar os requisitos sem gravar. Ganho e Perdido abrem a janela de conclusão ao entrar.
+- **Funil horizontal:** etapas lado a lado e, em cada etapa, cards em faixa horizontal rolável (setas, degradês de borda e aviso de "mais cards"), com arrastar e soltar e teclado preservados.
+- **Não verificado no navegador com dados:** o banco de desenvolvimento não tem funis; o funil horizontal foi validado por testes e `tsc`/build, sem inspeção visual com cards reais.
+
 ## 9. Pendências com o usuário
 
 - O **Presidente** administra o Google Workspace. Na Etapa 4 ele precisa:

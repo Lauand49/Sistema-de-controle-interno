@@ -9,7 +9,8 @@ Atualizado ao fim dos ajustes pós-etapa 3 (T1–T6) e das correções da revis�
 
 - Detalhes e decisões: `docs/PLANO-INTEGRACAO.md` seção 8.8. **Aplicar a migração `20261111000000_card_attachments`** (`npx prisma migrate deploy`) antes de usar o anexo.
 - Regra do Diagnóstico: `lib/validations.ts` (`evaluateDiagnosticGate`) + `app/api/cards/[id]/move/route.ts`. Anexo: `lib/card-attachment.ts` + `app/api/cards/[id]/attachment/route.ts` + `components/modals/CardAttachmentSection.tsx`.
-- Não verificado: aparência no navegador e upload real contra o Postgres (testes usam Prisma simulado). Pendente: criação direta de card em fase posterior ao Diagnóstico não passa pela regra (decisão do dono).
+- **Rodada 2:** regra de movimentação em `lib/funnel-gate.ts`; campos padrão em `lib/funnel-template.ts`. Para funis já existentes, use o botão "Aplicar campos padrão" na página do setor Negócios. A janela de movimentação consulta `PATCH /api/cards/[id]/move` com `dryRun`. Kanban horizontal em `components/kanban/KanbanColumn.tsx`. Detalhes: plano 8.8.1.
+- Não verificado: aparência no navegador (inclusive o funil horizontal com cards reais) e upload real contra o Postgres (testes usam Prisma simulado). Pendente: criação direta de card em fase posterior ao Diagnóstico não passa pela regra (decisão do dono).
 
 
 ## Etapa 6 — revisão de design (branch `etapa-6-design`)

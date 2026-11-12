@@ -85,7 +85,7 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({
         }
       }}
       onClick={handleClick}
-      className={`group relative bg-slate-900/90 border rounded-xl p-4 shadow-md transition-all cursor-pointer ${
+      className={`group relative w-60 sm:w-64 shrink-0 snap-start bg-slate-900/90 border rounded-xl p-4 shadow-md transition-all cursor-pointer ${
         isHighlighted
           ? 'ring-2 ring-purple-500 border-purple-400 shadow-xl shadow-purple-900/40 bg-slate-900 animate-pulse'
           : 'border-slate-800/80 hover:border-purple-500/60 hover:shadow-purple-900/20 hover:shadow-lg'

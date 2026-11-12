@@ -302,7 +302,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
       >
-        <div ref={scrollRef} tabIndex={0} aria-label="Fases do funil (role para o lado para ver mais)" className={`flex gap-3 md:gap-4 overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus p-4 md:p-6 min-h-[calc(100vh-180px)] items-stretch max-w-full w-full ${isFitMode ? 'xl:justify-between' : ''}`}>
+        <div ref={scrollRef} tabIndex={0} aria-label="Fases do funil (role para o lado para ver mais)" className={`flex gap-3 md:gap-4 overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus p-4 md:p-6 min-h-[calc(100vh-220px)] items-start max-w-full w-full ${isFitMode ? 'xl:justify-between' : ''}`}>
           {phases.map((phase) => (
             <KanbanColumn
               key={phase.id}
