@@ -217,8 +217,11 @@ export async function extractProposalFromPdf(pdf: Uint8Array, deps: ProposalAiDe
         responseSchema: PROPOSAL_RESPONSE_SCHEMA as unknown as Record<string, unknown>,
       });
       const extraction = parseProposalResponse(raw);
+      if (!extraction) console.error('[proposta-ia] resposta da IA fora do formato esperado');
       return extraction ? { status: 'ok', extraction } : fail('ERRO');
-    } catch {
+    } catch (err) {
+      // Diagnóstico só no log do servidor (a mensagem não contém a chave); a pessoa vê o texto amigável.
+      console.error('[proposta-ia] falha na leitura do PDF:', err instanceof Error ? err.message : 'erro desconhecido');
       return fail(timedOut ? 'TIMEOUT' : 'ERRO');
     } finally {
       cancel();

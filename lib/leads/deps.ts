@@ -112,8 +112,15 @@ export function createGeminiClient(apiKey: string, model: string = GEMINI_MODEL_
       cache: 'no-store',
     });
     if (!res.ok) {
-      await res.body?.cancel().catch(() => undefined);
-      throw new Error(`Gemini respondeu HTTP ${res.status}`);
+      // Motivo informado pelo Google (ex.: chave inválida, cota, modelo inexistente): só vai para o log do servidor.
+      let detail = '';
+      try {
+        const body = (await res.json()) as { error?: { status?: unknown; message?: unknown } };
+        detail = `${String(body?.error?.status ?? '')} ${String(body?.error?.message ?? '')}`.trim().slice(0, 240);
+      } catch {
+        /* corpo não é JSON */
+      }
+      throw new Error(`Gemini respondeu HTTP ${res.status}${detail ? `: ${redactSecrets(detail, [apiKey])}` : ''}`);
     }
     const data = (await res.json()) as GeminiResponse;
     const out = data?.candidates?.[0]?.content?.parts;
