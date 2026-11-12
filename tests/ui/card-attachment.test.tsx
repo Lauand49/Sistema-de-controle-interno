@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('next/link', () => ({ default: ({ children, prefetch: _p, ...p }: any) => <a {...p}>{children}</a> }));
@@ -56,5 +56,49 @@ describe('CardAttachmentSection', () => {
     render(<CardAttachmentSection cardId="c1" canEdit inProposalPhase />);
     await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());
     expect(screen.getByRole('button', { name: /Tentar novamente/ })).toBeTruthy();
+  });
+});
+
+describe('CardAttachmentSection com leitura por IA', () => {
+  const route = (extract: () => Response) =>
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) =>
+        String(url).endsWith('/extract') && init?.method === 'POST'
+          ? extract()
+          : new Response(JSON.stringify({ attachment: META }), { status: 200 }),
+      ),
+    );
+
+  it('"Preencher com IA" entrega as sugestões ao pai e avisa que nada foi salvo', async () => {
+    route(() => new Response(JSON.stringify({ status: 'ok', validityHint: null, suggestions: [
+      { key: 'valor', fieldId: 'f1', value: '10', status: 'FOUND' },
+      { key: 'envio', fieldId: 'f2', value: null, status: 'NOT_FOUND' },
+    ] }), { status: 200 }));
+    const onSuggestions = vi.fn();
+    render(<CardAttachmentSection cardId="c1" canEdit inProposalPhase onSuggestions={onSuggestions} />);
+    fireEvent.click(await screen.findByRole('button', { name: /Preencher com IA/ }));
+    await waitFor(() => expect(onSuggestions).toHaveBeenCalledTimes(1));
+    expect(onSuggestions.mock.calls[0][0]).toHaveLength(2);
+    expect((await screen.findByRole('status')).textContent).toMatch(/sugeriu 1 de 2 campos.*nada foi salvo/);
+  });
+
+  it('IA indisponível: mostra a mensagem, mantém o PDF e não chama o pai', async () => {
+    route(() => new Response(JSON.stringify({ status: 'unavailable', reason: 'COTA', message: 'O limite mensal de uso da IA foi atingido. Preencha manualmente.' }), { status: 200 }));
+    const onSuggestions = vi.fn();
+    render(<CardAttachmentSection cardId="c1" canEdit inProposalPhase onSuggestions={onSuggestions} />);
+    fireEvent.click(await screen.findByRole('button', { name: /Preencher com IA/ }));
+    expect((await screen.findByRole('status')).textContent).toMatch(/limite mensal/);
+    expect(onSuggestions).not.toHaveBeenCalled();
+    expect(screen.getByText('Proposta Acme.pdf')).toBeTruthy();
+  });
+
+  it('sem onSuggestions o botão de IA não existe; somente leitura também não', async () => {
+    stub(META);
+    const { rerender } = render(<CardAttachmentSection cardId="c1" canEdit inProposalPhase />);
+    await screen.findByRole('link', { name: /Abrir/ });
+    expect(screen.queryByRole('button', { name: /Preencher com IA/ })).toBeNull();
+    rerender(<CardAttachmentSection cardId="c1" canEdit={false} inProposalPhase onSuggestions={() => {}} />);
+    expect(screen.queryByRole('button', { name: /Preencher com IA/ })).toBeNull();
   });
 });

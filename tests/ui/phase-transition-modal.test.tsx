@@ -100,3 +100,46 @@ describe('PhaseTransitionModal', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 });
+
+describe('PhaseTransitionModal: Proposta → Fechado/Ganho com PDF e IA', () => {
+  const PROP = {
+    ...REQ,
+    requiredFields: [F('pv', 'Valor proposto (R$)', true, 'CURRENCY'), F('pe', 'Data de envio', true, 'DATE'), F('final', 'Valor final fechado (R$)', true, 'CURRENCY')],
+    attachment: { required: true, present: true },
+  };
+  const META = { id: 'a1', fileName: 'p.pdf', sizeBytes: 1024, createdAt: '2026-11-10T12:00:00Z', uploadedBy: null };
+  const setup = (extract: Response) => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (String(url).includes('/move')) return new Response(JSON.stringify({ dryRun: true, ...PROP }), { status: 200 });
+        if (String(url).endsWith('/extract')) return extract.clone();
+        return new Response(JSON.stringify({ attachment: META }), { status: 200 });
+      }),
+    );
+    render(<PhaseTransitionModal card={card} sourcePhase={sourcePhase} targetPhase={targetPhase} onClose={() => {}} onSuccess={() => {}} />);
+  };
+
+  it('o PDF aparece antes dos campos; a IA preenche o encontrado, deixa em branco o ausente e pede conferência', async () => {
+    setup(new Response(JSON.stringify({ status: 'ok', validityHint: null, suggestions: [
+      { key: 'valor', fieldId: 'pv', value: '7500', status: 'FOUND' },
+      { key: 'envio', fieldId: 'pe', value: null, status: 'NOT_FOUND' },
+    ] }), { status: 200 }));
+    const pdf = await screen.findByRole('heading', { name: /PDF da proposta/ });
+    const obrig = screen.getByRole('heading', { name: /Campos obrigatórios/ });
+    expect(pdf.compareDocumentPosition(obrig) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: /Preencher com IA/ }));
+    await waitFor(() => expect((screen.getByLabelText(/Valor proposto/) as HTMLInputElement).value).toBe('7.500,00'));
+    expect((screen.getByLabelText(/Data de envio/) as HTMLInputElement).value).toBe('');
+    expect(screen.getByText(/Sugestão da IA a partir do PDF/)).toBeTruthy();
+    expect(screen.getByText(/Data de envio não está explícita/)).toBeTruthy();
+  });
+
+  it('IA indisponível: mostra aviso e os campos continuam editáveis', async () => {
+    setup(new Response(JSON.stringify({ status: 'unavailable', reason: 'SEM_CHAVE', message: 'A leitura automática do PDF não está disponível. Preencha os campos manualmente.' }), { status: 200 }));
+    fireEvent.click(await screen.findByRole('button', { name: /Preencher com IA/ }));
+    expect((await screen.findByRole('status')).textContent).toMatch(/Preencha os campos manualmente/);
+    const input = screen.getByLabelText(/Data de envio/) as HTMLInputElement;
+    expect(input.disabled).toBe(false);
+  });
+});

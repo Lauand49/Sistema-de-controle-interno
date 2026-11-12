@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Plus, Settings2, ShieldAlert } from 'lucide-
 import { Phase, Card } from '@/types';
 import { KanbanCard } from './KanbanCard';
 import { pluralize } from '@/lib/ui/format';
+import { Button } from '../ui/Button';
 
 interface KanbanColumnProps {
   phase: Phase;
@@ -13,14 +14,14 @@ interface KanbanColumnProps {
   onAddCardClick: (phaseId: string) => void;
   onAddFieldClick: (phaseId: string) => void;
   highlightCardId?: string | null;
-  isFitMode?: boolean;
   readOnly?: boolean;
 }
 
 /**
- * Etapa do funil: painel de largura fixa (as etapas ficam lado a lado) com os cards em UMA FAIXA HORIZONTAL
- * própria, que rola para o lado quando os cards passam do espaço. Setas e degradês indicam que há mais cards;
- * a faixa é focável (setas do teclado rolam) e continua propagando a rolagem horizontal para o quadro.
+ * Etapa do funil: seção de largura total, empilhada verticalmente com as demais etapas. Os cards ficam lado a lado
+ * numa FAIXA HORIZONTAL própria (rolagem independente por etapa) que rola para o lado quando os cards passam do
+ * espaço. Setas e degradês indicam que há mais cards; a faixa é focável (setas do teclado rolam) e a rolagem
+ * vertical da roda do mouse continua rolando a página. A seção inteira é a área de soltura do arrastar e soltar.
  */
 export const KanbanColumn: React.FC<KanbanColumnProps> = ({
   phase,
@@ -28,7 +29,6 @@ export const KanbanColumn: React.FC<KanbanColumnProps> = ({
   onAddCardClick,
   onAddFieldClick,
   highlightCardId,
-  isFitMode = false,
   readOnly = false,
 }) => {
   const { setNodeRef, isOver } = useDroppable({ id: phase.id, data: { phase }, disabled: readOnly });
@@ -60,9 +60,7 @@ export const KanbanColumn: React.FC<KanbanColumnProps> = ({
     <section
       ref={setNodeRef}
       aria-label={`Etapa ${phase.name}`}
-      className={`flex flex-col ${
-        isFitMode ? 'flex-1 basis-0 min-w-[min(26rem,88vw)]' : 'w-[min(26rem,88vw)] shrink-0'
-      } self-start rounded-card bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm transition-all ${
+      className={`flex flex-col w-full min-w-0 rounded-card bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm transition-all ${
         isOver && !readOnly ? 'ring-2 ring-purple-500 bg-purple-950/20 border-purple-500/50 shadow-lg shadow-purple-900/20' : ''
       }`}
     >
@@ -90,14 +88,16 @@ export const KanbanColumn: React.FC<KanbanColumnProps> = ({
             >
               <Settings2 className="w-4 h-4" aria-hidden="true" />
             </button>
-            <button
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={Plus}
               onClick={() => onAddCardClick(phase.id)}
               title="Adicionar novo card nesta fase"
               aria-label={`Adicionar card na fase ${phase.name}`}
-              className="w-10 h-10 inline-flex items-center justify-center text-slate-400 hover:text-purple-300 rounded-lg hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
-              <Plus className="w-4 h-4" aria-hidden="true" />
-            </button>
+              <span className="hidden sm:inline">Adicionar card</span>
+            </Button>
           </div>
         )}
       </div>
@@ -123,7 +123,7 @@ export const KanbanColumn: React.FC<KanbanColumnProps> = ({
           role="region"
           aria-label={`Cards da etapa ${phase.name}${overflowing ? ' (role para o lado para ver mais)' : ''}`}
           tabIndex={0}
-          className="flex gap-3 overflow-x-auto overflow-y-hidden snap-x snap-proximity scroll-smooth px-3 pt-3 pb-4 min-h-[13rem] items-stretch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
+          className="flex gap-3 overflow-x-auto overflow-y-hidden snap-x snap-proximity scroll-smooth overscroll-x-contain px-3 pt-3 pb-4 min-h-[11rem] items-stretch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
         >
           <SortableContext items={cardIds} strategy={horizontalListSortingStrategy}>
             {phase.cards.map((card) => (
@@ -178,16 +178,6 @@ export const KanbanColumn: React.FC<KanbanColumnProps> = ({
         </p>
       )}
 
-      {!readOnly && (
-        <div className="p-2.5 border-t border-slate-800/80">
-          <button
-            onClick={() => onAddCardClick(phase.id)}
-            className="w-full min-h-10 py-2 px-3 text-xs font-semibold text-slate-300 hover:text-white hover:bg-purple-950/40 hover:border-purple-600/50 rounded-xl border border-dashed border-slate-800 flex items-center justify-center gap-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-          >
-            <Plus className="w-3.5 h-3.5 text-purple-400" aria-hidden="true" /> Adicionar card
-          </button>
-        </div>
-      )}
     </section>
   );
 };

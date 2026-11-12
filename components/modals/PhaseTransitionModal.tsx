@@ -9,6 +9,7 @@ import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
 import { ErrorState, LoadingState } from '../ui/Display';
 import { CardAttachmentSection } from './CardAttachmentSection';
+import { applyProposalSuggestions, type ProposalSuggestionItem, type SuggestionHints } from '@/lib/proposal-extraction';
 
 /** Resposta da simulação/validação de `PATCH /api/cards/[id]/move` (ver lib/funnel-gate.ts). */
 interface Requirements {
@@ -48,6 +49,7 @@ export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({ card
     return { ...initial, ...(initialValues ?? {}) };
   });
   const [hasAttachment, setHasAttachment] = useState(false);
+  const [aiHints, setAiHints] = useState<SuggestionHints>({});
   const [showErrors, setShowErrors] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -79,7 +81,19 @@ export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({ card
     void load();
   }, [load]);
 
-  const setValue = (id: string, v: string) => setValues((prev) => ({ ...prev, [id]: v }));
+  const setValue = (id: string, v: string) => {
+    setValues((prev) => ({ ...prev, [id]: v }));
+    setAiHints((prev) => {
+      if (!prev[id]) return prev;
+      const { [id]: _reviewed, ...rest } = prev;
+      return rest;
+    });
+  };
+  // Sugestões da IA só preenchem o formulário desta janela; o servidor grava ao confirmar a movimentação.
+  const handleSuggestions = (items: ProposalSuggestionItem[], validityHint: string | null) => {
+    setValues((prev) => applyProposalSuggestions(prev, items, validityHint).values);
+    setAiHints(applyProposalSuggestions({}, items, validityHint).hints);
+  };
 
   const missingRequired = (req?.requiredFields ?? []).filter((f) => !filled(values[f.id]));
   const progress = req?.diagnosticProgress;
@@ -144,6 +158,7 @@ export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({ card
             onChange={(v) => setValue(f.id, v)}
             isMissing={showErrors && f.required && !filled(values[f.id])}
             disabled={submitting}
+            hint={aiHints[f.id] ?? null}
           />
         </div>
       ))}
@@ -206,15 +221,6 @@ export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({ card
             <p className="text-sm text-fg-muted">Não há nada a preencher. Confirme para mover o card.</p>
           )}
 
-          {req.requiredFields.length > 0 && (
-            <section aria-labelledby="tr-required" className="space-y-3">
-              <h3 id="tr-required" className="text-xs font-bold uppercase tracking-wider text-fg-muted">
-                Campos obrigatórios{missingRequired.length > 0 ? ` (${missingRequired.length} pendentes)` : ' (completos)'}
-              </h3>
-              {renderFields(req.requiredFields)}
-            </section>
-          )}
-
           {req.attachment.required && (
             <section aria-labelledby="tr-attachment" className="space-y-3">
               <h3 id="tr-attachment" className="text-xs font-bold uppercase tracking-wider text-fg-muted flex items-center gap-1.5">
@@ -225,13 +231,26 @@ export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({ card
                 canEdit
                 inProposalPhase={phaseKind(sourcePhase.name) === 'proposta'}
                 onLoaded={setHasAttachment}
+                onSuggestions={phaseKind(sourcePhase.name) === 'proposta' ? handleSuggestions : undefined}
               />
+              <p className="text-xs text-fg-muted">
+                Anexe apenas o PDF: a IA sugere os dados da proposta (valor, escopo, validade, envio e observações) para você revisar abaixo.
+              </p>
               {showErrors && attachmentMissing && (
                 <p role="alert" className="text-xs text-danger-soft font-medium">
                   Anexe o PDF da proposta para fechar o negócio
                   {phaseKind(sourcePhase.name) === 'proposta' ? '.' : ' (o anexo é feito com o card na fase Proposta).'}
                 </p>
               )}
+            </section>
+          )}
+
+          {req.requiredFields.length > 0 && (
+            <section aria-labelledby="tr-required" className="space-y-3">
+              <h3 id="tr-required" className="text-xs font-bold uppercase tracking-wider text-fg-muted">
+                Campos obrigatórios{missingRequired.length > 0 ? ` (${missingRequired.length} pendentes)` : ' (completos)'}
+              </h3>
+              {renderFields(req.requiredFields)}
             </section>
           )}
 

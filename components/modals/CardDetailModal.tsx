@@ -13,6 +13,7 @@ import { Input, Select, Textarea } from '../ui/Input';
 import { PhaseTransitionModal } from './PhaseTransitionModal';
 import { CardAttachmentSection } from './CardAttachmentSection';
 import { isProposalPhaseName } from '@/lib/card-attachment';
+import { applyProposalSuggestions, type ProposalSuggestionItem, type SuggestionHints } from '@/lib/proposal-extraction';
 import { toast } from 'sonner';
 
 interface CardDetailModalProps {
@@ -41,6 +42,8 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
   const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
   const [hasAttachment, setHasAttachment] = useState(false);
+  // Avisos das sugestões da IA (por campo) a conferir; somem quando a pessoa edita o campo.
+  const [aiHints, setAiHints] = useState<SuggestionHints>({});
   // Mudar de etapa abre a janela de movimentação (PhaseTransitionModal); o servidor valida de novo.
   const [transitionTarget, setTransitionTarget] = useState<Phase | null>(null);
   useEffect(() => {
@@ -73,6 +76,18 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
 
   const handleFieldChange = (fieldId: string, val: string) => {
     setFieldValues((prev) => ({ ...prev, [fieldId]: val }));
+    setAiHints((prev) => {
+      if (!prev[fieldId]) return prev;
+      const { [fieldId]: _reviewed, ...rest } = prev;
+      return rest;
+    });
+  };
+
+  // Sugestões da IA vão só para o formulário; só são gravadas em "Salvar Alterações".
+  const handleSuggestions = (items: ProposalSuggestionItem[], validityHint: string | null) => {
+    const applied = applyProposalSuggestions(fieldValues, items, validityHint);
+    setFieldValues(applied.values);
+    setAiHints(applied.hints);
   };
 
   const handleSaveDetails = async () => {
@@ -227,6 +242,12 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                   {currentPhaseFields.length} {currentPhaseFields.length === 1 ? 'campo' : 'campos'} · {requiredCount} obrigatórios
                 </span>
               </div>
+              {Object.keys(aiHints).length > 0 && (
+                <p role="status" className="text-xs rounded-control border border-primary/40 bg-primary-subtle text-primary-soft px-3 py-2">
+                  Os campos marcados vieram do PDF por IA e ainda não foram salvos. Revise, edite o que for preciso e clique em
+                  &quot;Salvar Alterações&quot; para confirmar.
+                </p>
+              )}
               {currentPhaseFields.length === 0 ? (
                 <p className="text-xs text-fg-muted py-2">Nenhum campo configurado para a fase {currentPhase?.name}.</p>
               ) : (
@@ -241,6 +262,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                           onChange={(val) => handleFieldChange(field.id, val)}
                           isMissing={false}
                           disabled={readOnly}
+                          hint={aiHints[field.id] ?? null}
                         />
                       </div>
                     );
@@ -257,7 +279,13 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
               <h3 id="card-attachment" className="text-xs font-bold uppercase tracking-wider text-fg-muted">
                 Anexo da proposta (PDF)
               </h3>
-              <CardAttachmentSection cardId={card.id} canEdit={!readOnly} inProposalPhase={inProposalPhase} onLoaded={setHasAttachment} />
+              <CardAttachmentSection
+                cardId={card.id}
+                canEdit={!readOnly}
+                inProposalPhase={inProposalPhase}
+                onLoaded={setHasAttachment}
+                onSuggestions={inProposalPhase && !readOnly ? handleSuggestions : undefined}
+              />
             </section>
             <section aria-labelledby="card-history" className="space-y-3">
               <h3 id="card-history" className="text-xs font-bold uppercase tracking-wider text-fg-muted">

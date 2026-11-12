@@ -66,4 +66,5 @@ Todo diálogo de formulário usa `Modal` (cabeçalho, corpo rolável, rodapé). 
 
 ## Exceções intencionais e melhorias futuras
 - **Intencional:** cores de identidade dos departamentos (azul AdmJurFin, rosa Mídias, âmbar Gente, roxo Negócios) e o gradiente azul do cartão de uma ferramenta em `/tools`.
+- **Funil de Negócios:** as etapas ficam empilhadas na vertical (seção de largura total por etapa, na ordem do funil) e os cards correm lado a lado numa faixa horizontal com rolagem própria (`overscroll-x-contain`, setas e degradês quando há mais cards). A seção inteira é a área de soltura.
 - **Melhoria futura:** estados ativo/inativo da navbar (abas e botões), `ContatoTabs`, kanban do Gente, badges de prioridade/status, botões ghost/danger escritos à mão sem variante equivalente.

@@ -35,6 +35,11 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({
     disabled: readOnly,
   });
 
+  // "Abrir no Funil": traz o card destacado para a área visível (etapas empilhadas + faixa horizontal da etapa).
+  const nodeRef = React.useRef<HTMLDivElement | null>(null);
+  React.useEffect(() => {
+    if (isHighlighted && !isDragOverlay) nodeRef.current?.scrollIntoView?.({ block: 'center', inline: 'center' });
+  }, [isHighlighted, isDragOverlay]);
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -74,7 +79,10 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({
 
   return (
     <div
-      ref={setNodeRef}
+      ref={(node) => {
+        nodeRef.current = node;
+        setNodeRef(node);
+      }}
       style={style}
       {...attributes}
       {...(readOnly ? {} : listeners)}
