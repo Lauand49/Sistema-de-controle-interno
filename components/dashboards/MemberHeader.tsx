@@ -30,14 +30,14 @@ export function MemberHeader({
         <img
           src={avatarUrl(member)}
           alt={`Foto de ${member.name}`}
-          className={`h-16 w-16 shrink-0 rounded-2xl border border-purple-500/30 object-cover ${inactive ? 'grayscale' : ''}`}
+          className={`h-16 w-16 shrink-0 rounded-card border border-primary/40 object-cover ${inactive ? 'grayscale' : ''}`}
         />
         <div className="min-w-0">
-          <p className="truncate text-lg font-semibold text-white">{member.name}</p>
-          {member.title ? <p className="truncate text-sm text-purple-300">{member.title}</p> : null}
+          <p className="truncate text-lg font-semibold text-fg">{member.name}</p>
+          {member.title ? <p className="truncate text-sm text-primary-soft">{member.title}</p> : null}
           <p className="mt-1">
             {inactive ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 text-xs font-semibold text-red-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-danger/40 bg-danger-subtle px-2.5 py-0.5 text-xs font-semibold text-danger-soft">
                 <UserX className="h-3.5 w-3.5" aria-hidden="true" />
                 Conta desativada
               </span>
@@ -45,8 +45,8 @@ export function MemberHeader({
               <span
                 className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
                   member.status === 'ATIVO'
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                    : 'border-amber-500/30 bg-amber-500/10 text-amber-300'
+                    ? 'border-success/40 bg-success-subtle text-success-soft'
+                    : 'border-warning/40 bg-warning-subtle text-warning-soft'
                 }`}
               >
                 {STATUS_LABEL[member.status]}
@@ -59,9 +59,9 @@ export function MemberHeader({
       {scope.kind === 'SECTORS' ? (
         <p
           role="note"
-          className="flex items-start gap-2 rounded-2xl border border-indigo-500/30 bg-indigo-500/10 px-4 py-3 text-sm text-indigo-100"
+          className="flex items-start gap-2 rounded-card border border-primary/40 bg-primary-subtle px-4 py-3 text-sm text-primary-soft"
         >
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-indigo-300" aria-hidden="true" />
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary-soft" aria-hidden="true" />
           <span>Exibindo apenas atividades dos setores: {scope.sectors.map((s) => s.name).join(', ')}</span>
         </p>
       ) : null}

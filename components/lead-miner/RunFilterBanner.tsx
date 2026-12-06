@@ -48,10 +48,10 @@ export const RunFilterBanner: React.FC<RunFilterBannerProps> = ({ runId, onClear
   return (
     <section
       aria-label="Filtro por mineração"
-      className="flex flex-col gap-2 rounded-2xl border border-purple-800/60 bg-purple-950/30 p-4 md:flex-row md:items-start md:justify-between"
+      className="flex flex-col gap-2 rounded-card border border-primary/30 bg-primary-subtle p-4 md:flex-row md:items-start md:justify-between"
     >
       <div className="space-y-1 text-sm">
-        <p className="flex items-center gap-2 font-semibold text-purple-200">
+        <p className="flex items-center gap-2 font-semibold text-primary-soft">
           <History className="h-4 w-4" aria-hidden="true" />
           {run ? (
             <span>
@@ -67,7 +67,7 @@ export const RunFilterBanner: React.FC<RunFilterBannerProps> = ({ runId, onClear
           )}
         </p>
         {error && (
-          <p role="alert" className="text-xs text-red-400">
+          <p role="alert" className="text-xs text-danger-soft">
             {error}
           </p>
         )}

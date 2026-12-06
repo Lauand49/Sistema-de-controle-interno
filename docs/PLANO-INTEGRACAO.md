@@ -193,6 +193,8 @@ Em Negócios → Ferramentas, o card **"Minerador de Leads"** substitui o placeh
 
 | 5 — Revisão de acesso | Revisão de acesso, dados e painéis; correção do laço de recarga ao deslogar | concluída na branch `etapa-5-revisao-acesso` (PR pendente; ver 8.6 e `docs/AUDITORIA-ACESSO.md`) |
 | 6 — Revisão de design | Unificação visual: tokens, `components/ui`, cabeçalho, kanban, modal do card, modais, emojis e cores | concluída na branch `etapa-6-design` (PR pendente; ver 8.7 e `docs/DESIGN.md`) |
+| 7 — Funil: Diagnóstico, PDF e janela do card | Regra de progresso no Diagnóstico (servidor), PDF da proposta lido por IA (sugestões revisáveis), janela do card em duas colunas, etapas empilhadas na vertical, "Abrir no Funil" | concluída na branch `etapa-7-funil-melhorias` (PR pendente; ver 8.8; a migração `20261111000000_card_attachments` precisa ser aplicada) |
+| 8 — Reestruturação visual | Tema claro/escuro/sistema, tokens semânticos, interface sóbria com o roxo da marca refinado, guarda de design ampliada | concluída na branch `etapa-7-funil-melhorias` (PR pendente; ver 8.9 e `docs/DESIGN.md`) |
 Cada etapa: branch própria a partir desta, PR para `main`, `npm run build` passando antes de entregar.
 
 ### 8.1 Registro da Etapa 0
@@ -412,7 +414,50 @@ Guia em `docs/DESIGN.md`, inventário em `docs/DESIGN-AUDITORIA.md`, roteiro de 
 - **Guarda:** `tests/ui/design-guard.test.ts`.
 - **Não verificado:** aparência no navegador (checklist para o dono); migração dos botões soltos para `Button` e dos badges/abas restantes (ver HANDOFF).
 
+### 8.8 Funil: Diagnóstico, PDF da proposta, janela do card e "Abrir no Funil"
+
+- **Diagnóstico (servidor).** Um card só avança além do Diagnóstico (Proposta, Fechado/Ganho...) se houver **progresso registrado**: todos os campos obrigatórios do Diagnóstico **e** ao menos **um campo do Diagnóstico preenchido** (texto só com espaços não conta). A regra (`evaluateDiagnosticGate`, `lib/validations.ts`) é aplicada em `PATCH /api/cards/[id]/move`, a única rota que muda a fase de um card, então vale para arrastar e soltar, janela do card e chamadas diretas. Também vale para quem **pula** a fase (Reunião → Proposta). Não vale para "Perdido" nem para movimentos para trás. Se o Diagnóstico não tem campos, a movimentação é recusada com a razão `NO_FIELDS` e a mensagem manda configurar um campo. A resposta 422 ganhou `diagnosticProgress` (fase, razão, campos) e a interface (modal de transição e janela do card) mostra o que falta. O fluxo de reunião (Reunião marcada → Diagnóstico, data da reunião) não mudou.
+- **Funil de vendas novo** (botão "Criar funil de vendas" em Negócios): nasce com os campos padrão, inclusive "Conclusões do Diagnóstico" (`POST /api/pipes` aceita `fields` por fase).
+- **PDF da proposta.** Não havia armazenamento de arquivos e o Cloud Run tem disco efêmero; por isso o PDF fica no Postgres, na tabela `CardAttachment` (coluna `BYTEA`, **um por card**, nunca em campo de texto), migração aditiva `20261111000000_card_attachments`. `GET/POST/DELETE /api/cards/[id]/attachment`: ver exige `canViewUnit` e anexar/substituir/remover exigem `canEditUnit` da unidade do card (o vínculo vem sempre do `id` da URL); o tipo é checado pelo **conteúdo** (`%PDF-`), limite de 10 MB (413), anexar só com o card na fase Proposta; download com `Content-Type: application/pdf`, `nosniff`, `Cache-Control: private, no-store` e CSP restritiva. Anexar e remover geram uma atividade no histórico do card. Armazenamento externo (bucket) fica como evolução se o volume crescer.
+- **Janela do card.** Dois blocos em telas grandes: à esquerda identificação, fase, responsável, descrição e campos da fase; à direita anexo da proposta e histórico (rolável). Em telas menores empilha. As abas foram trocadas por seções com títulos.
+- **Abrir no Funil.** O link usava `/?openCard=`, mas só `/pipe` lê o parâmetro. Agora abre `/pipe?openCard=<id>` em **nova aba** (`target="_blank"`, `rel="noopener noreferrer"`); `/pipe` mostra o funil que contém o card e o destaca/abre; card inexistente ou sem acesso mostra o aviso "Card não encontrado". Os links da precificação foram corrigidos igual.
+- **Fora do escopo / observado.** Criar um card diretamente numa fase posterior ao Diagnóstico continua permitido (é o caso do motor de precificação, que cria o card em Proposta); a regra vale para **movimentar**. Testes: `tests/funnel/*` (regra, anexo, `/pipe?openCard`) e `tests/ui/*`.
+- **Para usar:** aplique a migração (`npx prisma migrate deploy`) no banco; sem ela só o anexo de PDF falha.
+
 ---
+
+### 8.8.1 Rodada 2 do funil: campos por etapa, janela de movimentação e funil horizontal
+
+- **Campos padrão por etapa** (`lib/funnel-template.ts`, `SALES_TEMPLATE`): Reunião marcada (data, horário, participantes, objetivo, resultado), Diagnóstico (necessidade, problema/oportunidade, escopo preliminar, solução recomendada, conclusão), Proposta (valor, escopo, validade, data de envio; observações opcional), Fechado/Ganho (valor final, data do fechamento, responsável pela decisão; observações opcional), Perdido (motivo; concorrente e observações opcionais). Campos equivalentes já existentes não são duplicados (`aliases`). Funil novo nasce com o modelo; funis existentes recebem o modelo pelo botão "Aplicar campos padrão" (`POST /api/pipes/[id]/default-fields`, idempotente).
+- **Regra de movimentação** (`lib/funnel-gate.ts`, aplicada em `PATCH /api/cards/[id]/move`): avançar exige os obrigatórios da fase de origem e das puladas; Ganho exige também os campos do destino e o PDF da proposta; Perdido exige só o motivo; voltar não exige nada. Mudança: Reunião → Diagnóstico agora exige todos os obrigatórios da Reunião, não só a data.
+- **Janela de movimentação** (`PhaseTransitionModal`): mostra origem e destino, obrigatórios e opcionais, permite cancelar sem mover. Usa `dryRun: true` na mesma rota para consultar os requisitos sem gravar. Ganho e Perdido abrem a janela de conclusão ao entrar.
+- **Funil horizontal (substituído na 8.8.2):** etapas lado a lado com cards em faixa horizontal. A disposição das etapas foi trocada por empilhamento vertical.
+- **Não verificado no navegador com dados:** o banco de desenvolvimento não tem funis; o funil horizontal foi validado por testes e `tsc`/build, sem inspeção visual com cards reais.
+
+### 8.8.2 Rodada 3 do funil: etapas empilhadas, PDF da proposta lido por IA
+
+Spec em `.kiro/specs/funil-negocios/`. Sem migração nova (usa `CardAttachment` e os campos dinâmicos já existentes).
+
+- **Layout.** Cada etapa é uma seção de largura total, empilhada de cima para baixo na ordem do funil. Os cards ficam lado a lado numa faixa horizontal com rolagem própria (`overscroll-x-contain`; a roda vertical continua rolando a página), com setas, degradês e aviso quando há cards fora da área visível. A seção inteira recebe o card solto. O modo "dividir pela largura" saiu. "Abrir no Funil" rola até o card destacado.
+- **Campos.** O modelo padrão (`lib/funnel-template.ts`) já continha os campos pedidos; nada foi duplicado. Na Proposta, `proposal_value`, `proposal_scope`, `proposal_validity`, `proposal_sent_date` (equivalente: `presentation_date`) e `proposal_notes`.
+- **Leitura do PDF por IA.** Fluxo: anexar o PDF (validação de tipo real, 10 MB e permissão, como antes) → `POST /api/cards/[id]/attachment/extract` lê o PDF salvo e **sugere** valores → a pessoa revisa/edita no formulário → confirma ("Salvar Alterações" nos detalhes, ou o botão da janela de movimentação). Nada é gravado pela extração.
+  - Servidor: `lib/proposal-extraction.ts` (prompt fixo, `responseSchema`, validação por zod, datas só `AAAA-MM-DD` válidas, valor só numérico positivo), cliente `generateFromPdf` em `lib/leads/deps.ts` (PDF inline em base64, chave só no cabeçalho `x-goog-api-key`). Só o PDF e o prompt fixo vão ao Gemini: nenhum dado do card, do cliente ou da pessoa.
+  - Anti-invenção: ausente ou incerto fica em branco com aviso ("Não encontrado no PDF" / "Sugestão da IA: confira"). Validade em prazo ("30 dias") não vira data: aparece só como orientação. Data de envio não explícita fica em branco e pede preenchimento.
+  - Modelo: padrão `gemini-3.8-flash` (estável, aceita PDF e saída estruturada, conforme a documentação do Google em set/2026) só para essa leitura; `GEMINI_MODEL` prevalece sobre o padrão. O Minerador mantém o padrão dele. Mesma cota mensal (`GEMINI_MONTHLY_LIMIT`, `ApiUsage` `gemini`): cada leitura consome 1.
+  - Sem IA (sem chave, cota esgotada, erro, timeout de 60 s ou resposta fora do schema): resposta 200 `status: 'unavailable'` com mensagem em português; o PDF fica salvo e os campos são preenchidos à mão. Nenhum erro técnico chega à pessoa.
+  - Permissões: a rota exige `canEditUnit` da unidade do card, card na fase Proposta e PDF já anexado.
+- **Janela de movimentação.** Proposta → Fechado/Ganho mostra primeiro o PDF (anexar, abrir, substituir, "Preencher com IA"), depois os campos da proposta para revisão, depois os de fechamento. A validação continua no servidor (`computeTransition`).
+- **Limites conhecidos.** O PDF só pode ser anexado com o card já na fase Proposta; por isso a janela de "mover para Proposta" (vindo do Diagnóstico) não pede PDF: ele é anexado nos detalhes do card, já na Proposta. "Data de envio" segue obrigatória para avançar: se o PDF não a traz, a pessoa informa. A chamada real ao Gemini com PDF não foi exercitada (testes usam cliente simulado).
+
+### 8.9 Reestruturação visual (tema claro, escuro e sistema)
+
+Guia em `docs/DESIGN.md`. Só apresentação: nenhuma rota de API, permissão, schema ou formato de dado mudou; **sem migração**.
+
+- **Direção.** Superfícies neutras (grafite no escuro, cinza claro com cartões brancos no claro), o roxo da marca (profundo no claro, violeta contido no escuro) só para ação primária, foco, seleção, links e estados ativos, cores semânticas para estados e cores próprias dos departamentos (petróleo, azul, laranja, magenta; nenhuma é violeta). Sem gradientes, brilhos, vidro ou sombras fortes.
+- **Tokens.** Variáveis CSS em `app/globals.css` (`:root` e `.dark`) expostas em `tailwind.config.js`. As telas não usam mais cores da paleta do Tailwind (migradas ~2.660 ocorrências em 93 arquivos e depois ajustadas à mão onde o papel da cor mudou: navbar, funil, departamentos, estados).
+- **Tema.** Preferência `light` | `dark` | sistema em `localStorage` (`scitec-theme`), script no `<head>` para não piscar, `ThemeProvider`, seletor no menu do perfil e no login, toasts acompanham o tema. Por dispositivo; sem banco.
+- **Guarda.** `tests/ui/design-guard.test.ts` falha com paleta crua, branco/preto, hex em classe, gradiente fora da exceção e efeitos antigos; `tests/ui/theme-tokens.test.ts` confere os contrastes dos dois temas; `tests/ui/theme.test.tsx` cobre persistência, modo sistema e o script.
+- **Não migrado / observado.** Avatares e cores de fase já gravados no banco mantêm o valor original (roxo em parte deles). A imagem da marca (`/brand/*`) não foi alterada. `.kiro/steering/scitec-sistema.md` ainda descreve o visual antigo (arquivo de configuração do Kiro, não alterado).
 
 ## 9. Pendências com o usuário
 

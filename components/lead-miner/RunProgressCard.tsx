@@ -54,26 +54,26 @@ export const RunProgressCard: React.FC<RunProgressCardProps> = ({ run, title, on
   const showLink = !!p && !active && canOpenRanking({ status: p.status, processados: p.processados });
   // T3: já há empresas encontradas (gravadas na descoberta): dá para acompanhar os resultados ao vivo.
   const showLiveLink = !!p && active && p.novos + p.existentes > 0;
-  const barColor = run.error ? 'bg-red-500/70' : 'bg-gradient-to-r from-purple-600 to-indigo-600';
+  const barColor = run.error ? 'bg-danger/70' : ' bg-primary ';
 
   return (
     <section
-      className={`rounded-2xl border border-slate-800 bg-slate-900/60 p-4 text-slate-200 ${className}`}
+      className={`rounded-card border border-border bg-surface-raised/60 p-4 text-fg ${className}`}
       aria-label={title ? `Mineração ${title}` : 'Progresso da mineração'}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          {title && <h3 className="truncate text-sm font-semibold text-white">{title}</h3>}
-          <div aria-live="polite" className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+          {title && <h3 className="truncate text-sm font-semibold text-fg">{title}</h3>}
+          <div aria-live="polite" className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-fg-muted">
             <span className="flex items-center gap-1.5">
               {active ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-purple-400" aria-hidden="true" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-primary-soft" aria-hidden="true" />
               ) : cancelled ? (
-                <Ban className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+                <Ban className="h-3.5 w-3.5 text-warning-soft" aria-hidden="true" />
               ) : run.error ? (
-                <AlertCircle className="h-3.5 w-3.5 text-red-400" aria-hidden="true" />
+                <AlertCircle className="h-3.5 w-3.5 text-danger-soft" aria-hidden="true" />
               ) : (
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-success-soft" aria-hidden="true" />
               )}
               <span>{stage}</span>
             </span>
@@ -81,7 +81,7 @@ export const RunProgressCard: React.FC<RunProgressCardProps> = ({ run, title, on
               {processados}/{total} processadas
             </span>
             {run.reconnecting && (
-              <span className="flex items-center gap-1 text-amber-300">
+              <span className="flex items-center gap-1 text-warning-soft">
                 <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
                 {RECONNECTING_TEXT}
               </span>
@@ -96,7 +96,7 @@ export const RunProgressCard: React.FC<RunProgressCardProps> = ({ run, title, on
             type="button"
             onClick={() => onDismiss(run.runId)}
             aria-label="Fechar"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+            className="rounded-lg p-1 text-fg-muted hover:bg-surface-hover hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -104,7 +104,7 @@ export const RunProgressCard: React.FC<RunProgressCardProps> = ({ run, title, on
       </div>
 
       <div
-        className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-800"
+        className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface-hover"
         role="progressbar"
         aria-label="Progresso da mineração"
         aria-valuemin={0}
@@ -120,12 +120,12 @@ export const RunProgressCard: React.FC<RunProgressCardProps> = ({ run, title, on
 
       <dl className="mt-3 flex gap-4 text-xs">
         <div className="flex gap-1">
-          <dt className="text-slate-400">Novas:</dt>
-          <dd className="font-medium text-white">{p?.novos ?? 0}</dd>
+          <dt className="text-fg-muted">Novas:</dt>
+          <dd className="font-medium text-fg">{p?.novos ?? 0}</dd>
         </div>
         <div className="flex gap-1">
-          <dt className="text-slate-400">Já existentes:</dt>
-          <dd className="font-medium text-white">{p?.existentes ?? 0}</dd>
+          <dt className="text-fg-muted">Já existentes:</dt>
+          <dd className="font-medium text-fg">{p?.existentes ?? 0}</dd>
         </div>
       </dl>
 
@@ -135,7 +135,7 @@ export const RunProgressCard: React.FC<RunProgressCardProps> = ({ run, title, on
       </div>
 
       {run.error && (
-        <p role="alert" className="mt-3 flex items-start gap-1.5 text-sm text-red-300">
+        <p role="alert" className="mt-3 flex items-start gap-1.5 text-sm text-danger-soft">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{run.error}</span>
         </p>
@@ -144,7 +144,7 @@ export const RunProgressCard: React.FC<RunProgressCardProps> = ({ run, title, on
       {showLiveLink && (
         <Link
           href={rankingHref(run.runId)}
-          className="mt-3 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-purple-300 hover:text-purple-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+          className="mt-3 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-primary-soft hover:text-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
           Ver resultados ao vivo
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -153,7 +153,7 @@ export const RunProgressCard: React.FC<RunProgressCardProps> = ({ run, title, on
       {showLink && (
         <Link
           href={rankingHref(run.runId)}
-          className="mt-3 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-purple-300 hover:text-purple-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+          className="mt-3 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-primary-soft hover:text-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
           Ver ranking desta mineração
           <ArrowRight className="h-4 w-4" aria-hidden="true" />

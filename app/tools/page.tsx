@@ -53,9 +53,9 @@ export default function ToolsHubPage() {
       ],
       activeCount: 4,
       totalCount: 6,
-      borderColor: 'border-purple-500/40 hover:border-purple-500',
-      badgeColor: 'bg-purple-950/80 text-purple-300 border-purple-700/60',
-      btnColor: 'from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500',
+      borderColor: 'border-dept-neg/40 hover:border-dept-neg/40',
+      badgeColor: 'bg-dept-neg-subtle text-dept-neg-soft border-dept-neg/30',
+      btnColor: 'bg-dept-neg hover:bg-dept-neg-hover ',
     },
     {
       id: 'admjurfin',
@@ -74,9 +74,9 @@ export default function ToolsHubPage() {
       ],
       activeCount: 4,
       totalCount: 4,
-      borderColor: 'border-blue-500/40 hover:border-blue-500',
-      badgeColor: 'bg-blue-950/80 text-blue-300 border-blue-700/60',
-      btnColor: 'from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500',
+      borderColor: 'border-dept-adm/40 hover:border-dept-adm/40',
+      badgeColor: 'bg-dept-adm-subtle text-dept-adm-soft border-dept-adm/30',
+      btnColor: 'bg-dept-adm hover:bg-dept-adm/90 ',
     },
     {
       id: 'midias',
@@ -95,9 +95,9 @@ export default function ToolsHubPage() {
       ],
       activeCount: 4,
       totalCount: 4,
-      borderColor: 'border-pink-500/40 hover:border-pink-500',
-      badgeColor: 'bg-pink-950/80 text-pink-300 border-pink-700/60',
-      btnColor: 'from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500',
+      borderColor: 'border-dept-midias/40 hover:border-dept-midias/40',
+      badgeColor: 'bg-dept-midias-subtle text-dept-midias-soft border-dept-midias/30',
+      btnColor: 'bg-dept-midias hover:bg-dept-midias/90 ',
     },
     {
       id: 'gente',
@@ -116,14 +116,14 @@ export default function ToolsHubPage() {
       ],
       activeCount: 4,
       totalCount: 4,
-      borderColor: 'border-emerald-500/40 hover:border-emerald-500',
-      badgeColor: 'bg-emerald-950/80 text-emerald-300 border-emerald-700/60',
-      btnColor: 'from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500',
+      borderColor: 'border-dept-gente/40 hover:border-dept-gente/40',
+      badgeColor: 'bg-dept-gente-subtle text-dept-gente-soft border-dept-gente/30',
+      btnColor: 'bg-dept-gente hover:bg-dept-gente/90 ',
     },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+    <div className="min-h-screen flex flex-col bg-surface text-fg">
       <SciTecNavbar />
 
       <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
@@ -144,28 +144,28 @@ export default function ToolsHubPage() {
                 router.push('/tools/lead-miner');
               }
             }}
-            className="group block rounded-2xl p-6 border border-slate-800 bg-slate-900/80 hover:border-purple-500 hover:shadow-xl hover:shadow-purple-950/30 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+            className="group block rounded-card p-6 border border-border bg-surface-raised/80 hover:border-primary/40 hover:shadow-card transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           >
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-xl border bg-purple-950/80 text-purple-300 border-purple-700/60">
+                <div className="p-3 rounded-control border bg-primary-subtle text-primary-soft border-primary/30">
                   <Pickaxe className="w-6 h-6" aria-hidden="true" />
                 </div>
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <h4 className="text-lg font-black text-white group-hover:text-purple-300 transition-colors">
+                    <h4 className="text-lg font-semibold text-fg group-hover:text-primary-soft transition-colors">
                       Minerador de Leads
                     </h4>
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-success-subtle text-success-soft border border-success/40">
                       ● Ativo
                     </span>
                   </div>
-                  <p className="text-xs text-slate-400 leading-relaxed max-w-2xl">
+                  <p className="text-xs text-fg-muted leading-relaxed max-w-2xl">
                     Negócios · Mineração de empresas por bairro e nicho, análise de presença digital e ranking de prioridade para prospecção.
                   </p>
                 </div>
               </div>
-              <span className="shrink-0 px-4 py-2.5 text-xs font-bold text-white bg-gradient-to-r from-purple-600 to-indigo-600 group-hover:from-purple-500 group-hover:to-indigo-500 rounded-xl shadow-md flex items-center gap-2 transition-all">
+              <span className="shrink-0 px-4 py-2.5 text-xs font-semibold text-primary-foreground bg-primary hover:bg-primary-hover rounded-control shadow-card flex items-center gap-2 transition-all">
                 Abrir Minerador <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </span>
             </div>
@@ -174,10 +174,10 @@ export default function ToolsHubPage() {
         {/* Grade de Ferramentas por Setor */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-purple-400" /> Diretórios Operacionais Setoriais
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-fg-muted flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-primary-soft" /> Diretórios Operacionais Setoriais
             </h3>
-            <span className="text-xs text-slate-400 font-medium">
+            <span className="text-xs text-fg-muted font-medium">
               4 Diretorias com ferramentas dedicadas
             </span>
           </div>
@@ -191,54 +191,54 @@ export default function ToolsHubPage() {
               return (
                 <div
                   key={sector.id}
-                  className={`group relative rounded-2xl p-6 border bg-slate-900/80 transition-all flex flex-col justify-between hover:shadow-xl ${
+                  className={`group relative rounded-card p-6 border bg-surface-raised/80 transition-all flex flex-col justify-between hover:shadow-card ${
                     sector.borderColor
-                  } ${isUserSector ? 'ring-1 ring-purple-500/50' : ''}`}
+                  } ${isUserSector ? 'ring-1 ring-focus' : ''}`}
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <div className={`p-3 rounded-xl border ${sector.badgeColor}`}>
+                        <div className={`p-3 rounded-control border ${sector.badgeColor}`}>
                           <IconComp className="w-6 h-6" />
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <h4 className="text-xl font-black text-white group-hover:text-purple-300 transition-colors">
+                            <h4 className="text-xl font-semibold text-fg group-hover:text-primary-soft transition-colors">
                               {sector.name}
                             </h4>
                             {isUserSector && (
-                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-success-subtle text-success-soft border border-success/40">
                                 Seu Setor
                               </span>
                             )}
                           </div>
-                          <span className="text-xs text-slate-400 font-medium">
+                          <span className="text-xs text-fg-muted font-medium">
                             {sector.summary}
                           </span>
                         </div>
                       </div>
 
-                      <span className="text-[11px] font-bold px-2.5 py-1 rounded-full border bg-slate-800 text-slate-300 border-slate-700">
+                      <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full border bg-surface-hover text-fg border-border-strong">
                         {sector.activeCount}/{sector.totalCount} módulos
                       </span>
                     </div>
 
-                    <p className="text-xs text-slate-300 font-medium leading-relaxed">
+                    <p className="text-xs text-fg font-medium leading-relaxed">
                       {sector.tagline}
                     </p>
 
                     {/* Lista de Recursos */}
                     <div className="space-y-1.5 pt-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-fg-muted">
                         Recursos & Módulos Inclusos:
                       </span>
                       <ul className="space-y-1">
                         {sector.features.map((feature, idx) => (
                           <li
                             key={idx}
-                            className="text-xs text-slate-300 flex items-start gap-2"
+                            className="text-xs text-fg flex items-start gap-2"
                           >
-                            <span className="text-purple-400 font-bold shrink-0">•</span>
+                            <span className="text-primary-soft font-semibold shrink-0">•</span>
                             <span>{feature}</span>
                           </li>
                         ))}
@@ -246,15 +246,15 @@ export default function ToolsHubPage() {
                     </div>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between">
-                    <span className="text-xs text-slate-400 font-medium">
+                  <div className="mt-6 pt-4 border-t border-border/80 flex items-center justify-between">
+                    <span className="text-xs text-fg-muted font-medium">
                       {hasAccess ? 'Exclusivo no espaço do setor' : 'Apenas membros do departamento e Presidência'}
                     </span>
 
                     {hasAccess && (
 <Link
                       href={`/setores/${sector.slug}?tab=TOOLS`}
-                      className={`px-4 py-2.5 text-xs font-bold text-white bg-gradient-to-r ${sector.btnColor} rounded-xl shadow-md flex items-center gap-2 transition-all transform hover:-translate-y-0.5`}
+                      className={`px-4 py-2.5 text-xs font-semibold text-fg ${sector.btnColor} rounded-control shadow-card flex items-center gap-2 transition-all transform hover:-translate-y-0.5`}
                     >
                       Acessar Ferramentas de {sector.name}{' '}
                       <ArrowRight className="w-3.5 h-3.5" />

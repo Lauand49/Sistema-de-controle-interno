@@ -86,7 +86,7 @@ const avatarOf = (u: { name: string; avatar?: string | null }) =>
   u.avatar || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(u.name)}`;
 
 const tabBtn = (active: boolean) =>
-  `px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${active ? 'bg-purple-600 text-white shadow-md' : 'text-slate-400 hover:text-white hover:bg-slate-800'
+  `px-3 py-1.5 rounded-control text-xs font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 ${active ? 'bg-primary text-primary-foreground shadow-card' : 'text-fg-muted hover:text-primary-foreground hover:bg-surface-hover'
   }`;
 
 export default function TeamPage() {
@@ -219,7 +219,7 @@ export default function TeamPage() {
   }, [profiles]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100 selection:bg-purple-500 selection:text-white">
+    <div className="min-h-screen flex flex-col bg-surface text-fg">
       <SciTecNavbar />
 
       <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
@@ -244,7 +244,7 @@ export default function TeamPage() {
           <section aria-label="Membros ativos" className="space-y-4">
             <div className="flex flex-col lg:flex-row gap-3">
               <div className="relative flex-1">
-                <Search className="w-4 h-4 text-purple-400 absolute left-3.5 top-3" aria-hidden="true" />
+                <Search className="w-4 h-4 text-primary-soft absolute left-3.5 top-3" aria-hidden="true" />
                 <label htmlFor="team-search" className="sr-only">
                   Buscar membros
                 </label>
@@ -254,7 +254,7 @@ export default function TeamPage() {
                   placeholder="Buscar por nome, e-mail, cargo ou setor..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full pl-10 pr-4 placeholder:text-slate-400"
+                  className="w-full pl-10 pr-4 placeholder:text-fg-muted"
                 />
               </div>
               <label htmlFor="type-filter" className="sr-only">
@@ -295,7 +295,7 @@ export default function TeamPage() {
             {loading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-44 rounded-2xl bg-slate-900/40 border border-slate-800 animate-pulse" />
+                  <div key={i} className="h-44 rounded-card bg-surface-raised/40 border border-border animate-pulse" />
                 ))}
               </div>
             ) : filtered.length === 0 ? (
@@ -307,27 +307,27 @@ export default function TeamPage() {
                   return (
                     <li
                       key={u.id}
-                      className={`rounded-2xl border p-5 flex flex-col gap-4 ${u.globalRole
-                          ? 'bg-gradient-to-b from-amber-950/20 to-slate-900/90 border-amber-500/40'
+                      className={`rounded-card border p-5 flex flex-col gap-4 ${u.globalRole
+                          ? ' bg-surface-raised border-warning/40'
                           : isMe
-                            ? 'bg-gradient-to-b from-purple-950/40 to-slate-900/90 border-purple-600/60'
-                            : 'bg-slate-900/50 border-slate-800'
+                            ? ' bg-surface-raised border-primary/40'
+                            : 'bg-surface-raised/50 border-border'
                         }`}
                     >
                       <div className="flex items-start gap-3">
-                        <img src={avatarOf(u)} alt="" className="w-12 h-12 rounded-xl object-cover border border-purple-500/30" />
+                        <img src={avatarOf(u)} alt="" className="w-12 h-12 rounded-control object-cover border border-primary/40" />
                         <div className="min-w-0 flex-1">
-                          <h3 className="font-bold text-white truncate">
-                            {u.name} {isMe && <span className="text-[11px] text-purple-300">(você)</span>}
+                          <h3 className="font-semibold text-fg truncate">
+                            {u.name} {isMe && <span className="text-[11px] text-primary-soft">(você)</span>}
                           </h3>
-                          <p className="text-[11px] text-purple-300 truncate">{u.title}</p>
-                          <p className="text-[11px] text-slate-400 truncate">{u.email}</p>
+                          <p className="text-[11px] text-primary-soft truncate">{u.title}</p>
+                          <p className="text-[11px] text-fg-muted truncate">{u.email}</p>
                         </div>
                         {hasActionsFor(u) && (
                           <button
                             type="button"
                             onClick={() => setSelectedId(u.id)}
-                            className="p-2 rounded-xl bg-slate-800/80 hover:bg-purple-950/60 text-slate-300 hover:text-purple-200 border border-slate-700"
+                            className="p-2 rounded-control bg-surface-hover/80 hover:bg-primary-subtle text-fg hover:text-primary-soft border border-border-strong"
                             aria-label={`Gerenciar ${u.name}`}
                           >
                             <Settings2 className="w-4 h-4" />
@@ -338,14 +338,14 @@ export default function TeamPage() {
                       <div className="flex flex-wrap gap-1.5">
                         <PersonTypeBadge type={u.personType} />
                         {u.departmentCode && (
-                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-950/80 text-purple-300 border border-purple-800/40">
+                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-subtle text-primary-soft border border-primary/30">
                             {unitName(u.departmentCode)}
                           </span>
                         )}
                         {u.sectors.map((s) => (
                           <span
                             key={s.code}
-                            className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-slate-700"
+                            className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface-raised text-fg border border-border-strong"
                           >
                             {s.name}
                             {s.role === 'GERENTE' ? ' • Gerente' : ''}
@@ -353,17 +353,17 @@ export default function TeamPage() {
                         ))}
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2 pt-3 border-t border-slate-800">
-                        <div className="flex items-center gap-2 text-[11px] text-slate-400">
-                          <Kanban className="w-4 h-4 text-purple-400" aria-hidden="true" />
+                      <div className="grid grid-cols-2 gap-2 pt-3 border-t border-border">
+                        <div className="flex items-center gap-2 text-[11px] text-fg-muted">
+                          <Kanban className="w-4 h-4 text-primary-soft" aria-hidden="true" />
                           <span>
-                            <strong className="text-white">{u._count?.assignedCards || 0}</strong> cards
+                            <strong className="text-fg">{u._count?.assignedCards || 0}</strong> cards
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 text-[11px] text-slate-400">
-                          <CheckSquare className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+                        <div className="flex items-center gap-2 text-[11px] text-fg-muted">
+                          <CheckSquare className="w-4 h-4 text-success-soft" aria-hidden="true" />
                           <span>
-                            <strong className="text-white">{u._count?.assignedTasks || 0}</strong> tarefas
+                            <strong className="text-fg">{u._count?.assignedTasks || 0}</strong> tarefas
                           </span>
                         </div>
                       </div>
@@ -383,13 +383,13 @@ export default function TeamPage() {
               pending.map((u) => (
                 <div
                   key={u.id}
-                  className="flex flex-col md:flex-row md:items-center gap-3 p-4 rounded-2xl bg-slate-900/60 border border-slate-800"
+                  className="flex flex-col md:flex-row md:items-center gap-3 p-4 rounded-card bg-surface-raised/60 border border-border"
                 >
                   <div className="flex items-center gap-3 flex-1 min-w-0">
-                    <img src={avatarOf(u)} alt="" className="w-10 h-10 rounded-xl object-cover" />
+                    <img src={avatarOf(u)} alt="" className="w-10 h-10 rounded-control object-cover" />
                     <div className="min-w-0">
-                      <p className="font-bold text-sm text-white truncate">{u.name}</p>
-                      <p className="text-[11px] text-slate-400 truncate">
+                      <p className="font-semibold text-sm text-fg truncate">{u.name}</p>
+                      <p className="text-[11px] text-fg-muted truncate">
                         {u.email} • primeiro acesso em {u.createdAt ? new Date(u.createdAt).toLocaleDateString('pt-BR') : '—'}
                       </p>
                     </div>
@@ -431,12 +431,12 @@ export default function TeamPage() {
               <EmptyState title="Nenhuma conta desativada." />
             ) : (
               inactive.map((u) => (
-                <div key={u.id} className="flex flex-col md:flex-row md:items-center gap-3 p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
+                <div key={u.id} className="flex flex-col md:flex-row md:items-center gap-3 p-4 rounded-card bg-surface-raised/60 border border-border">
                   <div className="flex items-center gap-3 flex-1 min-w-0">
-                    <img src={avatarOf(u)} alt="" className="w-10 h-10 rounded-xl object-cover grayscale" />
+                    <img src={avatarOf(u)} alt="" className="w-10 h-10 rounded-control object-cover grayscale" />
                     <div className="min-w-0">
-                      <p className="font-bold text-sm text-white truncate">{u.name}</p>
-                      <p className="text-[11px] text-slate-400 truncate">
+                      <p className="font-semibold text-sm text-fg truncate">{u.name}</p>
+                      <p className="text-[11px] text-fg-muted truncate">
                         {u.email} • {u.departmentCode ? unitName(u.departmentCode) : 'sem departamento'}
                       </p>
                     </div>
@@ -460,7 +460,7 @@ export default function TeamPage() {
                       type="button"
                       disabled={busyId === u.id}
                       onClick={() => handleReactivate(u)}
-                      className="px-3 py-2 text-xs font-bold rounded-xl bg-slate-800 border border-slate-700 text-slate-200 disabled:opacity-50"
+                      className="px-3 py-2 text-xs font-semibold rounded-control bg-surface-hover border border-border-strong text-fg disabled:opacity-50"
                     >
                       Reativar
                     </button>
@@ -475,27 +475,27 @@ export default function TeamPage() {
           <section aria-label="Departamentos e setores" className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {(['DEPARTAMENTO', 'SETOR'] as const).map((type) => (
               <div key={type} className="space-y-3">
-                <h2 className="text-sm font-bold text-white flex items-center gap-2">
-                  <ClipboardList className="w-4 h-4 text-purple-400" aria-hidden="true" />
+                <h2 className="text-sm font-semibold text-fg flex items-center gap-2">
+                  <ClipboardList className="w-4 h-4 text-primary-soft" aria-hidden="true" />
                   {type === 'DEPARTAMENTO' ? 'Departamentos' : 'Setores'}
                 </h2>
                 <ul className="space-y-2">
                   {units
                     .filter((u) => u.type === type)
                     .map((u) => (
-                      <li key={u.code} className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
+                      <li key={u.code} className="flex items-center justify-between gap-3 p-4 rounded-card bg-surface-raised/60 border border-border">
                         <div className="min-w-0">
-                          <p className="font-bold text-sm text-white">{u.name}</p>
-                          <p className="text-[11px] text-slate-400">
+                          <p className="font-semibold text-sm text-fg">{u.name}</p>
+                          <p className="text-[11px] text-fg-muted">
                             {u.memberCount} membro(s) ativo(s)
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="text-[11px] uppercase font-bold text-slate-400">Gerente</p>
+                          <p className="text-[11px] uppercase font-semibold text-fg-muted">Gerente</p>
                           {u.manager ? (
-                            <p className="text-xs font-semibold text-purple-300">{u.manager.name}</p>
+                            <p className="text-xs font-semibold text-primary-soft">{u.manager.name}</p>
                           ) : (
-                            <p className="text-xs text-amber-300/80">Vago</p>
+                            <p className="text-xs text-warning-soft">Vago</p>
                           )}
                         </div>
                       </li>
@@ -503,19 +503,19 @@ export default function TeamPage() {
                 </ul>
               </div>
             ))}
-            <p className="lg:col-span-2 text-[11px] text-slate-400">
+            <p className="lg:col-span-2 text-[11px] text-fg-muted">
               Para nomear gerentes ou mover pessoas entre setores, abra o membro na aba Membros (ícone de engrenagem).
             </p>
           </section>
         )}
 
         {tab === 'AUDITORIA' && canSeeAudit && (
-          <section aria-label="Auditoria" className="rounded-2xl border border-slate-800 bg-slate-900/50 overflow-x-auto">
+          <section aria-label="Auditoria" className="rounded-card border border-border bg-surface-raised/50 overflow-x-auto">
             {auditLogs.length === 0 ? (
               <EmptyState title="Nenhum registro no seu escopo." />
             ) : (
               <table className="w-full min-w-[640px] text-xs">
-                <thead className="text-left text-slate-400 border-b border-slate-800">
+                <thead className="text-left text-fg-muted border-b border-border">
                   <tr>
                     <th scope="col" className="p-3">Quando</th>
                     <th scope="col" className="p-3">Ação</th>
@@ -526,14 +526,14 @@ export default function TeamPage() {
                 </thead>
                 <tbody>
                   {auditLogs.map((log) => (
-                    <tr key={log.id} className="border-b border-slate-800/60">
-                      <td className="p-3 text-slate-400 whitespace-nowrap">
+                    <tr key={log.id} className="border-b border-border/60">
+                      <td className="p-3 text-fg-muted whitespace-nowrap">
                         {new Date(log.createdAt).toLocaleString('pt-BR')}
                       </td>
-                      <td className="p-3 text-white">{AUDIT_LABELS[log.action] || log.action}</td>
-                      <td className="p-3 text-slate-300">{log.actor?.name || 'Sistema'}</td>
-                      <td className="p-3 text-slate-300">{log.targetUser?.name || '—'}</td>
-                      <td className="p-3 text-slate-300">{log.unit?.name || '—'}</td>
+                      <td className="p-3 text-fg">{AUDIT_LABELS[log.action] || log.action}</td>
+                      <td className="p-3 text-fg">{log.actor?.name || 'Sistema'}</td>
+                      <td className="p-3 text-fg">{log.targetUser?.name || '—'}</td>
+                      <td className="p-3 text-fg">{log.unit?.name || '—'}</td>
                     </tr>
                   ))}
                 </tbody>

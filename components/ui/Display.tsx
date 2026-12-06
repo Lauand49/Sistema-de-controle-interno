@@ -6,7 +6,7 @@ type Icon = LucideIcon;
 
 export type BadgeTone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info';
 const TONES: Record<BadgeTone, string> = {
-  neutral: 'bg-surface-overlay text-fg border-border-strong',
+  neutral: 'bg-surface-hover text-fg border-border-strong',
   primary: 'bg-primary-subtle text-primary-soft border-primary/40',
   success: 'bg-success-subtle text-success-soft border-success/40',
   warning: 'bg-warning-subtle text-warning-soft border-warning/40',
@@ -23,7 +23,7 @@ export const Badge: React.FC<{ tone?: BadgeTone; icon?: Icon; className?: string
   className,
   children,
 }) => (
-  <span className={cn('inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full border', TONES[tone], className)}>
+  <span className={cn('inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border', TONES[tone], className)}>
     {I && <I className="w-3 h-3" aria-hidden="true" />}
     {children}
   </span>
@@ -41,11 +41,11 @@ export const StatCard: React.FC<{
   className?: string;
 }> = ({ label, value, hint, tone = 'default', icon: I, className }) => (
   <div className={cn('rounded-card border border-border bg-surface-raised p-4', className)}>
-    <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-fg-muted">
+    <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-fg-muted">
       {I && <I className="w-3.5 h-3.5 text-primary-soft" aria-hidden="true" />}
       {label}
     </p>
-    <p className={cn('mt-1 text-2xl font-black', VALUE_TONES[tone])}>{value}</p>
+    <p className={cn('mt-1 text-2xl font-semibold', VALUE_TONES[tone])}>{value}</p>
     {hint && <p className="text-[11px] text-fg-muted mt-0.5">{hint}</p>}
   </div>
 );
@@ -81,7 +81,7 @@ export const PageHeader: React.FC<{
         </span>
       )}
       <div className="min-w-0">
-        <h1 className="text-xl sm:text-2xl font-bold text-fg truncate">{title}</h1>
+        <h1 className="text-xl sm:text-2xl font-semibold text-fg break-words sm:truncate">{title}</h1>
         {subtitle && <p className="text-sm text-fg-muted">{subtitle}</p>}
       </div>
     </div>

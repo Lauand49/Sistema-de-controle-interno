@@ -16,7 +16,7 @@ export const FailedNichesNote: React.FC<{ nichosFalhos: readonly string[] | null
 }) => {
   if (!nichosFalhos || nichosFalhos.length === 0) return null;
   return (
-    <p className={`flex items-start gap-1.5 text-xs text-amber-300 ${className}`}>
+    <p className={`flex items-start gap-1.5 text-xs text-warning-soft ${className}`}>
       <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>Nichos não consultados: {failedNicheLabels(nichosFalhos).join(', ')}</span>
     </p>

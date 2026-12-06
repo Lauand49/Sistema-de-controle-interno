@@ -38,7 +38,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, ariaLabel, class
     (e.currentTarget.querySelectorAll('[role="tab"]')[next] as HTMLElement | undefined)?.focus();
   };
   return (
-    <div role="tablist" aria-label={ariaLabel} onKeyDown={onKeyDown} className={cn('flex gap-1 border-b border-border overflow-x-auto', className)}>
+    <div role="tablist" aria-label={ariaLabel} onKeyDown={onKeyDown} className={cn('flex gap-1 border-b border-border overflow-x-auto overflow-y-hidden', className)}>
       {tabs.map(({ id, label, icon: Icon, count, domId, controls }) => {
         const active = id === value;
         return (
@@ -60,7 +60,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, ariaLabel, class
             {Icon && <Icon className="w-4 h-4" aria-hidden="true" />}
             {label}
             {count !== undefined && (
-              <span className={cn('text-[11px] px-1.5 rounded-full', active ? 'bg-primary-subtle' : 'bg-surface-overlay')}>{count}</span>
+              <span className={cn('text-[11px] px-1.5 rounded-full', active ? 'bg-primary-subtle' : 'bg-surface-hover')}>{count}</span>
             )}
           </button>
         );

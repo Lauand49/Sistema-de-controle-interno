@@ -14,7 +14,7 @@ import { LEAD_STATUS_LABEL, formatDate, isAnalyzing, pageSelectionState } from '
 const NICHE_LABEL = new Map(NICHES.map((n) => [n.id, n.label]));
 
 const CHECKBOX =
-  'h-4 w-4 rounded border-slate-600 bg-slate-900 accent-purple-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500';
+  'h-4 w-4 rounded border-border-strong bg-surface-raised accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
 
 interface RankingTableProps {
   rows: CompanyRow[];
@@ -40,16 +40,16 @@ const ContactCell: React.FC<{ row: CompanyRow }> = ({ row }) => {
   if (row.contatoWhatsapp) badges.push({ key: 'wa', label: 'WhatsApp', Icon: MessageCircle });
   if (row.contatoInstagram) badges.push({ key: 'ig', label: 'Instagram', Icon: AtSign });
   if (row.contatoEmail) badges.push({ key: 'em', label: 'E-mail', Icon: Mail });
-  if (!row.telefone && badges.length === 0) return <span className="text-slate-400">—</span>;
+  if (!row.telefone && badges.length === 0) return <span className="text-fg-muted">—</span>;
   return (
     <div className="space-y-1">
-      {row.telefone && <p className="whitespace-nowrap text-slate-200">{row.telefone}</p>}
+      {row.telefone && <p className="whitespace-nowrap text-fg">{row.telefone}</p>}
       {badges.length > 0 && (
         <ul className="flex flex-wrap gap-1" aria-label="Canais de contato">
           {badges.map(({ key, label, Icon }) => (
             <li
               key={key}
-              className="inline-flex items-center gap-1 rounded-full border border-slate-700 px-1.5 py-0.5 text-[11px] text-slate-300"
+              className="inline-flex items-center gap-1 rounded-full border border-border-strong px-1.5 py-0.5 text-[11px] text-fg"
             >
               <Icon className="h-3 w-3" aria-hidden="true" />
               {label}
@@ -74,10 +74,10 @@ export const RankingTable: React.FC<RankingTableProps> = ({ rows, selected, onTo
   }, [pageState]);
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/60">
+    <div className="overflow-x-auto rounded-card border border-border bg-surface-raised/60">
       <table className="w-full min-w-[960px] text-left text-sm">
         <caption className="sr-only">Empresas ordenadas por score</caption>
-        <thead className="border-b border-slate-800 text-xs uppercase tracking-wide text-slate-400">
+        <thead className="border-b border-border text-xs uppercase tracking-wide text-fg-muted">
           <tr>
             <th scope="col" className="w-10 px-4 py-3">
               <input
@@ -126,11 +126,11 @@ export const RankingTable: React.FC<RankingTableProps> = ({ rows, selected, onTo
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-800">
+        <tbody className="divide-y divide-border">
           {rows.map((r, i) => {
             const isSelected = selected.has(r.id);
             return (
-              <tr key={r.id} className={isSelected ? 'bg-purple-950/30' : 'hover:bg-slate-800/40'}>
+              <tr key={r.id} className={isSelected ? 'bg-primary-subtle' : 'hover:bg-surface-hover/40'}>
                 <td className="px-4 py-3">
                   <input
                     type="checkbox"
@@ -140,15 +140,15 @@ export const RankingTable: React.FC<RankingTableProps> = ({ rows, selected, onTo
                     aria-label={`Selecionar ${r.nome}`}
                   />
                 </td>
-                <td className="px-2 py-3 text-xs text-slate-400">{offset + i + 1}</td>
+                <td className="px-2 py-3 text-xs text-fg-muted">{offset + i + 1}</td>
                 <td className="px-3 py-3">
                   <Link
                     href={`/tools/lead-miner/leads/${encodeURIComponent(r.id)}`}
-                    className="rounded font-semibold text-white hover:text-purple-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                    className="rounded font-semibold text-fg hover:text-primary-soft hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   >
                     {r.nome}
                   </Link>
-                  <p className="text-xs text-slate-400">{NICHE_LABEL.get(r.nicho) ?? r.nicho}</p>
+                  <p className="text-xs text-fg-muted">{NICHE_LABEL.get(r.nicho) ?? r.nicho}</p>
                   {(() => {
                     const sit = situacaoAlert(r.situacaoCadastral);
                     return sit && sit.alerta ? (
@@ -158,23 +158,23 @@ export const RankingTable: React.FC<RankingTableProps> = ({ rows, selected, onTo
                   {/* Nome/campos vindos do Cache_Google exigem a Atribuicao_Google na mesma célula (Req. 6.4). */}
                   {r.googleFields.length > 0 && <GoogleAttribution className="mt-0.5" />}
                 </td>
-                <td className="px-3 py-3 text-xs text-slate-300">{place(r)}</td>
-                <td className="px-3 py-3 text-xs text-slate-300">
+                <td className="px-3 py-3 text-xs text-fg">{place(r)}</td>
+                <td className="px-3 py-3 text-xs text-fg">
                   <ContactCell row={r} />
                 </td>
-                <td className="px-3 py-3 text-xs text-slate-300">
+                <td className="px-3 py-3 text-xs text-fg">
                   {r.hasSite === false || (!r.website && r.hasSite !== true) ? (
-                    <span className="text-slate-400">Sem site</span>
+                    <span className="text-fg-muted">Sem site</span>
                   ) : (
                     <span className="inline-flex items-center gap-1">
                       <Globe className="h-3.5 w-3.5" aria-hidden="true" />
                       {r.isHttps === true ? (
                         <>
-                          <Lock className="h-3.5 w-3.5 text-green-400" aria-hidden="true" /> HTTPS
+                          <Lock className="h-3.5 w-3.5 text-success-soft" aria-hidden="true" /> HTTPS
                         </>
                       ) : r.isHttps === false ? (
                         <>
-                          <Unlock className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" /> Sem HTTPS
+                          <Unlock className="h-3.5 w-3.5 text-warning-soft" aria-hidden="true" /> Sem HTTPS
                         </>
                       ) : (
                         'Não analisado'
@@ -187,10 +187,10 @@ export const RankingTable: React.FC<RankingTableProps> = ({ rows, selected, onTo
                     <EvaluationView avaliacao={r.avaliacao} />
                   </td>
                 )}
-                <td className="px-3 py-3 text-xs text-slate-300">{r.categoria ? CATEGORY_LABEL[r.categoria] : '—'}</td>
-                <td className="px-3 py-3 text-right font-mono font-semibold text-white">
+                <td className="px-3 py-3 text-xs text-fg">{r.categoria ? CATEGORY_LABEL[r.categoria] : '—'}</td>
+                <td className="px-3 py-3 text-right font-mono font-semibold text-fg">
                   {isAnalyzing(r, live) ? (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-purple-800/60 bg-purple-950/40 px-2 py-0.5 font-sans text-[11px] font-semibold text-purple-200">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary-subtle px-2 py-0.5 font-sans text-[11px] font-semibold text-primary-soft">
                       <Loader2 className="h-3 w-3 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                       analisando…
                     </span>
@@ -201,13 +201,13 @@ export const RankingTable: React.FC<RankingTableProps> = ({ rows, selected, onTo
                 <td className="px-3 py-3">
                   <PriorityBadge prioridade={r.prioridade} />
                 </td>
-                <td className="px-3 py-3 text-xs text-slate-300">
-                  {r.assignedUser?.name ?? <span className="text-slate-400">Sem responsável</span>}
+                <td className="px-3 py-3 text-xs text-fg">
+                  {r.assignedUser?.name ?? <span className="text-fg-muted">Sem responsável</span>}
                 </td>
-                <td className="px-3 py-3 text-xs text-slate-300">
+                <td className="px-3 py-3 text-xs text-fg">
                   {LEAD_STATUS_LABEL[r.prospectLead?.status ?? 'NONE'] ?? r.prospectLead?.status}
                   {r.lastAnalyzedAt && (
-                    <p className="text-[11px] text-slate-400">Analisada em {formatDate(r.lastAnalyzedAt)}</p>
+                    <p className="text-[11px] text-fg-muted">Analisada em {formatDate(r.lastAnalyzedAt)}</p>
                   )}
                 </td>
               </tr>

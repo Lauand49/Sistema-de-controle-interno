@@ -143,7 +143,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
         ref={listRef}
         role="listbox"
         hidden={!expanded}
-        className="absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-xl border border-slate-700 bg-slate-900 py-1 shadow-xl"
+        className="absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-control border border-border-strong bg-surface-raised py-1 shadow-overlay"
       >
         {expanded &&
           suggestions.map((s, i) => (
@@ -159,7 +159,7 @@ export const Combobox: React.FC<ComboboxProps> = ({
               }}
               onMouseEnter={() => setActive(i)}
               className={`cursor-pointer px-3 py-1.5 text-sm ${
-                i === active ? 'bg-purple-600/30 text-white' : 'text-slate-200 hover:bg-slate-800'
+                i === active ? 'bg-primary-subtle text-fg' : 'text-fg hover:bg-surface-hover'
               }`}
             >
               {s}

@@ -87,7 +87,7 @@ export const ConvertLeadModal: React.FC<ConvertLeadModalProps> = ({
     >
       <form id="convert-lead-form" onSubmit={handleConvert} className="space-y-5">
         <div className="p-4 rounded-control bg-primary-subtle border border-primary/30 space-y-2 text-xs">
-          <div className="flex items-center gap-2 font-bold text-fg text-sm">
+          <div className="flex items-center gap-2 font-semibold text-fg text-sm">
             <Building2 className="w-4 h-4 text-primary-soft" aria-hidden="true" />
             {lead.companyName}
           </div>

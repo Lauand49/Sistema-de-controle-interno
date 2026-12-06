@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Field } from '@/types';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Sparkles } from 'lucide-react';
 import { CurrencyInput } from './CurrencyInput';
 import { DateInput, Input, Select, Textarea } from './Input';
 
@@ -12,6 +12,8 @@ interface DynamicFieldProps {
   onChange: (val: string) => void;
   isMissing?: boolean;
   disabled?: boolean;
+  /** Aviso sob o campo (ex.: sugestão da IA a conferir). `review` = conferir; `blank` = não encontrado. */
+  hint?: { tone: 'review' | 'blank'; text: string } | null;
 }
 
 export const DynamicField: React.FC<DynamicFieldProps> = ({
@@ -20,6 +22,7 @@ export const DynamicField: React.FC<DynamicFieldProps> = ({
   onChange,
   isMissing = false,
   disabled = false,
+  hint = null,
 }) => {
   let parsedOptions: string[] = [];
   if (field.type === 'SELECT' && field.options) {
@@ -44,7 +47,7 @@ export const DynamicField: React.FC<DynamicFieldProps> = ({
         <label htmlFor={inputId} className="flex items-center gap-2 text-xs font-semibold text-fg">
           {field.label}
           {field.required && (
-            <span className="text-[11px] font-bold uppercase tracking-wide text-danger-soft bg-danger-subtle px-1.5 py-0.5 rounded">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-danger-soft bg-danger-subtle px-1.5 py-0.5 rounded">
               Obrigatório
             </span>
           )}
@@ -77,6 +80,13 @@ export const DynamicField: React.FC<DynamicFieldProps> = ({
       )}
       {field.type === 'TEXTAREA' && (
         <Textarea {...common} value={value || ''} onChange={(e) => onChange(e.target.value)} placeholder={`Digite ${field.label.toLowerCase()}`} />
+      )}
+      {hint && (
+        <p
+          className={`flex items-start gap-1 text-xs font-medium ${hint.tone === 'review' ? 'text-warning-soft' : 'text-fg-muted'}`}
+        >
+          <Sparkles className="w-3.5 h-3.5 mt-px shrink-0" aria-hidden="true" /> {hint.text}
+        </p>
       )}
     </div>
   );

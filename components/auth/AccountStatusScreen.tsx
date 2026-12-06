@@ -16,13 +16,13 @@ export const AccountStatusScreen: React.FC<Props> = ({ user, onLogout, onRefresh
   const pending = user.status === 'PENDENTE';
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-100 p-6">
-      <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/80 p-8 text-center space-y-5 shadow-xl">
+    <main className="min-h-screen flex items-center justify-center bg-surface text-fg p-6">
+      <div className="w-full max-w-md rounded-card border border-border bg-surface-raised/80 p-8 text-center space-y-5 shadow-card">
         <div
-          className={`mx-auto w-14 h-14 rounded-2xl flex items-center justify-center border ${
+          className={`mx-auto w-14 h-14 rounded-card flex items-center justify-center border ${
             pending
-              ? 'bg-purple-950/60 border-purple-700/50 text-purple-300'
-              : 'bg-rose-950/60 border-rose-700/50 text-rose-300'
+              ? 'bg-primary-subtle border-primary/30 text-primary-soft'
+              : 'bg-danger-subtle border-danger/30 text-danger-soft'
           }`}
           aria-hidden="true"
         >
@@ -30,16 +30,16 @@ export const AccountStatusScreen: React.FC<Props> = ({ user, onLogout, onRefresh
         </div>
 
         <div className="space-y-2">
-          <h1 className="text-xl font-bold text-white">
+          <h1 className="text-xl font-semibold text-fg">
             {pending ? 'Aguardando aprovação' : 'Conta desativada'}
           </h1>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-fg-muted">
             {pending
               ? 'Seu acesso foi registrado. Um Gerente de Departamento ou a Presidência precisa aprovar sua conta e definir seu departamento.'
               : 'Sua conta foi desativada. Fale com o gerente do seu departamento ou com a Presidência.'}
           </p>
-          <p className="text-xs text-slate-400">
-            Conectado como <span className="font-semibold text-slate-300">{user.email}</span>
+          <p className="text-xs text-fg-muted">
+            Conectado como <span className="font-semibold text-fg">{user.email}</span>
           </p>
         </div>
 

@@ -103,7 +103,7 @@ export const StopRunButton: React.FC<StopRunButtonProps> = ({ runId, title, onSt
       </Button>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/70 p-4">
           <div
             ref={dialogRef}
             role="alertdialog"
@@ -113,7 +113,7 @@ export const StopRunButton: React.FC<StopRunButtonProps> = ({ runId, title, onSt
             onKeyDown={onKeyDown}
             className="w-full max-w-md space-y-4 rounded-card border border-border bg-surface-raised p-6 shadow-overlay"
           >
-            <h2 id={titleId} className="text-lg font-bold text-fg">
+            <h2 id={titleId} className="text-lg font-semibold text-fg">
               {MSG_CANCEL.confirmarTitulo}
             </h2>
             {title && <p className="text-sm font-semibold text-fg">{title}</p>}

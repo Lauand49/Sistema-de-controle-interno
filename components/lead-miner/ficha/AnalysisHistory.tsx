@@ -9,11 +9,11 @@ import { NOT_INFORMED, categoryLabel, formatDateTime, sortByDateDesc } from './f
 export const AnalysisHistory: React.FC<{ analyses: readonly CompanyAnalysis[] }> = ({ analyses }) => {
   const rows = sortByDateDesc(analyses, (a) => a.createdAt);
   return (
-    <Section id="ficha-historico" title="Histórico de análises" icon={<History className="h-5 w-5 text-purple-400" aria-hidden="true" />}>
+    <Section id="ficha-historico" title="Histórico de análises" icon={<History className="h-5 w-5 text-primary-soft" aria-hidden="true" />}>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[480px] text-left text-sm">
           <caption className="sr-only">Análises da empresa, da mais recente para a mais antiga</caption>
-          <thead className="text-xs uppercase tracking-wide text-slate-400">
+          <thead className="text-xs uppercase tracking-wide text-fg-muted">
             <tr>
               <th scope="col" className="py-2 pr-4 font-semibold">Data</th>
               <th scope="col" className="py-2 pr-4 font-semibold">Score final</th>
@@ -22,7 +22,7 @@ export const AnalysisHistory: React.FC<{ analyses: readonly CompanyAnalysis[] }>
               <th scope="col" className="py-2 font-semibold">Versão</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800 text-slate-200">
+          <tbody className="divide-y divide-border text-fg">
             {rows.map((a) => (
               <tr key={a.id}>
                 <td className="whitespace-nowrap py-2 pr-4">{formatDateTime(a.createdAt) ?? NOT_INFORMED}</td>
@@ -31,7 +31,7 @@ export const AnalysisHistory: React.FC<{ analyses: readonly CompanyAnalysis[] }>
                   <PriorityBadge prioridade={a.prioridade} />
                 </td>
                 <td className="py-2 pr-4">{categoryLabel(a.categoria)}</td>
-                <td className="py-2 text-xs text-slate-400">
+                <td className="py-2 text-xs text-fg-muted">
                   {a.versaoScore === 1 ? (
                     <span title="Calculada pelas regras da Etapa 1">v1 · regras da Etapa 1</span>
                   ) : (

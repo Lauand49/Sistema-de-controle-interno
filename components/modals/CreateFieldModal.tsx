@@ -135,7 +135,7 @@ export const CreateFieldModal: React.FC<CreateFieldModalProps> = ({
             id="req-check"
             checked={required}
             onChange={(e) => setRequired(e.target.checked)}
-            className="w-4 h-4 accent-purple-600 rounded focus-visible:ring-2 focus-visible:ring-focus"
+            className="w-4 h-4 accent-primary rounded focus-visible:ring-2 focus-visible:ring-focus"
           />
           <label htmlFor="req-check" className="text-sm font-semibold text-fg">
             Campo obrigatório na fase gate (required)

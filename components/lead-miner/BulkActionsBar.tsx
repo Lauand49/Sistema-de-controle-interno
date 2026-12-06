@@ -18,9 +18,9 @@ interface BulkActionsBarProps {
 }
 
 const BTN =
-  'inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 disabled:cursor-not-allowed disabled:opacity-40';
-const PRIMARY = `${BTN} bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:opacity-90`;
-const SECONDARY = `${BTN} border border-slate-800 bg-slate-900 text-slate-200 hover:bg-slate-800`;
+  'inline-flex items-center gap-2 rounded-control px-4 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-40';
+const PRIMARY = `${BTN} bg-primary text-primary-foreground hover:opacity-90`;
+const SECONDARY = `${BTN} border border-border bg-surface-raised text-fg hover:bg-surface-hover`;
 
 function Icon({ busy, icon: I }: { busy: boolean; icon: React.ComponentType<{ className?: string }> }) {
   return busy ? (
@@ -50,13 +50,13 @@ export const BulkActionsBar: React.FC<BulkActionsBarProps> = ({
   return (
     <section
       aria-label="Ações em lote"
-      className="flex flex-col gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 md:flex-row md:items-center md:justify-between"
+      className="flex flex-col gap-3 rounded-card border border-border bg-surface-raised/60 p-4 md:flex-row md:items-center md:justify-between"
     >
       <div className="text-xs" aria-live="polite">
-        <p className="font-semibold text-slate-200">
+        <p className="font-semibold text-fg">
           {count === 0 ? 'Nenhuma empresa selecionada' : `${count} ${count === 1 ? 'empresa selecionada' : 'empresas selecionadas'}`}
         </p>
-        <p className={valid ? 'text-slate-400' : 'text-amber-300'}>{BULK_LIMIT_MESSAGE}</p>
+        <p className={valid ? 'text-fg-muted' : 'text-warning-soft'}>{BULK_LIMIT_MESSAGE}</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {count > 0 && (

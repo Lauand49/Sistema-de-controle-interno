@@ -19,6 +19,15 @@ export type { UsageGate } from './usage';
 export interface GeminiClient {
   /** Envia o prompt e devolve o texto bruto da resposta (JSON esperado). */
   generate(prompt: string, opts: { signal: AbortSignal }): Promise<string>;
+  /**
+   * Envia um PDF (bytes) junto com o prompt e exige resposta JSON no `responseSchema` informado.
+   * Opcional: clientes de teste do Minerador não precisam implementar.
+   */
+  generateFromPdf?(
+    prompt: string,
+    pdf: Uint8Array,
+    opts: { signal: AbortSignal; responseSchema: Record<string, unknown> },
+  ): Promise<string>;
 }
 
 /** Agenda `cb` após `ms` e devolve uma função que cancela o agendamento. */

@@ -59,8 +59,8 @@ export const PreviousRunNotice: React.FC<PreviousRunNoticeProps> = ({
   return (
     <div aria-live="polite">
       {run && (
-        <div className="flex flex-col gap-3 rounded-2xl border border-amber-700/50 bg-amber-950/30 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex items-start gap-2 text-sm text-amber-200">
+        <div className="flex flex-col gap-3 rounded-card border border-warning/30 bg-warning-subtle p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-start gap-2 text-sm text-warning-soft">
             <History className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{previousRunMessage(run)}</span>
           </p>
@@ -68,7 +68,7 @@ export const PreviousRunNotice: React.FC<PreviousRunNoticeProps> = ({
             <div className="flex gap-2">
               <Link
                 href={rankingHref(run.id)}
-                className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-purple-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                className="rounded-control border border-border-strong bg-surface-raised px-3 py-1.5 text-xs font-semibold text-fg hover:border-primary/40 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 Ver
               </Link>
@@ -77,7 +77,7 @@ export const PreviousRunNotice: React.FC<PreviousRunNoticeProps> = ({
                 Remineirar
               </Button>
             </div>
-            {remineDisabled && remineHint && <span className="text-[11px] text-slate-400">{remineHint}</span>}
+            {remineDisabled && remineHint && <span className="text-[11px] text-fg-muted">{remineHint}</span>}
           </div>
         </div>
       )}

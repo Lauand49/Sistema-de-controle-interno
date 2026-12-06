@@ -35,6 +35,11 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({
     disabled: readOnly,
   });
 
+  // "Abrir no Funil": traz o card destacado para a área visível (etapas empilhadas + faixa horizontal da etapa).
+  const nodeRef = React.useRef<HTMLDivElement | null>(null);
+  React.useEffect(() => {
+    if (isHighlighted && !isDragOverlay) nodeRef.current?.scrollIntoView?.({ block: 'center', inline: 'center' });
+  }, [isHighlighted, isDragOverlay]);
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -74,7 +79,10 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({
 
   return (
     <div
-      ref={setNodeRef}
+      ref={(node) => {
+        nodeRef.current = node;
+        setNodeRef(node);
+      }}
       style={style}
       {...attributes}
       {...(readOnly ? {} : listeners)}
@@ -85,61 +93,61 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({
         }
       }}
       onClick={handleClick}
-      className={`group relative bg-slate-900/90 border rounded-xl p-4 shadow-md transition-all cursor-pointer ${
+      className={`group relative w-60 sm:w-64 shrink-0 snap-start bg-surface-raised/90 border rounded-control p-4 shadow-card transition-all cursor-pointer ${
         isHighlighted
-          ? 'ring-2 ring-purple-500 border-purple-400 shadow-xl shadow-purple-900/40 bg-slate-900 animate-pulse'
-          : 'border-slate-800/80 hover:border-purple-500/60 hover:shadow-purple-900/20 hover:shadow-lg'
+          ? 'ring-2 ring-focus border-primary/40 shadow-card bg-surface-raised animate-pulse'
+          : 'border-border/80 hover:border-primary/40 hover:shadow-card'
       } ${
-        isDragOverlay ? 'shadow-2xl ring-2 ring-purple-500 scale-105 z-50 bg-slate-900 border-purple-500' : ''
+        isDragOverlay ? 'shadow-overlay ring-2 ring-focus scale-105 z-50 bg-surface-raised border-primary/40' : ''
       }`}
     >
       {/* Lead Sheet Origin Badge */}
       {isFromLeadSheet && (
         <div className="mb-2">
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-950/80 text-indigo-300 border border-indigo-700/60 shadow-sm">
-            <Sparkles className="w-3 h-3 text-indigo-400" /> Lead Triado na Planilha
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-primary-subtle text-primary-soft border border-primary/30 shadow-sm">
+            <Sparkles className="w-3 h-3 text-primary-soft" /> Lead Triado na Planilha
           </span>
         </div>
       )}
 
       {/* Title */}
-      <h4 className="text-sm font-bold text-slate-100 group-hover:text-purple-300 transition-colors line-clamp-2 leading-snug">
+      <h4 className="text-sm font-semibold text-fg group-hover:text-primary-soft transition-colors line-clamp-2 leading-snug">
         {card.title}
       </h4>
 
       {/* Description / Company Name */}
       {companyVal ? (
-        <p className="text-xs font-semibold text-purple-300/80 mt-1.5 flex items-center gap-1.5">
-          <Building2 className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+        <p className="text-xs font-semibold text-primary-soft mt-1.5 flex items-center gap-1.5">
+          <Building2 className="w-3.5 h-3.5 text-primary-soft shrink-0" />
           <span className="truncate">{companyVal.value}</span>
         </p>
       ) : card.description ? (
-        <p className="text-xs text-slate-400 mt-1.5 line-clamp-2">
+        <p className="text-xs text-fg-muted mt-1.5 line-clamp-2">
           {card.description}
         </p>
       ) : null}
 
       {/* Value Badge if available */}
       {currencyVal && (
-        <div className="mt-3 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-950/70 text-purple-300 border border-purple-700/50 shadow-sm">
-          <DollarSign className="w-3 h-3 text-purple-400" />
+        <div className="mt-3 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary-soft border border-primary/30 shadow-sm">
+          <DollarSign className="w-3 h-3 text-primary-soft" />
           R$ {Number(currencyVal.value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
         </div>
       )}
 
       {/* Footer info: Assignee + Field Count */}
-      <div className="mt-3.5 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+      <div className="mt-3.5 pt-2.5 border-t border-border/80 flex items-center justify-between text-xs text-fg-muted">
         <div className="flex items-center gap-1.5">
           {card.assignee ? (
-            <div className="flex items-center gap-1.5 text-slate-300">
+            <div className="flex items-center gap-1.5 text-fg">
               {card.assignee.avatar ? (
                 <img
                   src={card.assignee.avatar}
                   alt={card.assignee.name}
-                  className="w-5 h-5 rounded-full object-cover ring-1 ring-purple-500/50"
+                  className="w-5 h-5 rounded-full object-cover ring-1 ring-focus"
                 />
               ) : (
-                <div className="w-5 h-5 rounded-full bg-purple-950 border border-purple-700 flex items-center justify-center text-[11px] font-bold text-purple-300">
+                <div className="w-5 h-5 rounded-full bg-primary-subtle border border-primary/30 flex items-center justify-center text-[11px] font-semibold text-primary-soft">
                   {card.assignee.name.charAt(0)}
                 </div>
               )}
@@ -148,11 +156,11 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({
               </span>
             </div>
           ) : (
-            <span className="text-[11px] text-slate-400 italic">Sem responsável</span>
+            <span className="text-[11px] text-fg-muted italic">Sem responsável</span>
           )}
         </div>
 
-        <span className="text-[11px] font-bold text-purple-300 bg-purple-950/50 border border-purple-800/40 px-2 py-0.5 rounded-md">
+        <span className="text-[11px] font-semibold text-primary-soft bg-primary-subtle border border-primary/30 px-2 py-0.5 rounded-md">
           {pluralize((card.values ?? []).filter((v) => v.value).length, 'campo preenchido', 'campos preenchidos')}
         </span>
       </div>

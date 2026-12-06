@@ -25,7 +25,6 @@ import { CreateFieldModal } from '../modals/CreateFieldModal';
 import { PhaseTransitionModal } from '../modals/PhaseTransitionModal';
 import { ClosedDealContractModal } from '../modals/ClosedDealContractModal';
 import { toast } from 'sonner';
-import { Check, ChevronsLeftRight } from 'lucide-react';
 
 interface KanbanBoardProps {
   pipe: Pipe;
@@ -51,6 +50,12 @@ const collisionDetectionStrategy: CollisionDetection = (args) => {
   return closestCorners(args);
 };
 
+/** Fase de ganho (Fechado/Ganho), que dispara a solicitação de contrato. */
+const isWonPhase = (p: Phase) => {
+  const n = p.name.toLowerCase();
+  return n.includes('fechado') || n.includes('ganho');
+};
+
 export const KanbanBoard: React.FC<KanbanBoardProps> = ({
   pipe,
   users,
@@ -60,18 +65,6 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
 }) => {
   const [phases, setPhases] = useState<Phase[]>(pipe.phases);
   const [activeCard, setActiveCard] = useState<Card | null>(null);
-  const [isFitMode, setIsFitMode] = useState(true);
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [overflowing, setOverflowing] = useState(false);
-  // Indica quando as colunas não cabem na largura e é preciso rolar para o lado.
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const measure = () => setOverflowing(el.scrollWidth > el.clientWidth + 1);
-    measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [isFitMode, phases.length]);
 
   // Modals state
   const [selectedCard, setSelectedCard] = useState<Card | null>(null);
@@ -83,13 +76,8 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
     card: Card;
     sourcePhase: Phase;
     targetPhase: Phase;
-    missingFields: Field[];
-    allTransitionFields: Field[];
   } | null>(null);
 
-  // Phase Gate validation modal prompt state
-  const [missingFieldsForGate, setMissingFieldsForGate] = useState<Field[]>([]);
-  const [targetPhaseGateName, setTargetPhaseGateName] = useState<string>('');
   const [closedDealCard, setClosedDealCard] = useState<Card | null>(null);
 
   // Track if highlightCardId has already opened the modal once
@@ -189,6 +177,11 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
       return; // No phase change
     }
 
+    // Etapas de conclusão (Fechado/Ganho, Perdido): sempre abre a janela de conclusão; o card só muda depois dela.
+    if (targetPhase.isFinal) {
+      setTransitionGate({ card: draggedCard, sourcePhase, targetPhase });
+      return;
+    }
     // Save snapshot of previous state for rollback if server rejects 422
     const previousPhasesSnapshot = JSON.parse(JSON.stringify(phases));
 
@@ -220,21 +213,12 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
 
       if (res.status === 422) {
         // PHASE GATE REJECTION (HTTP 422)
-        const errorPayload = await res.json();
 
         // Revert optimistic UI change
         setPhases(previousPhasesSnapshot);
 
-        // Open focused Phase Transition Modal
-        const fullCard = await (await fetch(`/api/cards/${activeCardId}`)).json();
-        setTransitionGate({
-          card: fullCard,
-          sourcePhase,
-          targetPhase,
-          missingFields: errorPayload.missingFields || [],
-          allTransitionFields:
-            errorPayload.transitionRequiredFields || errorPayload.missingFields || [],
-        });
+        // Abre a janela de movimentação com o que o servidor exige.
+        setTransitionGate({ card: draggedCard, sourcePhase, targetPhase });
         return;
       }
 
@@ -268,35 +252,11 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
 
   return (
     <>
-      {/* Board Mode & Info Bar */}
-      <div className="px-4 md:px-6 py-2 flex items-center justify-between border-b border-slate-800/80 bg-slate-950/40 text-xs text-slate-400">
-        <div className="flex items-center gap-2">
-          <span className="font-semibold text-slate-200">
-            {phases.reduce((acc, p) => acc + p.cards.length, 0)} cards ativos
-          </span>
-          <span aria-hidden="true">•</span>
-          <span>{phases.length} fases</span>
-          {overflowing && (
-            <span className="flex items-center gap-1 text-purple-300 font-medium">
-              <ChevronsLeftRight className="w-3.5 h-3.5" aria-hidden="true" /> Role para o lado para ver todas as fases
-            </span>
-          )}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setIsFitMode(!isFitMode)}
-          className={`px-2.5 min-h-10 rounded-lg text-[11px] font-semibold flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus items-center gap-1.5 transition-all ${
-            isFitMode
-              ? 'bg-purple-950/80 text-purple-300 border border-purple-700/50'
-              : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'
-          }`}
-          aria-pressed={isFitMode}
-          title={isFitMode ? 'Colunas dividem a largura da tela (mínimo de 280px cada; se não couberem, role para o lado)' : 'Colunas de largura fixa com rolagem horizontal'}
-        >
-          {isFitMode && <Check className="w-3 h-3" aria-hidden="true" />}
-          <span>{isFitMode ? 'Dividir pela largura da tela' : 'Colunas largas'}</span>
-        </button>
+      {/* Resumo do funil */}
+      <div className="px-4 md:px-6 py-2 flex items-center gap-2 border-b border-border/80 bg-surface-sunken/40 text-xs text-fg-muted">
+        <span className="font-semibold text-fg">{phases.reduce((acc, p) => acc + p.cards.length, 0)} cards ativos</span>
+        <span aria-hidden="true">•</span>
+        <span>{phases.length} fases, da primeira à última, de cima para baixo</span>
       </div>
 
       <DndContext
@@ -305,15 +265,12 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
       >
-        <div ref={scrollRef} tabIndex={0} aria-label="Fases do funil (role para o lado para ver mais)" className={`flex gap-3 md:gap-4 overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus p-4 md:p-6 min-h-[calc(100vh-180px)] items-stretch max-w-full w-full ${isFitMode ? 'xl:justify-between' : ''}`}>
+        <div className="flex flex-col gap-4 p-4 md:p-6 max-w-full w-full">
           {phases.map((phase) => (
             <KanbanColumn
               key={phase.id}
               phase={phase}
-              isFitMode={isFitMode}
               onCardClick={(card) => {
-                setMissingFieldsForGate([]);
-                setTargetPhaseGateName('');
                 setSelectedCard(card);
               }}
               onAddCardClick={(phaseId) => setCreateCardPhaseId(phaseId)}
@@ -341,13 +298,9 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
           card={selectedCard}
           phases={phases}
           users={users}
-          missingFieldsForGate={missingFieldsForGate}
-          targetPhaseGateName={targetPhaseGateName}
           readOnly={readOnly}
           onClose={() => {
             setSelectedCard(null);
-            setMissingFieldsForGate([]);
-            setTargetPhaseGateName('');
           }}
           onCardUpdated={() => {
             onRefresh();
@@ -389,10 +342,11 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
           card={transitionGate.card}
           sourcePhase={transitionGate.sourcePhase}
           targetPhase={transitionGate.targetPhase}
-          missingFields={transitionGate.missingFields}
-          allTransitionFields={transitionGate.allTransitionFields}
           onClose={() => setTransitionGate(null)}
-          onSuccess={() => {
+          onSuccess={(updated) => {
+            if (isWonPhase(transitionGate.targetPhase) && (!pipe.department || pipe.department === 'NEGOCIOS')) {
+              setClosedDealCard(updated);
+            }
             setTransitionGate(null);
             onRefresh();
           }}

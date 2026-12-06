@@ -70,7 +70,7 @@ const CompanyMap = dynamic(() => import('@/components/lead-miner/CompanyMap'), {
   loading: () => (
     <div
       role="status"
-      className="flex h-[480px] items-center justify-center rounded-2xl border border-slate-800 bg-slate-900/60 text-sm text-slate-400"
+      className="flex h-[480px] items-center justify-center rounded-card border border-border bg-surface-raised/60 text-sm text-fg-muted"
     >
       <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
       Carregando mapa…
@@ -302,7 +302,7 @@ function RankingScreen() {
 
   const setView = (v: RankingView) => navigate({ ...urlState, view: v });
   const tabClass = (active: boolean) =>
-    `inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${active ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800'
+    `inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${active ? ' bg-primary text-primary-foreground' : 'text-fg hover:bg-surface-hover'
     }`;
 
   const currentPage = list.totalPages > 0 ? Math.min(page, list.totalPages) : 1;
@@ -313,7 +313,7 @@ function RankingScreen() {
         <div className="space-y-2">
           <Link
             href="/tools/lead-miner"
-            className="inline-flex items-center gap-1 rounded text-xs font-semibold text-slate-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+            className="inline-flex items-center gap-1 rounded text-xs font-semibold text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Minerador de Leads
@@ -323,14 +323,14 @@ function RankingScreen() {
         <div className="flex flex-wrap gap-2">
           <Link
             href="/tools/lead-miner"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900 px-4 py-2 text-xs font-bold text-slate-200 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+            className="inline-flex items-center gap-2 rounded-control border border-border bg-surface-raised px-4 py-2 text-xs font-semibold text-fg hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           >
             <Pickaxe className="h-4 w-4" aria-hidden="true" />
             Nova mineração
           </Link>
           <Link
             href="/tools/lead-miner/runs"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900 px-4 py-2 text-xs font-bold text-slate-200 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+            className="inline-flex items-center gap-2 rounded-control border border-border bg-surface-raised px-4 py-2 text-xs font-semibold text-fg hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           >
             <History className="h-4 w-4" aria-hidden="true" />
             Minerações
@@ -360,14 +360,14 @@ function RankingScreen() {
       <ContatoTabs active={tab} counts={list.counts} onChange={(t) => onFilterChange(contatoTabPatch(t))} />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-slate-300" aria-live="polite">
+        <p className="text-sm text-fg" aria-live="polite">
           {list.loading ? (
             'Carregando empresas…'
           ) : list.error ? (
             ''
           ) : (
             <>
-              <span className="font-bold text-white">{list.total.toLocaleString('pt-BR')}</span>{' '}
+              <span className="font-semibold text-fg">{list.total.toLocaleString('pt-BR')}</span>{' '}
               {list.total === 1 ? 'empresa encontrada' : 'empresas encontradas'}
             </>
           )}
@@ -386,7 +386,7 @@ function RankingScreen() {
                 : 'Avaliar (nada pendente)'}
           </Button>
         )}
-        <div role="group" aria-label="Modo de visualização" className="inline-flex gap-1 rounded-xl border border-slate-800 bg-slate-900 p-1">
+        <div role="group" aria-label="Modo de visualização" className="inline-flex gap-1 rounded-control border border-border bg-surface-raised p-1">
           <button type="button" aria-pressed={view === 'lista'} onClick={() => setView('lista')} className={tabClass(view === 'lista')}>
             <List className="h-4 w-4" aria-hidden="true" />
             Lista
@@ -401,7 +401,7 @@ function RankingScreen() {
       {view === 'mapa' && (
         <section aria-label="Mapa das empresas filtradas" className="space-y-2">
           {map.error ? (
-            <p role="alert" className="rounded-2xl border border-red-900/60 bg-red-950/40 p-4 text-sm text-red-300">
+            <p role="alert" className="rounded-card border border-danger/30 bg-danger-subtle p-4 text-sm text-danger-soft">
               {map.error}
             </p>
           ) : (
@@ -428,19 +428,19 @@ function RankingScreen() {
 
       <div role="tabpanel" id={CONTATO_PANEL_ID} aria-labelledby={contatoTabId(tab)}>
         {list.error ? (
-          <div role="alert" className="rounded-2xl border border-red-900/60 bg-red-950/40 p-6 text-sm text-red-300">
+          <div role="alert" className="rounded-card border border-danger/30 bg-danger-subtle p-6 text-sm text-danger-soft">
             <p>{list.error}</p>
             <Button variant="secondary" size="sm" type="button" onClick={() => setReloadToken((n) => n + 1)} className="mt-3">
               Tentar novamente
             </Button>
           </div>
         ) : list.loading && list.rows.length === 0 ? (
-          <div role="status" className="flex items-center justify-center gap-2 rounded-2xl border border-slate-800 bg-slate-900/60 p-10 text-sm text-slate-400">
+          <div role="status" className="flex items-center justify-center gap-2 rounded-card border border-border bg-surface-raised/60 p-10 text-sm text-fg-muted">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             Carregando empresas…
           </div>
         ) : list.rows.length === 0 ? (
-          <p className="rounded-2xl border border-slate-800 bg-slate-900/60 p-10 text-center text-sm text-slate-400">
+          <p className="rounded-card border border-border bg-surface-raised/60 p-10 text-center text-sm text-fg-muted">
             {emptyMessageFor(tab)}
           </p>
         ) : (
@@ -486,13 +486,13 @@ function RankingScreen() {
 
 export default function LeadMinerRankingPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+    <div className="min-h-screen flex flex-col bg-surface text-fg">
       <SciTecNavbar />
       <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
         <LeadMinerGate>
           <Suspense
             fallback={
-              <div role="status" className="flex items-center gap-2 text-sm text-slate-400">
+              <div role="status" className="flex items-center gap-2 text-sm text-fg-muted">
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 Carregando…
               </div>

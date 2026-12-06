@@ -21,14 +21,14 @@ export const Drawer: React.FC<DrawerProps> = ({ onClose, title, description, ico
   <ModalFrame
     onClose={onClose}
     label={typeof title === 'string' ? title : 'Painel lateral'}
-    className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm"
+    className="fixed inset-0 z-50 flex justify-end bg-scrim/70"
   >
     <div className="w-full max-w-xl h-full flex flex-col bg-surface-raised border-l border-border shadow-overlay">
       <header className="flex items-start justify-between gap-4 px-5 py-4 border-b border-border shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           {icon}
           <div className="min-w-0">
-            <h2 className="text-base font-bold text-fg truncate">{title}</h2>
+            <h2 className="text-base font-semibold text-fg truncate">{title}</h2>
             {description && <p className="text-xs text-fg-muted mt-0.5">{description}</p>}
           </div>
         </div>
@@ -36,7 +36,7 @@ export const Drawer: React.FC<DrawerProps> = ({ onClose, title, description, ico
           type="button"
           onClick={onClose}
           aria-label="Fechar"
-          className="shrink-0 inline-flex items-center justify-center w-10 h-10 -mr-2 -mt-1 rounded-control text-fg-muted hover:bg-surface-overlay hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          className="shrink-0 inline-flex items-center justify-center w-10 h-10 -mr-2 -mt-1 rounded-control text-fg-muted hover:bg-surface-hover hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
           <X className="w-5 h-5" aria-hidden="true" />
         </button>

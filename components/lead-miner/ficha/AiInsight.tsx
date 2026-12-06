@@ -9,17 +9,17 @@ export const AiInsight: React.FC<{ analysis: CompanyAnalysis }> = ({ analysis: a
   const justificativa = a.justificativaIa?.trim();
   if (!a.iaAplicada || (!oportunidade && !justificativa)) return null;
   return (
-    <Section id="ficha-ia" title="Análise da IA" icon={<Sparkles className="h-5 w-5 text-purple-400" aria-hidden="true" />}>
-      <div className="space-y-3 text-sm text-slate-200">
+    <Section id="ficha-ia" title="Análise da IA" icon={<Sparkles className="h-5 w-5 text-primary-soft" aria-hidden="true" />}>
+      <div className="space-y-3 text-sm text-fg">
         {oportunidade && (
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">Oportunidade</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-muted">Oportunidade</h3>
             <p className="mt-0.5 whitespace-pre-line">{oportunidade}</p>
           </div>
         )}
         {justificativa && (
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">Justificativa</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-muted">Justificativa</h3>
             <p className="mt-0.5 whitespace-pre-line">{justificativa}</p>
           </div>
         )}

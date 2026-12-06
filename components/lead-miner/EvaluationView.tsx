@@ -8,8 +8,8 @@ export const EvaluationBadge: React.FC<{ fonte: EvaluationDto['fonte'] }> = ({ f
   <span
     className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
       fonte === 'IA'
-        ? 'border-purple-800/60 bg-purple-950/40 text-purple-200'
-        : 'border-slate-700 bg-slate-800/60 text-slate-300'
+        ? 'border-primary/30 bg-primary-subtle text-primary-soft'
+        : 'border-border-strong bg-surface-hover/60 text-fg'
     }`}
   >
     {fonte === 'IA' ? <Bot className="h-3 w-3" aria-hidden="true" /> : <ListChecks className="h-3 w-3" aria-hidden="true" />}
@@ -22,12 +22,12 @@ export const EvaluationView: React.FC<{ avaliacao: EvaluationDto | null; classNa
   avaliacao,
   className = '',
 }) => {
-  if (!avaliacao) return <span className="text-xs text-slate-400">Ainda não avaliado</span>;
+  if (!avaliacao) return <span className="text-xs text-fg-muted">Ainda não avaliado</span>;
   return (
     <div className={`space-y-1 ${className}`}>
-      <p className="text-xs text-slate-200">{avaliacao.resumo}</p>
-      <p className="text-xs text-slate-400">
-        <span className="font-semibold text-slate-300">Sugestão: </span>
+      <p className="text-xs text-fg">{avaliacao.resumo}</p>
+      <p className="text-xs text-fg-muted">
+        <span className="font-semibold text-fg">Sugestão: </span>
         {avaliacao.sugestao}
       </p>
       <EvaluationBadge fonte={avaliacao.fonte} />

@@ -165,10 +165,10 @@ export const CreateRequestModal: React.FC<CreateRequestModalProps> = ({
             <legend className="block text-xs font-semibold text-fg mb-1.5">Setor de Destino (Quem deve atender?)</legend>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {[
-                { id: 'ADMJURFIN', label: 'AdmJurFin', icon: Scale, color: 'hover:border-blue-500' },
-                { id: 'MIDIAS', label: 'Mídias', icon: Palette, color: 'hover:border-pink-500' },
-                { id: 'GENTE', label: 'Gente', icon: Users, color: 'hover:border-amber-500' },
-                { id: 'NEGOCIOS', label: 'Negócios', icon: Building2, color: 'hover:border-purple-500' },
+                { id: 'ADMJURFIN', label: 'AdmJurFin', icon: Scale, color: 'hover:border-dept-adm/40' },
+                { id: 'MIDIAS', label: 'Mídias', icon: Palette, color: 'hover:border-dept-midias/40' },
+                { id: 'GENTE', label: 'Gente', icon: Users, color: 'hover:border-dept-gente/40' },
+                { id: 'NEGOCIOS', label: 'Negócios', icon: Building2, color: 'hover:border-dept-neg/40' },
               ].map((dept) => {
                 const Icon = dept.icon;
                 const isSelected = toDept === dept.id;
@@ -178,10 +178,10 @@ export const CreateRequestModal: React.FC<CreateRequestModalProps> = ({
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => setToDept(dept.id)}
-                    className={`min-h-16 p-3 rounded-xl border flex flex-col items-center gap-1.5 transition-all text-center ${
+                    className={`min-h-16 p-3 rounded-control border flex flex-col items-center gap-1.5 transition-all text-center ${
                       isSelected
-                        ? 'bg-purple-950/80 border-purple-500 text-white shadow-md shadow-purple-900/30 font-bold'
-                        : 'bg-slate-950/60 border-slate-800 text-fg-muted hover:text-fg ' +
+                        ? 'bg-primary-subtle border-primary/40 text-fg shadow-card font-semibold'
+                        : 'bg-surface-sunken/60 border-border text-fg-muted hover:text-fg ' +
                           dept.color
                     }`}
                   >
@@ -196,8 +196,8 @@ export const CreateRequestModal: React.FC<CreateRequestModalProps> = ({
           {/* Quick Presets based on selected department */}
           {departmentPresets[toDept] && (
             <div>
-              <span className="text-[11px] font-semibold text-purple-300/80 uppercase tracking-wider block mb-1.5 flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-purple-400" /> Modelos Rápidos para {toDept}:
+              <span className="text-[11px] font-semibold text-primary-soft uppercase tracking-wider block mb-1.5 flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-primary-soft" /> Modelos Rápidos para {toDept}:
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {departmentPresets[toDept].map((preset) => (
@@ -205,7 +205,7 @@ export const CreateRequestModal: React.FC<CreateRequestModalProps> = ({
                     key={preset}
                     type="button"
                     onClick={() => handleApplyPreset(preset)}
-                    className="px-3 min-h-10 rounded-lg bg-slate-950 border border-slate-800 hover:border-purple-600 text-slate-300 hover:text-white transition-all text-[11px]"
+                    className="px-3 min-h-10 rounded-lg bg-surface border border-border hover:border-primary/40 text-fg-muted hover:text-fg transition-all text-[11px]"
                   >
                     + {preset}
                   </button>

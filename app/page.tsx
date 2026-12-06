@@ -109,8 +109,8 @@ export default function HomeDashboard() {
       icon: Building2,
       href: '/setores/negocios',
       badge: 'Comercial & Vendas',
-      color: 'from-purple-950/80 via-slate-900 to-indigo-950/80 border-purple-800/40 hover:border-purple-500',
-      iconColor: 'bg-purple-950/80 border-purple-800/60 text-purple-400',
+      color: 'bg-surface-raised border-dept-neg/30 hover:border-dept-neg/40',
+      iconColor: 'bg-dept-neg-subtle border-dept-neg/30 text-dept-neg-soft',
     },
     {
       id: 'admjurfin',
@@ -119,8 +119,8 @@ export default function HomeDashboard() {
       icon: Scale,
       href: '/setores/admjurfin',
       badge: 'Jurídico & Financeiro',
-      color: 'from-blue-950/80 via-slate-900 to-indigo-950/80 border-blue-800/40 hover:border-blue-500',
-      iconColor: 'bg-blue-950/80 border-blue-800/60 text-blue-400',
+      color: 'bg-surface-raised border-dept-adm/30 hover:border-dept-adm/40',
+      iconColor: 'bg-dept-adm-subtle border-dept-adm/30 text-dept-adm-soft',
     },
     {
       id: 'gente',
@@ -129,8 +129,8 @@ export default function HomeDashboard() {
       icon: Users,
       href: '/setores/gente',
       badge: 'Gestão de Pessoas & RH',
-      color: 'from-amber-950/80 via-slate-900 to-purple-950/80 border-amber-800/40 hover:border-amber-500',
-      iconColor: 'bg-amber-950/80 border-amber-800/60 text-amber-400',
+      color: 'bg-surface-raised border-dept-gente/30 hover:border-dept-gente/40',
+      iconColor: 'bg-dept-gente-subtle border-dept-gente/30 text-dept-gente-soft',
     },
     {
       id: 'midias',
@@ -139,13 +139,13 @@ export default function HomeDashboard() {
       icon: Palette,
       href: '/setores/midias',
       badge: 'Marketing & Design',
-      color: 'from-pink-950/80 via-slate-900 to-purple-950/80 border-pink-800/40 hover:border-pink-500',
-      iconColor: 'bg-pink-950/80 border-pink-800/60 text-pink-400',
+      color: 'bg-surface-raised border-dept-midias/30 hover:border-dept-midias/40',
+      iconColor: 'bg-dept-midias-subtle border-dept-midias/30 text-dept-midias-soft',
     },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100 selection:bg-purple-500 selection:text-white">
+    <div className="min-h-screen flex flex-col bg-surface text-fg">
       <SciTecNavbar />
 
       <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
@@ -165,10 +165,10 @@ export default function HomeDashboard() {
         {/* WORKSPACES POR DIRETORIA / SETOR */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-purple-300/80 flex items-center gap-2">
-              <Zap className="w-4 h-4 text-purple-400" /> Diretorias & Workspaces Especializados
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-primary-soft flex items-center gap-2">
+              <Zap className="w-4 h-4 text-primary-soft" /> Diretorias & Workspaces Especializados
             </h3>
-            <span className="text-xs text-slate-400 font-medium">4 Setores Ativos</span>
+            <span className="text-xs text-fg-muted font-medium">4 Setores Ativos</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -177,29 +177,29 @@ export default function HomeDashboard() {
               return (
                 <Link key={sec.id} href={sec.href} className="group block h-full">
                   <div
-                    className={`h-full rounded-2xl p-6 border bg-gradient-to-r ${sec.color} transition-all duration-300 relative overflow-hidden flex flex-col justify-between shadow-xl group-hover:shadow-2xl`}
+                    className={`h-full rounded-card p-6 border ${sec.color} transition-all duration-300 relative overflow-hidden flex flex-col justify-between shadow-card group-hover:shadow-overlay`}
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <div className={`p-3 rounded-xl border ${sec.iconColor}`}>
+                        <div className={`p-3 rounded-control border ${sec.iconColor}`}>
                           <Icon className="w-6 h-6" />
                         </div>
-                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-950/80 border border-slate-700 text-slate-300">
+                        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-surface-sunken/80 border border-border-strong text-fg">
                           {sec.badge}
                         </span>
                       </div>
 
                       <div>
-                        <h4 className="text-lg font-bold text-white group-hover:text-purple-300 transition-colors">
+                        <h4 className="text-lg font-semibold text-fg group-hover:text-primary-soft transition-colors">
                           {sec.name}
                         </h4>
-                        <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                        <p className="text-xs text-fg-muted mt-1 leading-relaxed">
                           {sec.desc}
                         </p>
                       </div>
                     </div>
 
-                    <div className="mt-5 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400 group-hover:text-white transition-colors">
+                    <div className="mt-5 pt-3 border-t border-border/80 flex items-center justify-between text-xs text-fg-muted group-hover:text-fg transition-colors">
                       <span className="font-medium text-[11px]">Acessar Workspace</span>
                       <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
                     </div>
@@ -213,41 +213,41 @@ export default function HomeDashboard() {
         {/* RECENT CROSS-DEPT REQUESTS PREVIEW */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-purple-300/80 flex items-center gap-2">
-              <Send className="w-4 h-4 text-purple-400" /> Central de Solicitações Intersetoriais
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-primary-soft flex items-center gap-2">
+              <Send className="w-4 h-4 text-primary-soft" /> Central de Solicitações Intersetoriais
             </h3>
             <Link
               href="/requests"
-              className="text-xs font-semibold text-purple-400 hover:text-purple-300 flex items-center gap-1 transition-colors"
+              className="text-xs font-semibold text-primary-soft hover:text-primary-soft flex items-center gap-1 transition-colors"
             >
               Ver Todas as Solicitações <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          <div className="rounded-2xl bg-slate-900/60 border border-slate-800 p-4 space-y-3">
+          <div className="rounded-card bg-surface-raised/60 border border-border p-4 space-y-3">
             {recentRequests.length === 0 ? (
-              <div className="p-6 text-center text-xs text-slate-400">
+              <div className="p-6 text-center text-xs text-fg-muted">
                 Nenhuma solicitação pendente no momento.
               </div>
             ) : (
               recentRequests.map((req) => (
                 <div
                   key={req.id}
-                  className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                  className="p-3.5 rounded-control bg-surface-sunken/80 border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-white">{req.title}</span>
-                      <span className="text-[11px] text-purple-400 font-semibold">
+                      <span className="font-semibold text-fg">{req.title}</span>
+                      <span className="text-[11px] text-primary-soft font-semibold">
                         {req.fromDept} <ArrowRight className="inline w-3 h-3" aria-label="para" /> {req.toDept}
                       </span>
                     </div>
-                    <p className="text-slate-400 text-[11px] line-clamp-1">{req.description}</p>
+                    <p className="text-fg-muted text-[11px] line-clamp-1">{req.description}</p>
                   </div>
 
                   <Link
                     href="/requests"
-                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-purple-900/60 text-purple-300 text-[11px] font-semibold flex items-center gap-1 shrink-0"
+                    className="px-3 py-1.5 rounded-lg bg-surface-hover hover:bg-primary-subtle text-primary-soft text-[11px] font-semibold flex items-center gap-1 shrink-0"
                   >
                     Atender <ArrowRight className="w-3 h-3" />
                   </Link>
@@ -261,14 +261,14 @@ export default function HomeDashboard() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
           <Link
             href="/tasks"
-            className="p-4 rounded-xl bg-slate-900/40 border border-slate-800 hover:border-emerald-600/50 flex items-center gap-3 transition-all"
+            className="p-4 rounded-control bg-surface-raised/40 border border-border hover:border-success/40 flex items-center gap-3 transition-all"
           >
-            <div className="p-2 rounded-lg bg-emerald-950/40 text-emerald-400">
+            <div className="p-2 rounded-lg bg-success-subtle text-success-soft">
               <CheckSquare className="w-5 h-5" />
             </div>
             <div>
-              <h5 className="text-xs font-bold text-white">Minhas Tarefas</h5>
-              <p className="text-[11px] text-slate-400">Tarefas atribuídas nominalmente</p>
+              <h5 className="text-xs font-semibold text-fg">Minhas Tarefas</h5>
+              <p className="text-[11px] text-fg-muted">Tarefas atribuídas nominalmente</p>
             </div>
           </Link>
 
@@ -290,16 +290,16 @@ export default function HomeDashboard() {
             return (
               <Link
                 href={toolsHref}
-                className="p-4 rounded-xl bg-slate-900/40 border border-slate-800 hover:border-purple-600/50 flex items-center gap-3 transition-all"
+                className="p-4 rounded-control bg-surface-raised/40 border border-border hover:border-primary/40 flex items-center gap-3 transition-all"
               >
-                <div className="p-2 rounded-lg bg-purple-950/40 text-purple-400">
+                <div className="p-2 rounded-lg bg-primary-subtle text-primary-soft">
                   <Wrench className="w-5 h-5" />
                 </div>
                 <div>
-                  <h5 className="text-xs font-bold text-white">
+                  <h5 className="text-xs font-semibold text-fg">
                     {sectorName ? `Ferramentas de ${sectorName}` : 'Ferramentas dos Setores'}
                   </h5>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-fg-muted">
                     {sectorName ? 'Utilitários exclusivos do seu setor' : 'Módulos operacionais de cada diretoria'}
                   </p>
                 </div>
@@ -309,14 +309,14 @@ export default function HomeDashboard() {
 
           <Link
             href="/team"
-            className="p-4 rounded-xl bg-slate-900/40 border border-slate-800 hover:border-blue-600/50 flex items-center gap-3 transition-all"
+            className="p-4 rounded-control bg-surface-raised/40 border border-border hover:border-info/40 flex items-center gap-3 transition-all"
           >
-            <div className="p-2 rounded-lg bg-blue-950/40 text-blue-400">
+            <div className="p-2 rounded-lg bg-info-subtle text-info-soft">
               <Users className="w-5 h-5" />
             </div>
             <div>
-              <h5 className="text-xs font-bold text-white">Equipe & Membros</h5>
-              <p className="text-[11px] text-slate-400">Perfis internos e diretoria</p>
+              <h5 className="text-xs font-semibold text-fg">Equipe & Membros</h5>
+              <p className="text-[11px] text-fg-muted">Perfis internos e diretoria</p>
             </div>
           </Link>
         </div>

@@ -92,7 +92,7 @@ export const CnpjSection: React.FC<CnpjSectionProps> = ({ company, onUpdated }) 
     <Section
       id="ficha-cnpj"
       title="CNPJ"
-      icon={<FileText className="h-5 w-5 text-purple-400" aria-hidden="true" />}
+      icon={<FileText className="h-5 w-5 text-primary-soft" aria-hidden="true" />}
       actions={
         <div className="flex gap-2">
           <Button variant="secondary" size="sm" type="button" onClick={openDialog}>
@@ -138,20 +138,20 @@ export const CnpjSection: React.FC<CnpjSectionProps> = ({ company, onUpdated }) 
 
       {company.cnpjCandidatos.length > 0 && (
         <div className="mt-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">Candidatos encontrados</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-muted">Candidatos encontrados</h3>
           <ul className="mt-2 space-y-2">
             {company.cnpjCandidatos.map((c) => (
               <li
                 key={`${c.cnpj}-${c.motivo}`}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/40 px-3 py-2 text-sm"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-border bg-surface-raised/40 px-3 py-2 text-sm"
               >
-                <span className="text-slate-200">
+                <span className="text-fg">
                   {c.formatado}
-                  <span className="ml-2 text-xs text-slate-400">{candidateReason(c.motivo)}</span>
+                  <span className="ml-2 text-xs text-fg-muted">{candidateReason(c.motivo)}</span>
                   {c.conflito && (
                     <a
                       href={`/tools/lead-miner/leads/${encodeURIComponent(c.conflito.id)}`}
-                      className="ml-2 rounded text-xs text-purple-300 underline hover:text-purple-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                      className="ml-2 rounded text-xs text-primary-soft underline hover:text-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
                       {c.conflito.nome}
                     </a>

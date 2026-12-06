@@ -9,7 +9,7 @@ export const GoogleContent: React.FC<{ children: React.ReactNode; className?: st
   children,
   className = '',
 }) => (
-  <div className={`rounded-xl border border-slate-700/70 bg-slate-900/40 p-3 ${className}`}>
+  <div className={`rounded-control border border-border-strong bg-surface-raised/40 p-3 ${className}`}>
     <div className="space-y-1">{children}</div>
     <GoogleAttribution className="mt-2" />
   </div>

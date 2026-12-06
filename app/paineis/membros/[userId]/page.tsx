@@ -63,7 +63,7 @@ export default function MemberDashboardPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-950 p-6">
+        <div className="min-h-screen bg-surface p-6">
           <DashboardLoading />
         </div>
       }

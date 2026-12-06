@@ -1,8 +1,22 @@
+## Reestruturação visual (tema claro/escuro/sistema)
+- Guia: `docs/DESIGN.md`. Plano: seção 8.9. Cores só por tokens (`app/globals.css` + `tailwind.config.js`); paleta crua do Tailwind é barrada por `tests/ui/design-guard.test.ts`.
+- Tema: `lib/theme.ts` (script do `<head>`), `contexts/ThemeContext.tsx`, `components/ui/ThemeSelector.tsx`. Preferência em `localStorage` (`scitec-theme`).
+- Departamentos: classes `dept-neg|adm|gente|midias`. Ação primária: `primary` = roxo da marca (tokens `--brand*`).
+- Não verificado: revisão manual em todas as telas com dados reais (o banco de desenvolvimento tinha 1 card e nenhum lead/tarefa) e em navegadores além do Chrome.
 # Handoff — SciTec jr. (Minerador de Leads, pós-Etapa 3 + Etapa 4 em arquivos)
 
 > **Etapa 4 (deploy):** branch `etapa-4-deploy` (a partir de `etapa-3-melhorias`), só arquivos e guias; **nada foi implantado**. Resumo e pendências logo abaixo; registro completo em `docs/PLANO-INTEGRACAO.md` 8.5 e texto do PR em `docs/PR-ETAPA-4.md`.
 
 Atualizado ao fim dos ajustes pós-etapa 3 (T1–T6) e das correções da revisão (P1–P5). Leia junto com `docs/PLANO-INTEGRACAO.md` (seção 8.4 e 8.4.1) e `AGENTS.md`.
+
+
+## Etapa 7 — funil: Diagnóstico, PDF, janela do card (branch `etapa-7-funil-melhorias`)
+
+- Detalhes e decisões: `docs/PLANO-INTEGRACAO.md` seção 8.8. **Aplicar a migração `20261111000000_card_attachments`** (`npx prisma migrate deploy`) antes de usar o anexo.
+- Regra do Diagnóstico: `lib/validations.ts` (`evaluateDiagnosticGate`) + `app/api/cards/[id]/move/route.ts`. Anexo: `lib/card-attachment.ts` + `app/api/cards/[id]/attachment/route.ts` + `components/modals/CardAttachmentSection.tsx`.
+- **Rodada 2:** regra de movimentação em `lib/funnel-gate.ts`; campos padrão em `lib/funnel-template.ts`. Para funis já existentes, use o botão "Aplicar campos padrão" na página do setor Negócios. A janela de movimentação consulta `PATCH /api/cards/[id]/move` com `dryRun`. Kanban horizontal em `components/kanban/KanbanColumn.tsx`. Detalhes: plano 8.8.1.
+- **Rodada 3:** etapas empilhadas na vertical (`KanbanColumn`/`KanbanBoard`); leitura do PDF da proposta por IA em `lib/proposal-extraction.ts` + `app/api/cards/[id]/attachment/extract/route.ts` + `getProposalAiDeps()` (`lib/leads/deps.ts`, modelo `gemini-3.8-flash` ou `GEMINI_MODEL`). Só sugere; nada grava sem a pessoa confirmar. Spec: `.kiro/specs/funil-negocios/`. Plano 8.8.2.
+- Não verificado: aparência no navegador (inclusive o funil empilhado com cards reais) e upload real contra o Postgres (testes usam Prisma simulado). Pendente: criação direta de card em fase posterior ao Diagnóstico não passa pela regra (decisão do dono).
 
 
 ## Etapa 6 — revisão de design (branch `etapa-6-design`)

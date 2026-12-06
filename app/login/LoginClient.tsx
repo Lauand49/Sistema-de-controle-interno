@@ -2,9 +2,10 @@
 
 import React, { useEffect, useState } from 'react';
 import { signIn } from 'next-auth/react';
-import { AlertTriangle, ArrowRight, Code2, LogIn, ShieldCheck, Sparkles } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Code2, LogIn, ShieldCheck } from 'lucide-react';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
+import { ThemeSelector } from '@/components/ui/ThemeSelector';
 
 interface Props {
   callbackUrl: string;
@@ -58,60 +59,56 @@ export function LoginClient({ callbackUrl, error, domain, devLoginEnabled, googl
   };
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center bg-slate-950 text-slate-100 p-6 relative overflow-hidden selection:bg-purple-500 selection:text-white">
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-purple-600/15 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
-      <div className="absolute bottom-10 right-10 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
+    <main className="min-h-screen flex flex-col items-center justify-center bg-surface text-fg p-6">
 
       <div className="relative z-10 w-full max-w-md space-y-6">
         <div className="text-center space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-purple-950/80 text-purple-300 border border-purple-700/50">
-            <Sparkles className="w-3.5 h-3.5 text-purple-400" aria-hidden="true" /> Acesso ao Sistema Interno
-          </div>
           <div className="flex items-center justify-center gap-3 pt-2">
-            <div className="w-12 h-12 rounded-2xl bg-purple-900/90 border border-purple-500/50 p-2 flex items-center justify-center shadow-lg shadow-purple-900/40">
+            <div className="w-12 h-12 rounded-card bg-surface-raised border border-border p-2 flex items-center justify-center shadow-card">
               <img src="/brand/scitec-icon.png" alt="" className="w-full h-full object-contain" />
             </div>
-            <h1 className="text-3xl font-black tracking-tight text-white">SciTec jr.</h1>
+            <h1 className="text-3xl font-semibold tracking-tight text-fg">SciTec jr.</h1>
           </div>
-          <p className="text-sm text-slate-400">
-            Entre com a sua conta <span className="font-semibold text-slate-200">@{domain}</span>.
+          <p className="text-sm text-fg-muted">
+            Entre com a sua conta <span className="font-semibold text-fg">@{domain}</span>.
           </p>
         </div>
 
         {errorMessage && (
-          <div role="alert" className="flex items-start gap-2 p-3 rounded-2xl border border-rose-700/50 bg-rose-950/40 text-rose-200 text-xs">
+          <div role="alert" className="flex items-start gap-2 p-3 rounded-card border border-danger/30 bg-danger-subtle text-danger-soft text-xs">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
             <span>{errorMessage}</span>
           </div>
         )}
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-4 shadow-xl">
+        <div className="rounded-card border border-border bg-surface-raised p-6 space-y-4 shadow-card">
           <Button size="md" type="button" onClick={handleGoogle} disabled={submitting || !googleConfigured} className="w-full">
             <LogIn className="w-4 h-4" aria-hidden="true" /> Entrar com Google
           </Button>
           {!googleConfigured && (
-            <p className="text-[11px] text-amber-300/90 text-center">
+            <p className="text-[11px] text-warning-soft text-center">
               Login Google ainda não configurado (AUTH_GOOGLE_ID / AUTH_GOOGLE_SECRET).
             </p>
           )}
-          <p className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+          <p className="flex items-center justify-center gap-1.5 text-[11px] text-fg-muted">
+            <ShieldCheck className="w-3.5 h-3.5 text-success-soft" aria-hidden="true" />
             Novos acessos ficam pendentes até a aprovação de um gerente.
           </p>
         </div>
 
+        <ThemeSelector className="mx-auto max-w-xs" />
         {devLoginEnabled && (
           <section
             aria-labelledby="dev-login-title"
-            className="rounded-2xl border border-amber-700/40 bg-amber-950/20 p-5 space-y-4"
+            className="rounded-card border border-warning/30 bg-warning-subtle p-5 space-y-4"
           >
             <div className="flex items-center gap-2">
-              <Code2 className="w-4 h-4 text-amber-300" aria-hidden="true" />
-              <h2 id="dev-login-title" className="text-sm font-bold text-amber-200">
+              <Code2 className="w-4 h-4 text-warning-soft" aria-hidden="true" />
+              <h2 id="dev-login-title" className="text-sm font-semibold text-warning-soft">
                 Login de desenvolvimento
               </h2>
             </div>
-            <p className="text-[11px] text-amber-200/70">
+            <p className="text-[11px] text-warning-soft">
               Disponível apenas com NODE_ENV=development e DEV_LOGIN=true. Qualquer e-mail @{domain} entra
               sem senha.
             </p>
@@ -133,12 +130,12 @@ export function LoginClient({ callbackUrl, error, domain, devLoginEnabled, googl
                 placeholder={`nome@${domain}`}
                 value={devEmail}
                 onChange={(e) => setDevEmail(e.target.value)}
-                className="flex-1 placeholder:text-slate-400"
+                className="flex-1 placeholder:text-fg-muted"
               />
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-3 py-2 text-xs font-bold rounded-xl min-h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 bg-amber-500 hover:bg-amber-400 text-slate-950 disabled:opacity-50"
+                className="px-3 py-2 text-xs font-semibold rounded-control min-h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus bg-warning hover:bg-warning/90 text-primary-foreground disabled:opacity-50"
               >
                 Entrar
               </button>
@@ -152,15 +149,15 @@ export function LoginClient({ callbackUrl, error, domain, devLoginEnabled, googl
                       type="button"
                       onClick={() => handleDevLogin(u.email)}
                       disabled={submitting}
-                      className="w-full text-left px-3 py-2 rounded-xl min-h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 border border-slate-800 bg-slate-900/70 hover:border-amber-600/60 flex items-center justify-between gap-2 disabled:opacity-50"
+                      className="w-full text-left px-3 py-2 rounded-control min-h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus border border-border bg-surface-raised/70 hover:border-warning/40 flex items-center justify-between gap-2 disabled:opacity-50"
                     >
                       <span className="min-w-0">
-                        <span className="block text-xs font-bold text-white truncate">{u.name}</span>
-                        <span className="block text-[11px] text-slate-400 truncate">
+                        <span className="block text-xs font-semibold text-fg truncate">{u.name}</span>
+                        <span className="block text-[11px] text-fg-muted truncate">
                           {u.status === 'ATIVO' ? u.title : u.status} • {u.email}
                         </span>
                       </span>
-                      <ArrowRight className="w-3.5 h-3.5 text-amber-300 shrink-0" aria-hidden="true" />
+                      <ArrowRight className="w-3.5 h-3.5 text-warning-soft shrink-0" aria-hidden="true" />
                     </button>
                   </li>
                 ))}

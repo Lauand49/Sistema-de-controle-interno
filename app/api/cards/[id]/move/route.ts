@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { moveCardSchema, validatePhaseGate } from '@/lib/validations';
+import { moveCardSchema } from '@/lib/validations';
+import { computeTransition, transitionMessage } from '@/lib/funnel-gate';
 import { withAuth, assert, badRequest, notFound } from '@/lib/api';
 import { canEditUnit } from '@/lib/permissions';
 import { cardFullInclude, upsertCardFieldValues } from '@/lib/cards';
@@ -45,51 +46,57 @@ export const PATCH = withAuth<{ id: string }>(async (request, { params, actor })
     }
   }
 
-  // PHASE GATE
-  let transitionRequiredFields: typeof sourcePhase.fields = [];
-
-  if (targetPhase.order > sourcePhase.order) {
-    const isReuniaoToDiag =
-      (sourcePhase.order === 0 || sourcePhase.name.toLowerCase().includes('reunião')) &&
-      targetPhase.name.toLowerCase().includes('diagnóstico');
-
-    if (isReuniaoToDiag) {
-      // Reunião marcada → Diagnóstico: apenas a data da reunião
-      transitionRequiredFields = sourcePhase.fields.filter(
-        (f) => f.name === 'meeting_date' || f.type === 'DATE'
-      );
-    } else if (targetPhase.name.toLowerCase().includes('perdido')) {
-      // Perdido: exige os campos de motivo da perda
-      transitionRequiredFields = targetPhase.fields.filter((f) => f.required);
-    } else {
-      // Exige os campos obrigatórios da fase que está sendo concluída
-      transitionRequiredFields = sourcePhase.fields.filter((f) => f.required);
-      // Fase final (Fechado/Ganho): exige também os campos de fechamento
-      if (targetPhase.isFinal) {
-        transitionRequiredFields = [
-          ...transitionRequiredFields,
-          ...targetPhase.fields.filter((f) => f.required),
-        ];
-      }
-    }
-  }
-
-  const { isValid, missingFields } = validatePhaseGate(transitionRequiredFields, currentValuesMap);
-
-  if (!isValid) {
-    return NextResponse.json(
-      {
-        error: 'PHASE_GATE_VALIDATION_FAILED',
-        message: `Para avançar para a fase "${targetPhase.name}", preencha as pendências desta transição.`,
-        missingFields,
-        transitionRequiredFields,
-        sourcePhaseName: sourcePhase.name,
-        targetPhaseId: targetPhase.id,
-        targetPhaseName: targetPhase.name,
-        currentPhaseId: card.phaseId,
-      },
-      { status: 422 }
-    );
+  // Regras de movimentação (lib/funnel-gate.ts): fases de origem e puladas, conclusão (Ganho/Perdido),
+  // progresso do Diagnóstico e PDF da proposta. Única rota que muda a fase de um card.
+  const pipePhases = await prisma.phase.findMany({
+    where: { pipeId: card.phase.pipeId },
+    select: {
+      id: true,
+      name: true,
+      order: true,
+      isFinal: true,
+      fields: { select: { id: true, name: true, label: true, type: true, options: true, required: true }, orderBy: { order: 'asc' } },
+    },
+  });
+  const flowSource = pipePhases.find((p) => p.id === sourcePhase.id)!;
+  const flowTarget = pipePhases.find((p) => p.id === targetPhase.id)!;
+  const requirements = computeTransition({
+    phases: pipePhases,
+    source: flowSource,
+    target: flowTarget,
+    values: currentValuesMap,
+    hasAttachment: !!(await prisma.cardAttachment.findUnique({ where: { cardId: card.id }, select: { id: true } })),
+  });
+  const message = requirements.ready
+    ? 'Requisitos atendidos.'
+    : transitionMessage(requirements, targetPhase.name);
+  const payload = {
+    message,
+    ready: requirements.ready,
+    isConclusion: requirements.isConclusion,
+    missingFields: requirements.missingFields,
+    transitionRequiredFields: requirements.requiredFields,
+    requiredFields: requirements.requiredFields,
+    optionalFields: requirements.optionalFields,
+    attachment: requirements.attachment,
+    sourcePhaseName: sourcePhase.name,
+    targetPhaseId: targetPhase.id,
+    targetPhaseName: targetPhase.name,
+    currentPhaseId: card.phaseId,
+    diagnosticProgress: requirements.diagnostic.applies
+      ? {
+          phaseId: requirements.diagnostic.phase!.id,
+          phaseName: requirements.diagnostic.phase!.name,
+          satisfied: requirements.diagnostic.satisfied,
+          reason: requirements.diagnostic.reason,
+          fields: requirements.diagnostic.progressFields,
+        }
+      : null,
+  };
+  // Simulação: devolve o que a movimentação exige agora, sem gravar nada (alimenta a janela de conclusão).
+  if (validated.dryRun) return NextResponse.json({ dryRun: true, ...payload });
+  if (!requirements.ready) {
+    return NextResponse.json({ error: 'PHASE_GATE_VALIDATION_FAILED', ...payload }, { status: 422 });
   }
 
   await upsertCardFieldValues(card.id, card.phase.pipeId, validated.fieldValues);

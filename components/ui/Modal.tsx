@@ -86,7 +86,7 @@ export const ModalFrame: React.FC<{
   );
 };
 
-const WIDTHS = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl', xl: 'max-w-5xl' } as const;
+const WIDTHS = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl', xl: 'max-w-5xl', '2xl': 'max-w-6xl' } as const;
 
 export interface ModalProps {
   /** Padrão true; útil quando o componente pai controla a montagem. */
@@ -125,7 +125,7 @@ export const Modal: React.FC<ModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-scrim/70 p-0 sm:p-4"
       onMouseDown={(e) => {
         if (closeOnBackdrop && e.target === e.currentTarget) onClose();
       }}
@@ -139,13 +139,13 @@ export const Modal: React.FC<ModalProps> = ({
         tabIndex={-1}
         onKeyDown={onKeyDown}
         className={cn(
-          'flex flex-col w-full max-h-[100dvh] sm:max-h-[90vh] bg-surface-raised border border-border rounded-t-card sm:rounded-card shadow-overlay focus:outline-none',
+          'flex flex-col w-full max-h-[100dvh] sm:max-h-[90vh] bg-surface-overlay border border-border rounded-t-card sm:rounded-card shadow-overlay focus:outline-none',
           WIDTHS[size],
         )}
       >
         <header className="flex items-start justify-between gap-4 px-5 py-4 border-b border-border shrink-0">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-base font-bold text-fg truncate">
+            <h2 id={titleId} className="text-base font-semibold text-fg truncate">
               {title}
             </h2>
             {description && (
@@ -158,7 +158,7 @@ export const Modal: React.FC<ModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="shrink-0 inline-flex items-center justify-center w-10 h-10 -mr-2 -mt-1 rounded-control text-fg-muted hover:bg-surface-overlay hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            className="shrink-0 inline-flex items-center justify-center w-10 h-10 -mr-2 -mt-1 rounded-control text-fg-muted hover:bg-surface-hover hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>

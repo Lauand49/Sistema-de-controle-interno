@@ -2,24 +2,158 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Tokens de cor do SciTec jr. OS. Valores em "R G B" (sem rgb()) para o Tailwind aplicar opacidade.
+ * `:root` = tema claro; `.dark` = tema escuro (classe aplicada em <html> pelo script de tema do layout).
+ * Para mudar uma cor, edite AQUI; as telas só usam as classes semânticas (bg-surface-raised, text-fg-muted...).
+ * Contrastes conferidos: fg e fg-muted >= 4.5:1 sobre surface, surface-raised e surface-sunken; os tons `soft`
+ * >= 4.5:1 sobre o seu `subtle` e sobre as superfícies; `primary-foreground` sobre `primary` >= 5:1.
+ */
 :root {
-  --background: #fcfaff;
-  --foreground: #0f0a1c;
-  --scitec-purple: #7c3aed;
-  --scitec-purple-dark: #5b21b6;
-  --scitec-purple-light: #a78bfa;
+  color-scheme: light;
+
+  /* Superfícies: cinza claro suave; cartões brancos */
+  --surface: 244 245 247; /* #f4f5f7 */
+  --surface-sunken: 236 239 242; /* #eceff2 */
+  --surface-raised: 255 255 255; /* #ffffff */
+  --surface-overlay: 255 255 255;
+  --surface-hover: 240 242 245; /* #f0f2f5 */
+  --surface-input: 255 255 255;
+  --border: 224 228 233; /* #e0e4e9 */
+  --border-strong: 200 206 214; /* #c8ced6 */
+  --border-control: 138 148 161; /* #8a94a1 — borda de campos: 3:1 sobre o fundo do campo */
+
+  /* Texto */
+  --fg: 31 41 51; /* #1f2933 */
+  --fg-muted: 86 98 112; /* #566270 */
+  --fg-subtle: 120 130 143; /* #78828f — só desabilitado/placeholder */
+
+  /*
+   * ROXO DA MARCA SciTec jr. (refinado, sem neon). Tokens próprios da marca; `--primary*` apontam para eles
+   * e são o que as telas usam em ação primária, foco, seleção, links e estados ativos.
+   * Claro: roxo profundo. Escuro: violeta legível e contido (veja o .dark).
+   */
+  --brand: 109 40 217; /* #6d28d9 */
+  --brand-hover: 91 33 182; /* #5b21b6 */
+  --brand-soft: 91 33 182; /* texto/link/ícone de destaque */
+  --brand-subtle: 242 237 252; /* #f2edfc — seleção e realce discreto */
+  --brand-foreground: 255 255 255;
+  --brand-focus: 124 58 237; /* #7c3aed */
+  --primary: var(--brand);
+  --primary-hover: var(--brand-hover);
+  --primary-soft: var(--brand-soft);
+  --primary-subtle: var(--brand-subtle);
+  --primary-foreground: var(--brand-foreground);
+  --focus: var(--brand-focus);
+
+  /* Estados semânticos */
+  --success: 21 128 61;
+  --success-soft: 22 101 52;
+  --success-subtle: 228 244 234;
+  --warning: 180 83 9;
+  --warning-soft: 146 64 14;
+  --warning-subtle: 252 241 220;
+  --danger: 185 28 28;
+  --danger-soft: 153 27 27;
+  --danger-subtle: 252 230 230;
+  --info: 3 105 161;
+  --info-soft: 7 89 133;
+  --info-subtle: 225 240 250;
+
+  /* Departamentos (identidade; nenhum é violeta, para não competir com o roxo da marca) */
+  --dept-neg: 14 116 144;
+  --dept-neg-soft: 14 94 117;
+  --dept-neg-subtle: 224 242 247;
+  --dept-adm: 43 108 176;
+  --dept-adm-soft: 35 79 143;
+  --dept-adm-subtle: 228 238 249;
+  --dept-gente: 176 86 36;
+  --dept-gente-soft: 154 74 28;
+  --dept-gente-subtle: 251 235 224;
+  --dept-midias: 184 73 140;
+  --dept-midias-soft: 143 47 106;
+  --dept-midias-subtle: 249 230 241;
+
+  /* Gráficos e dados */
+  --chart-1: 109 40 217;
+  --chart-2: 14 116 144;
+  --chart-3: 202 138 4;
+  --chart-4: 190 70 100;
+  --chart-5: 14 116 168;
+  --chart-6: 107 114 128;
+
+  --scrim: 15 23 32;
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-overlay: 0 12px 32px -8px rgb(16 24 40 / 0.22), 0 2px 6px rgb(16 24 40 / 0.08);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0b0614;
-    --foreground: #f8fafc;
-  }
-}
-
-html {
-  /* Tema escuro: calendário/seletores nativos ficam claros sobre fundo escuro. */
+.dark {
   color-scheme: dark;
+
+  /* Superfícies: grafite; níveis próximos entre si */
+  --surface: 21 23 27; /* #15171b */
+  --surface-sunken: 17 19 23; /* #111317 */
+  --surface-raised: 28 31 36; /* #1c1f24 */
+  --surface-overlay: 35 39 45; /* #23272d */
+  --surface-hover: 42 47 54; /* #2a2f36 */
+  --surface-input: 17 19 23; /* #111317 */
+  --border: 44 49 56; /* #2c3138 */
+  --border-strong: 62 69 78; /* #3e454e */
+  --border-control: 104 113 125; /* #68717d */
+
+  --fg: 230 232 235; /* #e6e8eb */
+  --fg-muted: 154 163 174; /* #9aa3ae */
+  --fg-subtle: 120 129 141; /* #78818d */
+
+  --brand: 117 70 224; /* #7546e0 — violeta contido, sem neon */
+  --brand-hover: 99 56 200; /* #6338c8 */
+  --brand-soft: 190 170 250; /* #beaafa — texto/link/ícone sobre grafite */
+  --brand-subtle: 38 32 66; /* #262042 — seleção e realce discreto */
+  --brand-foreground: 255 255 255;
+  --brand-focus: 167 139 250; /* #a78bfa */
+  --primary: var(--brand);
+  --primary-hover: var(--brand-hover);
+  --primary-soft: var(--brand-soft);
+  --primary-subtle: var(--brand-subtle);
+  --primary-foreground: var(--brand-foreground);
+  --focus: var(--brand-focus);
+
+  --success: 21 128 61;
+  --success-soft: 123 216 164;
+  --success-subtle: 22 40 31;
+  --warning: 180 83 9;
+  --warning-soft: 245 193 90;
+  --warning-subtle: 44 36 18;
+  --danger: 185 28 28;
+  --danger-soft: 245 138 138;
+  --danger-subtle: 46 24 25;
+  --info: 3 105 161;
+  --info-soft: 124 196 236;
+  --info-subtle: 18 40 58;
+
+  --dept-neg: 20 124 154;
+  --dept-neg-soft: 112 200 226;
+  --dept-neg-subtle: 16 38 48;
+  --dept-adm: 54 112 186;
+  --dept-adm-soft: 141 184 236;
+  --dept-adm-subtle: 22 37 54;
+  --dept-gente: 176 86 36;
+  --dept-gente-soft: 240 160 112;
+  --dept-gente-subtle: 44 28 19;
+  --dept-midias: 184 73 140;
+  --dept-midias-soft: 231 154 200;
+  --dept-midias-subtle: 44 23 38;
+
+  --chart-1: 160 132 245;
+  --chart-2: 80 175 205;
+  --chart-3: 230 175 60;
+  --chart-4: 235 120 150;
+  --chart-5: 80 175 230;
+  --chart-6: 148 158 172;
+
+  --scrim: 0 0 0;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-overlay: 0 16px 40px -12px rgb(0 0 0 / 0.65), 0 2px 8px rgb(0 0 0 / 0.35);
 }
 
 html,
@@ -28,56 +162,80 @@ body {
   overflow-x: hidden;
   width: 100%;
 }
-
 body {
-  color: var(--foreground);
-  background: var(--background);
+  color: rgb(var(--fg));
+  background: rgb(var(--surface));
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection {
+  background: rgb(var(--primary) / 0.3);
 }
 
-/* SciTec Custom Glow & Glassmorphic Utilities */
-.scitec-glass {
-  background: rgba(19, 11, 36, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(124, 58, 237, 0.2);
+/* Barras de rolagem discretas, nos dois temas (e padrão do Firefox). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--border-strong)) transparent;
 }
-
-.scitec-glass-light {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(124, 58, 237, 0.15);
-}
-
-.scitec-glow {
-  box-shadow: 0 0 25px -5px rgba(124, 58, 237, 0.3);
-}
-
-.scitec-glow-hover:hover {
-  box-shadow: 0 0 30px -5px rgba(167, 139, 250, 0.4);
-}
-
-/* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(124, 58, 237, 0.3);
+  background: rgb(var(--border-strong));
   border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(124, 58, 237, 0.6);
+  background: rgb(var(--fg-subtle));
+  background-clip: content-box;
 }
 
-/* Fallback do ícone de calendário/hora em navegadores que ignoram color-scheme. */
+/* Controles nativos: o calendário/relógio seguem o tema (color-scheme) e o ícone fica legível nos dois. */
 input[type='date']::-webkit-calendar-picker-indicator,
 input[type='time']::-webkit-calendar-picker-indicator,
 input[type='datetime-local']::-webkit-calendar-picker-indicator {
-  filter: invert(0.85);
   cursor: pointer;
+  opacity: 0.7;
+}
+.dark input[type='date']::-webkit-calendar-picker-indicator,
+.dark input[type='time']::-webkit-calendar-picker-indicator,
+.dark input[type='datetime-local']::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+}
+input[type='file']::file-selector-button {
+  margin-right: 0.75rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgb(var(--border-strong));
+  background: rgb(var(--surface-hover));
+  color: rgb(var(--fg));
+  font-weight: 600;
+  cursor: pointer;
+}
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] {
+  accent-color: rgb(var(--primary));
+}
+select option {
+  background: rgb(var(--surface-overlay));
+  color: rgb(var(--fg));
+}
+
+/* Movimento reduzido: sem transições nem animações para quem pede. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

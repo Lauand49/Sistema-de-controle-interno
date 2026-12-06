@@ -78,6 +78,7 @@ model User {
   assignedCompanies Company[]
   approachMessages  ApproachMessage[]
   pricingProposals  PricingProposal[]
+  cardAttachments   CardAttachment[]
 
   @@index([departmentId])
   @@index([status])
@@ -195,9 +196,27 @@ model Card {
   values     CardFieldValue[]
   activities CardActivity[]
   pricingProposal PricingProposal?
+  attachment      CardAttachment?
 
   @@index([phaseId])
   @@index([assigneeId])
+}
+
+/// PDF da proposta anexado a um card (um por card). O conteúdo fica em coluna binária, nunca em texto;
+/// o banco é o único armazenamento durável (Cloud Run tem disco efêmero). Limite e tipo validados na API.
+model CardAttachment {
+  id           String   @id @default(uuid())
+  cardId       String   @unique
+  card         Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  kind         String   @default("PROPOSTA")
+  fileName     String
+  mimeType     String
+  sizeBytes    Int
+  data         Bytes
+  uploadedById String?
+  uploadedBy   User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
 model PricingProposal {

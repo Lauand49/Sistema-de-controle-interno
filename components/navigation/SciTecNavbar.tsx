@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Kanban,
-  Sparkles,
   Plus,
   Search,
   RefreshCw,
@@ -57,10 +56,10 @@ export const NavLink: React.FC<NavLinkProps> = ({ href, active, label, shortLabe
     aria-label={label}
     title={label}
     aria-current={active ? 'page' : undefined}
-    className={`px-2 2xl:px-3 min-h-10 text-xs font-bold rounded-lg ${only2xl ? 'hidden 2xl:flex' : 'flex'} items-center gap-1.5 whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+    className={`px-2 2xl:px-3 min-h-10 text-xs font-semibold rounded-lg ${only2xl ? 'hidden 2xl:flex' : 'flex'} items-center gap-1.5 whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
       active
-        ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-900/30'
-        : 'text-purple-200/70 hover:text-white hover:bg-purple-950/40'
+        ? 'bg-primary-subtle text-primary-soft'
+        : 'text-fg-muted hover:text-fg hover:bg-surface-hover'
     }`}
   >
     <Icon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -73,7 +72,7 @@ export const NavLink: React.FC<NavLinkProps> = ({ href, active, label, shortLabe
       <span className="hidden xl:inline">{label}</span>
     )}
     {badge !== undefined && (
-      <span className="bg-amber-500/20 text-amber-300 text-[11px] px-1.5 rounded-full border border-amber-500/40">{badge}</span>
+      <span className="bg-warning-subtle text-warning-soft text-[11px] px-1.5 rounded-full border border-warning/40">{badge}</span>
     )}
   </Link>
 );
@@ -135,7 +134,7 @@ export const SciTecNavbar: React.FC<SciTecNavbarProps> = ({
       href: '/setores/negocios',
       icon: Building2,
       desc: 'Funil CRM, Leads e Precificação',
-      color: 'text-purple-400',
+      color: 'text-dept-neg-soft',
     },
     {
       id: 'admjurfin',
@@ -143,7 +142,7 @@ export const SciTecNavbar: React.FC<SciTecNavbarProps> = ({
       href: '/setores/admjurfin',
       icon: Scale,
       desc: 'Contratos, Faturamento & Fluxo de Caixa',
-      color: 'text-blue-400',
+      color: 'text-dept-adm-soft',
     },
     {
       id: 'gente',
@@ -151,7 +150,7 @@ export const SciTecNavbar: React.FC<SciTecNavbarProps> = ({
       href: '/setores/gente',
       icon: Users,
       desc: 'Processo Seletivo, Onboarding & PDI',
-      color: 'text-amber-400',
+      color: 'text-dept-gente-soft',
     },
     {
       id: 'midias',
@@ -159,42 +158,30 @@ export const SciTecNavbar: React.FC<SciTecNavbarProps> = ({
       href: '/setores/midias',
       icon: Palette,
       desc: 'Produção de Conteúdo & Calendário Editorial',
-      color: 'text-pink-400',
+      color: 'text-dept-midias-soft',
     },
   ];
 
   return (
     <>
-      <header className="bg-gradient-to-r from-slate-950 via-purple-950/60 to-slate-950 border-b border-purple-900/40 sticky top-0 z-30 backdrop-blur-md">
+      <header className=" bg-surface-raised border-b border-border sticky top-0 z-30">
         <div className="px-4 lg:px-6 py-2.5 flex items-center justify-between gap-4">
           {/* Brand Logo & Title */}
           <div className="flex items-center gap-4 min-w-0">
             <Link href="/" className="flex items-center gap-3 group min-w-0 shrink-0">
-              <div className="relative">
-                <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-xl blur opacity-75 group-hover:opacity-100 transition duration-300"></div>
-                <div className="relative w-9 h-9 rounded-xl bg-purple-900/80 border border-purple-500/40 p-1.5 flex items-center justify-center overflow-hidden">
-                  <img
-                    src="/brand/scitec-icon.png"
-                    alt="SciTec jr."
-                    className="w-full h-full object-contain"
-                  />
-                </div>
+              <div className="w-9 h-9 rounded-control bg-surface-sunken border border-border p-1.5 flex items-center justify-center overflow-hidden">
+                <img src="/brand/scitec-icon.png" alt="SciTec jr." className="w-full h-full object-contain" />
               </div>
-
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-bold tracking-wider uppercase text-purple-300 bg-purple-950/80 border border-purple-700/50 px-2 py-0.2 rounded-full flex items-center gap-1">
-                    <Sparkles className="w-3 h-3 text-purple-400" /> SciTec jr. OS
-                  </span>
-                </div>
-                <h1 title={pipeName || undefined} className="text-sm lg:text-base font-black text-white tracking-tight mt-0.5 truncate max-w-[140px] sm:max-w-[160px] 2xl:max-w-[260px]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-fg-muted">SciTec jr. OS</p>
+                <p title={pipeName || undefined} className="text-sm lg:text-base font-semibold text-fg tracking-tight mt-0.5 truncate max-w-[140px] sm:max-w-[160px] 2xl:max-w-[260px]">
                   {pipeName || 'Sistema Integrado da EJ'}
-                </h1>
+                </p>
               </div>
             </Link>
 
             {/* Navigation Tabs (Desktop xl+) */}
-            <nav className="hidden xl:flex items-center gap-0.5 2xl:gap-1 bg-slate-900/80 p-1 rounded-xl border border-purple-900/40">
+            <nav className="hidden xl:flex items-center gap-0.5 2xl:gap-1 bg-surface-sunken p-1 rounded-control border border-border">
               {/* Abas principais (xl+): rótulos a partir de xl; "Tarefas" curto entre 1280 e 1535px; Equipe e Painéis só inline a partir de 2xl */}
               <NavLink href="/" active={isHomeActive} label="Início" icon={Home} />
 
@@ -206,12 +193,12 @@ export const SciTecNavbar: React.FC<SciTecNavbarProps> = ({
                   title="Setores"
                   aria-expanded={isSectorDropdownOpen}
                   onClick={() => setIsSectorDropdownOpen(!isSectorDropdownOpen)}
-                  className={`px-2 2xl:px-3 min-h-10 text-xs font-bold rounded-lg flex items-center gap-1.5 whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${isAnySectorActive
-                    ? 'bg-purple-900/80 text-white border border-purple-600/40'
-                    : 'text-purple-200/70 hover:text-white hover:bg-purple-950/40'
+                  className={`px-2 2xl:px-3 min-h-10 text-xs font-semibold rounded-lg flex items-center gap-1.5 whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${isAnySectorActive
+                    ? 'bg-primary-subtle text-primary-soft'
+                    : 'text-fg-muted hover:text-fg hover:bg-surface-hover'
                     }`}
                 >
-                  <Layers className="w-3.5 h-3.5 text-purple-400" aria-hidden="true" />
+                  <Layers className="w-3.5 h-3.5 text-fg-muted" aria-hidden="true" />
                   <span className="hidden xl:inline">Setores</span>
                   <ChevronDown
                     className={`w-3 h-3 transition-transform ${isSectorDropdownOpen ? 'rotate-180' : ''
@@ -222,9 +209,9 @@ export const SciTecNavbar: React.FC<SciTecNavbarProps> = ({
                 {isSectorDropdownOpen && (
                   <div
                     onMouseLeave={() => setIsSectorDropdownOpen(false)}
-                    className="absolute left-0 mt-2 w-72 bg-slate-900 border border-purple-800/60 rounded-2xl shadow-2xl p-2 z-50 animate-fadeIn"
+                    className="absolute left-0 mt-2 w-72 bg-surface-raised border border-border rounded-card shadow-overlay p-2 z-50 animate-fadeIn"
                   >
-                    <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-purple-400 border-b border-slate-800 mb-1">
+                    <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-fg-muted border-b border-border mb-1">
                       Diretorias & Áreas de Trabalho
                     </div>
 
@@ -241,17 +228,17 @@ export const SciTecNavbar: React.FC<SciTecNavbarProps> = ({
                           key={sec.id}
                           href={sec.href}
                           onClick={() => setIsSectorDropdownOpen(false)}
-                          className={`flex items-start gap-2.5 p-2.5 rounded-xl transition-all ${isActive
-                            ? 'bg-purple-950/80 text-white border border-purple-700/50'
-                            : 'hover:bg-slate-800/80 text-slate-300 hover:text-white'
+                          className={`flex items-start gap-2.5 p-2.5 rounded-control transition-all ${isActive
+                            ? 'bg-primary-subtle text-primary-soft border border-border'
+                            : 'hover:bg-surface-hover text-fg-muted hover:text-fg'
                             }`}
                         >
-                          <div className={`p-1.5 rounded-lg bg-slate-950 border border-slate-800 ${sec.color}`}>
+                          <div className={`p-1.5 rounded-lg bg-surface border border-border ${sec.color}`}>
                             <Icon className="w-4 h-4" />
                           </div>
                           <div>
-                            <div className="font-semibold text-xs text-white">{sec.name}</div>
-                            <div className="text-[11px] text-slate-400 leading-tight mt-0.5">
+                            <div className="font-semibold text-xs text-fg">{sec.name}</div>
+                            <div className="text-[11px] text-fg-muted leading-tight mt-0.5">
                               {sec.desc}
                             </div>
                           </div>
@@ -281,19 +268,19 @@ export const SciTecNavbar: React.FC<SciTecNavbarProps> = ({
                   title="Mais"
                   aria-expanded={isMoreOpen}
                   onClick={() => setIsMoreOpen(!isMoreOpen)}
-                  className={`px-2 min-h-10 text-xs font-bold rounded-lg flex items-center gap-1.5 whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
-                    isTeamActive || isPaineisActive ? 'bg-purple-900/80 text-white' : 'text-purple-200/70 hover:text-white hover:bg-purple-950/40'
+                  className={`px-2 min-h-10 text-xs font-semibold rounded-lg flex items-center gap-1.5 whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+                    isTeamActive || isPaineisActive ? 'bg-primary-subtle text-primary-soft' : 'text-fg-muted hover:text-fg hover:bg-surface-hover'
                   }`}
                 >
                   <MoreHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Mais</span>
                 </button>
                 {isMoreOpen && (
-                  <div className="absolute right-0 mt-2 w-44 bg-slate-900 border border-purple-800/60 rounded-2xl shadow-2xl p-1.5 z-50">
-                    <Link href="/team" onClick={() => setIsMoreOpen(false)} className="flex items-center gap-2.5 px-3 min-h-10 rounded-xl text-xs font-semibold text-slate-200 hover:bg-slate-800">
+                  <div className="absolute right-0 mt-2 w-44 bg-surface-raised border border-border rounded-card shadow-overlay p-1.5 z-50">
+                    <Link href="/team" onClick={() => setIsMoreOpen(false)} className="flex items-center gap-2.5 px-3 min-h-10 rounded-control text-xs font-semibold text-fg hover:bg-surface-hover">
                       <Users className="w-4 h-4" aria-hidden="true" /> Equipe
                     </Link>
-                    <Link href="/paineis" onClick={() => setIsMoreOpen(false)} className="flex items-center gap-2.5 px-3 min-h-10 rounded-xl text-xs font-semibold text-slate-200 hover:bg-slate-800">
+                    <Link href="/paineis" onClick={() => setIsMoreOpen(false)} className="flex items-center gap-2.5 px-3 min-h-10 rounded-control text-xs font-semibold text-fg hover:bg-surface-hover">
                       <LayoutDashboard className="w-4 h-4" aria-hidden="true" /> Painéis
                     </Link>
                   </div>
@@ -306,13 +293,13 @@ export const SciTecNavbar: React.FC<SciTecNavbarProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             {onSearchChange && (
               <div className="relative hidden md:block">
-                <Search className="w-3.5 h-3.5 text-purple-400 absolute left-3 top-3" aria-hidden="true" />
+                <Search className="w-3.5 h-3.5 text-fg-muted absolute left-3 top-3" aria-hidden="true" />
                 <Input
                   type="text"
                   aria-label="Buscar no funil" placeholder="Buscar no funil..."
                   value={searchQuery}
                   onChange={(e) => onSearchChange(e.target.value)}
-                  className="pl-8 pr-3 placeholder:text-purple-300/40 w-32 lg:w-44"
+                  className="pl-8 pr-3 w-28 2xl:w-44"
                 />
               </div>
             )}
@@ -322,21 +309,21 @@ export const SciTecNavbar: React.FC<SciTecNavbarProps> = ({
                 onClick={onRefresh}
                 title="Atualizar dados"
                 aria-label="Atualizar dados"
-                className="min-w-10 min-h-10 inline-flex items-center justify-center p-1.5 text-purple-300 hover:text-white rounded-xl bg-purple-950/40 hover:bg-purple-900/60 border border-purple-800/40 transition-colors"
+                className="min-w-10 min-h-10 inline-flex items-center justify-center p-1.5 text-fg-muted hover:text-fg rounded-control bg-surface-raised hover:bg-surface-hover border border-border transition-colors"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-purple-400' : ''}`} />
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-fg-muted' : ''}`} />
               </button>
             )}
 
             {/* Global Button: Nova Solicitação (hidden on small screens, accessible via mobile menu) */}
             <button
               onClick={() => setIsCreateRequestOpen(true)}
-              className="hidden sm:flex min-h-10 px-3 py-1.5 text-xs font-bold text-white bg-slate-900 hover:bg-purple-950/80 border border-purple-700/50 hover:border-purple-500 rounded-xl shadow-md items-center gap-1.5 transition-all"
+              className="hidden sm:flex min-h-10 px-3 py-1.5 text-xs font-semibold text-fg bg-surface-raised hover:bg-surface-hover border border-border-strong rounded-control items-center gap-1.5 transition-all"
               title="Criar solicitação entre diretorias"
               aria-label="Nova solicitação"
             >
-              <Send className="w-3.5 h-3.5 text-purple-400" />
-              <span className="hidden lg:inline">Nova solicitação</span>
+              <Send className="w-3.5 h-3.5 text-fg-muted" />
+              <span className="hidden 2xl:inline">Nova solicitação</span>
             </button>
 
             {/* Optional New Card Button */}
@@ -348,7 +335,7 @@ export const SciTecNavbar: React.FC<SciTecNavbarProps> = ({
             )}
 
             {/* Profile Switcher */}
-            <div className="pl-1 border-l border-purple-900/40">
+            <div className="pl-1 border-l border-border">
               <ProfileSwitcher />
             </div>
 
@@ -358,15 +345,15 @@ export const SciTecNavbar: React.FC<SciTecNavbarProps> = ({
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label={isMobileMenuOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação'}
               aria-expanded={isMobileMenuOpen}
-              className="min-w-10 min-h-10 inline-flex items-center justify-center p-1.5 text-purple-300 hover:text-white rounded-xl bg-purple-950/40 hover:bg-purple-900/60 border border-purple-800/40 transition-colors xl:hidden relative"
+              className="min-w-10 min-h-10 inline-flex items-center justify-center p-1.5 text-fg-muted hover:text-fg rounded-control bg-surface-raised hover:bg-surface-hover border border-border transition-colors xl:hidden relative"
             >
               {isMobileMenuOpen ? (
-                <X className="w-4 h-4 text-purple-300" />
+                <X className="w-4 h-4 text-fg-muted" />
               ) : (
-                <Menu className="w-4 h-4 text-purple-300" />
+                <Menu className="w-4 h-4 text-fg-muted" />
               )}
               {pendingRequestsCount > 0 && !isMobileMenuOpen && (
-                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-slate-950 animate-pulse" />
+                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-warning ring-2 ring-border-strong" />
               )}
             </button>
           </div>
@@ -374,16 +361,16 @@ export const SciTecNavbar: React.FC<SciTecNavbarProps> = ({
 
         {/* Mobile & Tablet Slide-down Navigation Menu */}
         {isMobileMenuOpen && (
-          <div className="xl:hidden bg-slate-950/95 border-b border-purple-900/50 backdrop-blur-xl px-4 py-3 space-y-3 animate-fadeIn shadow-2xl">
+          <div className="xl:hidden bg-surface border-b border-border px-4 py-3 space-y-3 animate-fadeIn shadow-overlay">
             {onSearchChange && (
               <div className="relative md:hidden pb-1">
-                <Search className="w-3.5 h-3.5 text-purple-400 absolute left-3 top-3" aria-hidden="true" />
+                <Search className="w-3.5 h-3.5 text-fg-muted absolute left-3 top-3" aria-hidden="true" />
                 <Input
                   type="text"
                   aria-label="Buscar no funil" placeholder="Buscar no funil..."
                   value={searchQuery}
                   onChange={(e) => onSearchChange(e.target.value)}
-                  className="w-full pl-8 pr-3 placeholder:text-purple-300/40"
+                  className="w-full pl-8 pr-3"
                 />
               </div>
             )}
@@ -392,27 +379,27 @@ export const SciTecNavbar: React.FC<SciTecNavbarProps> = ({
               <Link
                 href="/"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={`px-3 py-2 text-xs font-bold rounded-xl flex items-center gap-2 transition-all ${isHomeActive
-                  ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md'
-                  : 'bg-slate-900/80 text-purple-200/80 hover:text-white hover:bg-purple-950/50 border border-slate-800'
+                className={`px-3 py-2 text-xs font-semibold rounded-control flex items-center gap-2 transition-all ${isHomeActive
+                  ? 'bg-primary-subtle text-primary-soft'
+                  : 'bg-surface-raised text-fg-muted hover:text-fg hover:bg-surface-hover border border-border'
                   }`}
               >
-                <Sparkles className="w-3.5 h-3.5 text-purple-400" /> Início
+                <Home className="w-3.5 h-3.5" /> Início
               </Link>
 
               <Link
                 href="/requests"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={`px-3 py-2 text-xs font-bold rounded-xl flex items-center justify-between gap-1 transition-all ${isRequestsActive
-                  ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md'
-                  : 'bg-slate-900/80 text-purple-200/80 hover:text-white hover:bg-purple-950/50 border border-slate-800'
+                className={`px-3 py-2 text-xs font-semibold rounded-control flex items-center justify-between gap-1 transition-all ${isRequestsActive
+                  ? 'bg-primary-subtle text-primary-soft'
+                  : 'bg-surface-raised text-fg-muted hover:text-fg hover:bg-surface-hover border border-border'
                   }`}
               >
                 <div className="flex items-center gap-1.5">
-                  <Send className="w-3.5 h-3.5 text-purple-400" /> Solicitações
+                  <Send className="w-3.5 h-3.5 text-fg-muted" /> Solicitações
                 </div>
                 {pendingRequestsCount > 0 && (
-                  <span className="bg-amber-500/20 text-amber-300 text-[11px] px-1.5 py-0.2 rounded-full border border-amber-500/40">
+                  <span className="bg-warning-subtle text-warning-soft text-[11px] px-1.5 py-0.2 rounded-full border border-warning/40">
                     {pendingRequestsCount}
                   </span>
                 )}
@@ -421,34 +408,34 @@ export const SciTecNavbar: React.FC<SciTecNavbarProps> = ({
               <Link
                 href="/tasks"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={`px-3 py-2 text-xs font-bold rounded-xl flex items-center gap-2 transition-all ${isTasksActive
-                  ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md'
-                  : 'bg-slate-900/80 text-purple-200/80 hover:text-white hover:bg-purple-950/50 border border-slate-800'
+                className={`px-3 py-2 text-xs font-semibold rounded-control flex items-center gap-2 transition-all ${isTasksActive
+                  ? 'bg-primary-subtle text-primary-soft'
+                  : 'bg-surface-raised text-fg-muted hover:text-fg hover:bg-surface-hover border border-border'
                   }`}
               >
-                <CheckSquare className="w-3.5 h-3.5 text-emerald-400" /> Tarefas
+                <CheckSquare className="w-3.5 h-3.5 text-fg-muted" /> Tarefas
               </Link>
 
               <Link
                 href="/team"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={`px-3 py-2 text-xs font-bold rounded-xl flex items-center gap-2 transition-all ${isTeamActive
-                  ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md'
-                  : 'bg-slate-900/80 text-purple-200/80 hover:text-white hover:bg-purple-950/50 border border-slate-800'
+                className={`px-3 py-2 text-xs font-semibold rounded-control flex items-center gap-2 transition-all ${isTeamActive
+                  ? 'bg-primary-subtle text-primary-soft'
+                  : 'bg-surface-raised text-fg-muted hover:text-fg hover:bg-surface-hover border border-border'
                   }`}
               >
-                <Users className="w-3.5 h-3.5 text-blue-400" /> Equipe
+                <Users className="w-3.5 h-3.5 text-fg-muted" /> Equipe
               </Link>
 
               <Link
                 href="/paineis"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={`px-3 py-2 text-xs font-bold rounded-xl flex items-center gap-2 transition-all ${isPaineisActive
-                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md'
-                    : 'bg-slate-900/80 text-purple-200/80 hover:text-white hover:bg-purple-950/50 border border-slate-800'
+                className={`px-3 py-2 text-xs font-semibold rounded-control flex items-center gap-2 transition-all ${isPaineisActive
+                    ? 'bg-primary-subtle text-primary-soft'
+                    : 'bg-surface-raised text-fg-muted hover:text-fg hover:bg-surface-hover border border-border'
                   }`}
               >
-                <LayoutDashboard className="w-3.5 h-3.5 text-indigo-400" /> Painéis
+                <LayoutDashboard className="w-3.5 h-3.5 text-fg-muted" /> Painéis
               </Link>
 
               <button
@@ -457,15 +444,15 @@ export const SciTecNavbar: React.FC<SciTecNavbarProps> = ({
                   setIsMobileMenuOpen(false);
                   setIsCreateRequestOpen(true);
                 }}
-                className="px-3 py-2 text-xs font-bold rounded-xl bg-purple-950/80 border border-purple-700/60 text-purple-300 hover:text-white flex items-center gap-1.5 transition-all text-left"
+                className="px-3 py-2 text-xs font-semibold rounded-control bg-surface-raised border border-border text-fg-muted hover:text-fg hover:bg-surface-hover flex items-center gap-1.5 transition-all text-left"
               >
-                <Send className="w-3.5 h-3.5 text-purple-400" /> Nova Solicitação
+                <Send className="w-3.5 h-3.5 text-fg-muted" /> Nova Solicitação
               </button>
             </div>
 
             {/* Mobile Workspaces list */}
-            <div className="pt-2 border-t border-slate-800/80">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-purple-400 mb-1.5 px-1">
+            <div className="pt-2 border-t border-border/80">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-fg-muted mb-1.5 px-1">
                 Workspaces por Diretoria
               </div>
               <div className="grid grid-cols-2 gap-1.5">
@@ -476,7 +463,7 @@ export const SciTecNavbar: React.FC<SciTecNavbarProps> = ({
                       key={sec.id}
                       href={sec.href}
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="p-2 rounded-xl bg-slate-900/60 border border-slate-800/70 hover:bg-purple-950/40 flex items-center gap-2 text-xs text-slate-300 hover:text-white transition-all"
+                      className="p-2 rounded-control bg-surface-raised border border-border hover:bg-surface-hover flex items-center gap-2 text-xs text-fg-muted hover:text-fg transition-all"
                     >
                       <Icon className={`w-3.5 h-3.5 ${sec.color}`} />
                       <span className="truncate">{sec.name}</span>

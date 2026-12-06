@@ -383,19 +383,19 @@ export default function LeadFilterPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100 selection:bg-purple-500 selection:text-white">
+    <div className="min-h-screen flex flex-col bg-surface text-fg">
       <SciTecNavbar />
 
       <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6 flex flex-col">
         {/* Navigation & Header Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-800">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-border">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-purple-400">
+            <div className="flex items-center gap-2 text-xs font-semibold text-primary-soft">
               <Link href="/setores/negocios?tab=TOOLS" className="hover:underline flex items-center gap-1">
                 <ArrowLeft className="w-3.5 h-3.5" /> Ferramentas de Negócios
               </Link>
-              <span className="text-slate-600">/</span>
-              <span className="text-slate-300">Triagem Rápida de Leads</span>
+              <span className="text-fg-subtle">/</span>
+              <span className="text-fg">Triagem Rápida de Leads</span>
             </div>
             <PageHeader icon={Filter} title="Triagem Rápida de Leads" subtitle="Qualificação preliminar ágil: aprove leads com perfil comercial ou descarte-os com justificativa." />
           </div>
@@ -404,18 +404,18 @@ export default function LeadFilterPage() {
             <div className="flex items-center flex-wrap gap-2.5">
               {/* Undo Button */}
               <Button variant="secondary" size="sm" onClick={handleUndo} disabled={!canManageLeads || historyStack.length === 0 || currentIndex === 0} title="Desfazer última decisão (Ctrl+Z)">
-                <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
+                <RotateCcw className="w-3.5 h-3.5 text-warning-soft" />
                 <span>Desfazer</span>
               </Button>
 
               {/* Hidden Discarded Drawer Button */}
               <button
                 onClick={() => setIsDrawerOpen(true)}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-950/40 hover:bg-rose-900/60 border border-rose-800/40 text-rose-300 flex items-center gap-2 transition-all"
+                className="px-3.5 py-2 rounded-control text-xs font-semibold bg-danger-subtle hover:bg-danger-subtle border border-danger/30 text-danger-soft flex items-center gap-2 transition-all"
               >
-                <Eye className="w-3.5 h-3.5 text-rose-400" />
+                <Eye className="w-3.5 h-3.5 text-danger-soft" />
                 <span>Ver Descartados</span>
-                <span className="px-1.5 py-0.5 rounded-full bg-rose-950 border border-rose-800/60 text-[11px] font-bold">
+                <span className="px-1.5 py-0.5 rounded-full bg-danger-subtle border border-danger/30 text-[11px] font-semibold">
                   {discardedLeads.length}
                 </span>
               </button>
@@ -423,18 +423,18 @@ export default function LeadFilterPage() {
               {/* Upload Spreadsheet Button */}
               <button
                 onClick={() => setIsUploadModalOpen(true)}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-950/60 hover:bg-purple-900/80 border border-purple-700/50 text-purple-200 flex items-center gap-2 transition-all"
+                className="px-3.5 py-2 rounded-control text-xs font-semibold bg-primary-subtle hover:bg-primary-subtle border border-primary/30 text-primary-soft flex items-center gap-2 transition-all"
               >
-                <Upload className="w-3.5 h-3.5 text-purple-400" />
+                <Upload className="w-3.5 h-3.5 text-primary-soft" />
                 <span>Subir Planilha</span>
               </button>
 
               {/* Go to Work Sheet */}
               <Link
                 href="/tools/lead-sheet"
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1.5 transition-all"
+                className="px-3.5 py-2 rounded-control text-xs font-semibold bg-surface-hover hover:bg-surface-hover text-fg border border-border-strong flex items-center gap-1.5 transition-all"
               >
-                <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
+                <FileSpreadsheet className="w-3.5 h-3.5 text-success-soft" />
                 <span>Planilha de Leads</span>
               </Link>
             </div>
@@ -452,13 +452,13 @@ export default function LeadFilterPage() {
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <Link
                   href="/setores/negocios"
-                  className="inline-flex items-center min-h-10 px-5 rounded-control bg-primary hover:bg-primary-hover text-white font-bold text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  className="inline-flex items-center min-h-10 px-5 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-semibold text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                   Ir para o Setor de Negócios
                 </Link>
                 <Link
                   href="/"
-                  className="inline-flex items-center min-h-10 px-5 rounded-control bg-surface-overlay hover:bg-border-strong text-fg font-semibold text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  className="inline-flex items-center min-h-10 px-5 rounded-control bg-surface-hover hover:bg-surface-hover text-fg font-semibold text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                   Voltar à Página Inicial
                 </Link>
@@ -471,31 +471,31 @@ export default function LeadFilterPage() {
 
         {/* Progress and Live Counters Bar */}
         {queueLeads.length > 0 && currentIndex < queueLeads.length && (
-          <div className="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="bg-surface-raised/60 border border-border/80 rounded-card p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-400 font-medium">Progresso da Triagem:</span>
-                <span className="text-sm font-bold text-white">
+                <span className="text-xs text-fg-muted font-medium">Progresso da Triagem:</span>
+                <span className="text-sm font-semibold text-fg">
                   {currentIndex} de {queueLeads.length}
                 </span>
-                <span className="text-xs font-bold text-purple-400 bg-purple-950/80 px-2 py-0.5 rounded-full border border-purple-800/50">
+                <span className="text-xs font-semibold text-primary-soft bg-primary-subtle px-2 py-0.5 rounded-full border border-primary/30">
                   {progressPercent}%
                 </span>
               </div>
             </div>
 
-            <div className="flex-1 max-w-md mx-auto w-full bg-slate-950 rounded-full h-2.5 overflow-hidden border border-slate-800">
+            <div className="flex-1 max-w-md mx-auto w-full bg-surface rounded-full h-2.5 overflow-hidden border border-border">
               <div
-                className="bg-gradient-to-r from-purple-500 to-indigo-500 h-full rounded-full transition-all duration-300"
+                className=" bg-primary h-full rounded-full transition-all duration-300"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
 
             <div className="flex items-center gap-4 text-xs">
-              <span className="flex items-center gap-1.5 text-emerald-400 font-semibold bg-emerald-950/40 px-2.5 py-1 rounded-lg border border-emerald-800/40">
+              <span className="flex items-center gap-1.5 text-success-soft font-semibold bg-success-subtle px-2.5 py-1 rounded-lg border border-success/30">
                 <CheckCircle2 className="w-3.5 h-3.5" /> {sessionApproved} Aprovados
               </span>
-              <span className="flex items-center gap-1.5 text-rose-400 font-semibold bg-rose-950/40 px-2.5 py-1 rounded-lg border border-rose-800/40">
+              <span className="flex items-center gap-1.5 text-danger-soft font-semibold bg-danger-subtle px-2.5 py-1 rounded-lg border border-danger/30">
                 <XCircle className="w-3.5 h-3.5" /> {sessionDiscarded} Descartados
               </span>
             </div>
@@ -518,20 +518,20 @@ export default function LeadFilterPage() {
                 {canManageLeads ? (
                   <button
                     onClick={() => setIsUploadModalOpen(true)}
-                    className="w-full py-3 px-4 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center gap-2 transition-all shadow-lg shadow-purple-900/30"
+                    className="w-full py-3 px-4 rounded-control text-xs font-semibold bg-primary hover:bg-primary-hover text-primary-foreground flex items-center justify-center gap-2 transition-all shadow-card"
                   >
                     <Upload className="w-4 h-4" /> Importar Planilha de Leads
                   </button>
                 ) : (
-                  <div className="w-full py-3 px-4 rounded-xl text-xs font-medium bg-slate-950/80 border border-slate-800 text-slate-400 text-center">
+                  <div className="w-full py-3 px-4 rounded-control text-xs font-medium bg-surface-sunken/80 border border-border text-fg-muted text-center">
                     <Lock className="w-3.5 h-3.5 inline mr-1 -mt-0.5" aria-hidden="true" />Importação de leads restrita a Negócios
                   </div>
                 )}
                 <Link
                   href="/tools/lead-sheet"
-                  className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center gap-2 transition-colors"
+                  className="w-full py-2.5 px-4 rounded-control text-xs font-semibold bg-surface-hover hover:bg-surface-hover text-fg flex items-center justify-center gap-2 transition-colors"
                 >
-                  <FileSpreadsheet className="w-4 h-4 text-emerald-400" /> Acessar Planilha Existente
+                  <FileSpreadsheet className="w-4 h-4 text-success-soft" /> Acessar Planilha Existente
                 </Link>
               </div>
               }
@@ -546,14 +546,14 @@ export default function LeadFilterPage() {
               action={
                 <div className="w-full space-y-4 pt-2">
                   {/* Session Summary Card */}
-              <div className="grid grid-cols-2 gap-3 p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80">
-                <div className="text-center p-3 rounded-xl bg-emerald-950/30 border border-emerald-800/30">
-                  <span className="text-2xl font-black text-emerald-300">{sessionApproved}</span>
-                  <p className="text-[11px] text-emerald-400 font-semibold mt-0.5">Leads Aprovados</p>
+              <div className="grid grid-cols-2 gap-3 p-4 rounded-card bg-surface-sunken/70 border border-border/80">
+                <div className="text-center p-3 rounded-control bg-success-subtle border border-success/30">
+                  <span className="text-2xl font-semibold text-success-soft">{sessionApproved}</span>
+                  <p className="text-[11px] text-success-soft font-semibold mt-0.5">Leads Aprovados</p>
                 </div>
-                <div className="text-center p-3 rounded-xl bg-rose-950/30 border border-rose-800/30">
-                  <span className="text-2xl font-black text-rose-300">{sessionDiscarded}</span>
-                  <p className="text-[11px] text-rose-400 font-semibold mt-0.5">Leads Descartados</p>
+                <div className="text-center p-3 rounded-control bg-danger-subtle border border-danger/30">
+                  <span className="text-2xl font-semibold text-danger-soft">{sessionDiscarded}</span>
+                  <p className="text-[11px] text-danger-soft font-semibold mt-0.5">Leads Descartados</p>
                 </div>
               </div>
                   <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -581,29 +581,29 @@ export default function LeadFilterPage() {
 
               {/* Keyboard Shortcuts Hint */}
               {canManageLeads && (
-                <div className="flex items-center justify-center gap-6 text-[11px] text-slate-400 pt-2 font-medium">
+                <div className="flex items-center justify-center gap-6 text-[11px] text-fg-muted pt-2 font-medium">
                   <span className="flex items-center gap-1.5">
-                    <kbd className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-mono text-[11px]">
+                    <kbd className="px-2 py-0.5 rounded bg-surface-hover border border-border-strong text-fg font-mono text-[11px]">
                       ←
                     </kbd>{' '}
                     ou{' '}
-                    <kbd className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-mono text-[11px]">
+                    <kbd className="px-2 py-0.5 rounded bg-surface-hover border border-border-strong text-fg font-mono text-[11px]">
                       N
                     </kbd>{' '}
                     Descartar
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <kbd className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-mono text-[11px]">
+                    <kbd className="px-2 py-0.5 rounded bg-surface-hover border border-border-strong text-fg font-mono text-[11px]">
                       →
                     </kbd>{' '}
                     ou{' '}
-                    <kbd className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-mono text-[11px]">
+                    <kbd className="px-2 py-0.5 rounded bg-surface-hover border border-border-strong text-fg font-mono text-[11px]">
                       S
                     </kbd>{' '}
                     Aprovar
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <kbd className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-mono text-[11px]">
+                    <kbd className="px-2 py-0.5 rounded bg-surface-hover border border-border-strong text-fg font-mono text-[11px]">
                       Ctrl+Z
                     </kbd>{' '}
                     Desfazer
@@ -672,7 +672,7 @@ export default function LeadFilterPage() {
                 </Button>
               </div>
               <div className="space-y-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-fg-muted">Confirme o mapeamento das colunas:</h4>
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-fg-muted">Confirme o mapeamento das colunas:</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <Field label="Nome da empresa" required>
                   <Select value={mapping.companyName} onChange={(e) => setMapping({ ...mapping, companyName: e.target.value })}>

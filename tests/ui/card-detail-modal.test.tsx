@@ -34,7 +34,10 @@ const card: any = {
 };
 
 function setup(readOnly = false) {
-  const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+  // O anexo da proposta busca os metadados ao abrir; as demais chamadas respondem {}.
+  const fetchMock = vi.fn(async (url: string, _init?: RequestInit) =>
+    new Response(String(url).includes('attachment') ? JSON.stringify({ attachment: null }) : '{}', { status: 200 }),
+  );
   vi.stubGlobal('fetch', fetchMock);
   const onClose = vi.fn();
   render(<CardDetailModal card={card} phases={[phase as any]} users={[]} onClose={onClose} onCardUpdated={() => {}} readOnly={readOnly} />);
@@ -49,7 +52,9 @@ describe('CardDetailModal (apresentação)', () => {
     expect((screen.getByLabelText('Data da reunião') as HTMLInputElement).type).toBe('date');
     expect(screen.getByLabelText(/Observações/)).toBeTruthy();
     expect(screen.getByLabelText('Descrição geral do projeto / card')).toBeTruthy();
-    expect(screen.getByRole('tab', { name: /Campos da fase/ }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('heading', { name: /Campos da fase: Proposta/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Histórico/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Anexo da proposta/, hidden: true })).toBeTruthy();
   });
 
   it('salvar grava exatamente os mesmos dados de antes (valor como texto com ponto decimal)', async () => {
@@ -60,8 +65,8 @@ describe('CardDetailModal (apresentação)', () => {
     fireEvent.blur(valor);
     fireEvent.change(screen.getByLabelText('Data da reunião'), { target: { value: '2026-10-05' } });
     fireEvent.click(screen.getByRole('button', { name: 'Salvar Alterações' }));
-    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
-    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    await waitFor(() => expect(fetchMock.mock.calls.some(([, i]) => (i as RequestInit | undefined)?.method === 'PATCH')).toBe(true));
+    const [url, init] = fetchMock.mock.calls.find(([, i]) => (i as RequestInit | undefined)?.method === 'PATCH') as unknown as [string, RequestInit];
     expect(url).toBe('/api/cards/c1');
     expect(init.method).toBe('PATCH');
     expect(JSON.parse(init.body as string)).toEqual({

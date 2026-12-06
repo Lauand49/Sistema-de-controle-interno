@@ -7,7 +7,7 @@ import { SciTecNavbar } from '@/components/navigation/SciTecNavbar';
 import { KanbanBoard } from '@/components/kanban/KanbanBoard';
 import { CreateCardModal } from '@/components/modals/CreateCardModal';
 import { CreateRequestModal } from '@/components/modals/CreateRequestModal';
-import { CreatePipeModal } from '@/components/modals/CreatePipeModal';
+import { CreatePipeModal, type PhaseDraft } from '@/components/modals/CreatePipeModal';
 import { SectorTaskBoard } from '@/components/tasks/SectorTaskBoard';
 import { useProfile } from '@/contexts/ProfileContext';
 import { Pipe, User, CrossDeptRequest, FinancialTransaction, ProspectLead, getUserCargoTitle } from '@/types';
@@ -47,6 +47,7 @@ import {
   MessageSquare,
   Pickaxe,
   LayoutDashboard,
+  ListChecks,
 } from 'lucide-react';
 import {
   canAssignLeads,
@@ -64,7 +65,11 @@ import { Badge, PageHeader, StatCard, EmptyState, LoadingState } from '@/compone
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Tabs, type TabItem } from '@/components/ui/Tabs';
 import { pluralize } from '@/lib/ui/format';
+import { SALES_TEMPLATE } from '@/lib/funnel-template';
 import { Input, Select } from '@/components/ui/Input';
+
+/** Fases do funil de vendas (a conversão de lead usa a primeira, "Reunião marcada"). */
+const SALES_PIPE_PHASES: PhaseDraft[] = SALES_TEMPLATE.map(({ name, color, isFinal, fields }) => ({ name, color, isFinal, fields }));
 
 export default function SectorWorkspacePage() {
   const params = useParams();
@@ -92,40 +97,40 @@ export default function SectorWorkspacePage() {
       title: 'Diretoria de Negócios & Comercial',
       subtitle: 'Prospecção B2B, gestão do CRM comercial, diagnóstico técnico e propostas.',
       icon: Building2,
-      bannerGradient: 'from-purple-950/90 via-slate-900 to-indigo-950/80',
-      accentBorder: 'border-purple-800/40',
-      accentText: 'text-purple-300',
-      badgeColor: 'bg-purple-950/80 text-purple-300 border-purple-700/50',
+      bannerGradient: 'bg-surface-raised ',
+      accentBorder: 'border-dept-neg/30',
+      accentText: 'text-dept-neg-soft',
+      badgeColor: 'bg-dept-neg-subtle text-dept-neg-soft border-dept-neg/30',
     },
     admjurfin: {
       code: 'ADMJURFIN',
       title: 'Diretoria AdmJurFin',
       subtitle: 'Gestão de contratos, conformidade jurídica, cobranças e fluxo de caixa da SciTec jr.',
       icon: Scale,
-      bannerGradient: 'from-blue-950/90 via-slate-900 to-indigo-950/80',
-      accentBorder: 'border-blue-800/40',
-      accentText: 'text-blue-300',
-      badgeColor: 'bg-blue-950/80 text-blue-300 border-blue-700/50',
+      bannerGradient: 'bg-surface-raised ',
+      accentBorder: 'border-dept-adm/30',
+      accentText: 'text-dept-adm-soft',
+      badgeColor: 'bg-dept-adm-subtle text-dept-adm-soft border-dept-adm/30',
     },
     gente: {
       code: 'GENTE',
       title: 'Diretoria de Gente & Gestão',
       subtitle: 'Recrutamento & seleção de trainees, onboarding, PDI e desenvolvimento de liderança.',
       icon: Users,
-      bannerGradient: 'from-amber-950/90 via-slate-900 to-purple-950/80',
-      accentBorder: 'border-amber-800/40',
-      accentText: 'text-amber-300',
-      badgeColor: 'bg-amber-950/80 text-amber-300 border-amber-700/50',
+      bannerGradient: 'bg-surface-raised ',
+      accentBorder: 'border-dept-gente/30',
+      accentText: 'text-dept-gente-soft',
+      badgeColor: 'bg-dept-gente-subtle text-dept-gente-soft border-dept-gente/30',
     },
     midias: {
       code: 'MIDIAS',
       title: 'Diretoria de Mídias & Marketing',
       subtitle: 'Produção de conteúdo, design de criativos, calendário editorial e posicionamento da marca.',
       icon: Palette,
-      bannerGradient: 'from-pink-950/90 via-slate-900 to-purple-950/80',
-      accentBorder: 'border-pink-800/40',
-      accentText: 'text-pink-300',
-      badgeColor: 'bg-pink-950/80 text-pink-300 border-pink-700/50',
+      bannerGradient: 'bg-surface-raised ',
+      accentBorder: 'border-dept-midias/30',
+      accentText: 'text-dept-midias-soft',
+      badgeColor: 'bg-dept-midias-subtle text-dept-midias-soft border-dept-midias/30',
     },
   };
 
@@ -263,6 +268,20 @@ export default function SectorWorkspacePage() {
     }
   };
 
+  /** Completa o funil de vendas com os campos padrão de cada etapa (idempotente; não duplica campos). */
+  const handleApplyDefaultFields = async () => {
+    if (!activePipe) return;
+    try {
+      const res = await fetch(`/api/pipes/${activePipe.id}/default-fields`, { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Não foi possível aplicar os campos padrão.');
+      toast.success(data.added?.length ? `${data.added.length} campos padrão adicionados.` : 'O funil já tem todos os campos padrão.');
+      if (data.added?.length) fetchSectorData();
+    } catch (err: any) {
+      toast.error(err.message || 'Não foi possível aplicar os campos padrão.');
+    }
+  };
+
   const handleUpdateLeadAssignee = async (leadId: string, assignedTo: string | null) => {
     try {
       const res = await fetch(`/api/tools/leads/${leadId}`, {
@@ -362,7 +381,7 @@ export default function SectorWorkspacePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+    <div className="min-h-screen flex flex-col bg-surface text-fg">
       <SciTecNavbar
         onRefresh={fetchSectorData}
         loading={loading}
@@ -379,22 +398,22 @@ export default function SectorWorkspacePage() {
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
         {/* Breadcrumb Navigation */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <nav aria-label="Trilha de navegação" className="flex items-center gap-2 text-xs text-purple-300 min-w-0">
-            <Link href="/" className="hover:text-purple-200 transition-colors">
+          <nav aria-label="Trilha de navegação" className="flex items-center gap-2 text-xs text-primary-soft min-w-0">
+            <Link href="/" className="hover:text-primary-soft transition-colors">
               Início
             </Link>
-            <ChevronRight className="w-3 h-3 text-slate-600" />
-            <span className="text-slate-400">Setores</span>
-            <ChevronRight className="w-3 h-3 text-slate-600" />
-            <span className="text-white font-semibold truncate" title={currentSector.title}>{currentSector.title}</span>
+            <ChevronRight className="w-3 h-3 text-fg-subtle" />
+            <span className="text-fg-muted">Setores</span>
+            <ChevronRight className="w-3 h-3 text-fg-subtle" />
+            <span className="text-fg font-semibold truncate" title={currentSector.title}>{currentSector.title}</span>
           </nav>
 
           <div className="flex items-center gap-2">
             <button
               onClick={() => setIsCreateRequestModalOpen(true)}
-              className="px-3.5 min-h-10 text-xs font-bold rounded-xl bg-purple-950/80 border border-purple-700/50 hover:bg-purple-900/60 text-purple-200 flex items-center gap-1.5 transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              className="px-3.5 min-h-10 text-xs font-semibold rounded-control bg-primary-subtle border border-primary/30 hover:bg-primary-subtle text-primary-soft flex items-center gap-1.5 transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
-              <Send className="w-3.5 h-3.5 text-purple-400" aria-hidden="true" />
+              <Send className="w-3.5 h-3.5 text-primary-soft" aria-hidden="true" />
               Nova Solicitação
             </button>
           </div>
@@ -408,7 +427,7 @@ export default function SectorWorkspacePage() {
             canViewUnitDashboard(currentProfile, currentSector.code) ? (
               <Link
                 href={dashboardPages.unit(currentSector.code)}
-                className="inline-flex items-center justify-center gap-2 min-h-10 px-4 text-sm font-bold text-white rounded-control bg-gradient-to-r from-primary-from to-primary-to hover:brightness-110 shadow-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                className="inline-flex items-center justify-center gap-2 min-h-10 px-4 text-sm font-semibold text-fg rounded-control from-primary-from to-primary-to hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
               >
                 <LayoutDashboard className="w-4 h-4" aria-hidden="true" /> Ver painel
               </Link>
@@ -426,22 +445,22 @@ export default function SectorWorkspacePage() {
 
         {/* Read-Only Mode Banner */}
         {!canEditSector && (
-          <div className="rounded-2xl bg-amber-950/40 border border-amber-800/60 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-amber-200 shadow-lg animate-in fade-in duration-200">
+          <div className="rounded-card bg-warning-subtle border border-warning/30 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-warning-soft shadow-card animate-in fade-in duration-200">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-amber-500/20 text-amber-400 shrink-0">
+              <div className="p-2.5 rounded-control bg-warning-subtle text-warning-soft shrink-0">
                 <ShieldAlert className="w-5 h-5" />
               </div>
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
-                  <h4 className="text-xs font-bold text-amber-300 uppercase tracking-wider">
+                  <h4 className="text-xs font-semibold text-warning-soft uppercase tracking-wider">
                     Acesso restrito
                   </h4>
                   <Badge tone="warning">
                     Sem permissão
                   </Badge>
                 </div>
-                <p className="text-xs text-amber-200/80">
-                  Você não participa de <strong className="text-white">{unitName(currentSector.code)}</strong>. Funis, tarefas e
+                <p className="text-xs text-warning-soft">
+                  Você não participa de <strong className="text-fg">{unitName(currentSector.code)}</strong>. Funis, tarefas e
                   ferramentas deste departamento ficam disponíveis apenas para seus membros e para a Presidência.
                 </p>
               </div>
@@ -450,7 +469,7 @@ export default function SectorWorkspacePage() {
         )}
 
         {/* Navigation Tabs Header */}
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-800 pb-3">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-3">
           <Tabs<SectorTab>
             ariaLabel="Seções do setor"
             value={activeTab}
@@ -459,10 +478,16 @@ export default function SectorWorkspacePage() {
             tabs={sectorTabs}
           />
 
+          {activeTab === 'KANBAN' && currentSector.code === 'NEGOCIOS' && canEditSector && activePipe && (
+            <Button variant="secondary" size="sm" icon={ListChecks} onClick={() => void handleApplyDefaultFields()} title="Adiciona ao funil os campos padrão de cada etapa que ainda não existem">
+              Aplicar campos padrão
+            </Button>
+          )}
+
           {/* Pipe Switcher (when in Kanban tab and there are multiple pipes) - For non-GENTE sectors */}
           {activeTab === 'KANBAN' && currentSector.code !== 'GENTE' && pipes.length > 1 && (
             <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-400 font-medium hidden sm:inline">
+              <span className="text-xs text-fg-muted font-medium hidden sm:inline">
                 Funil Selecionado:
               </span>
               <Select
@@ -486,22 +511,22 @@ export default function SectorWorkspacePage() {
           <div className="space-y-4">
             {/* GENTE Specific: Sub-view Switcher & Funnel Selector/Creator */}
             {currentSector.code === 'GENTE' && (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-slate-900/80 border border-amber-500/20 backdrop-blur-sm shadow-lg">
-                <div className="flex items-center gap-1.5 bg-slate-950/80 p-1 rounded-xl border border-slate-800 w-fit">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-card bg-surface-raised/80 border border-warning/40 shadow-card">
+                <div className="flex items-center gap-1.5 bg-surface-sunken/80 p-1 rounded-control border border-border w-fit">
                   <button
                     onClick={() => setGenteViewMode('KANBAN')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${genteViewMode === 'KANBAN'
-                      ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm'
-                      : 'text-slate-400 hover:text-white'
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${genteViewMode === 'KANBAN'
+                      ? 'bg-warning-subtle text-warning-soft border border-warning/40 shadow-sm'
+                      : 'text-fg-muted hover:text-fg'
                       }`}
                   >
                     <Kanban className="w-3.5 h-3.5" /> Funis de Processo ({pipes.length})
                   </button>
                   <button
                     onClick={() => setGenteViewMode('TASKS')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${genteViewMode === 'TASKS'
-                      ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm'
-                      : 'text-slate-400 hover:text-white'
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${genteViewMode === 'TASKS'
+                      ? 'bg-warning-subtle text-warning-soft border border-warning/40 shadow-sm'
+                      : 'text-fg-muted hover:text-fg'
                       }`}
                   >
                     <CheckSquare className="w-3.5 h-3.5" /> Quadro Livre de Tarefas
@@ -511,7 +536,7 @@ export default function SectorWorkspacePage() {
                 <div className="flex items-center gap-2">
                   {genteViewMode === 'KANBAN' && pipes.length > 0 && (
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] font-semibold text-slate-400 hidden sm:inline">Funil:</span>
+                      <span className="text-[11px] font-semibold text-fg-muted hidden sm:inline">Funil:</span>
                       <Select
                         value={selectedPipeId}
                         onChange={(e) => setSelectedPipeId(e.target.value)}
@@ -528,7 +553,7 @@ export default function SectorWorkspacePage() {
                   {canEditSector && (
                     <button
                       onClick={() => setIsCreatePipeModalOpen(true)}
-                      className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-amber-950/30"
+                      className="px-3 py-1.5 rounded-control bg-warning hover:bg-warning/90 text-primary-foreground font-semibold text-xs flex items-center gap-1.5 transition-all shadow-card"
                     >
                       <Plus className="w-3.5 h-3.5" /> Criar Novo Funil
                     </button>
@@ -544,7 +569,7 @@ export default function SectorWorkspacePage() {
                 readOnly={!canEditSector}
               />
             ) : filteredActivePipe ? (
-              <div className="rounded-2xl bg-slate-900/40 border border-slate-800/80 p-1">
+              <div className="rounded-card bg-surface-raised/40 border border-border/80 p-1">
                 <KanbanBoard
                   pipe={filteredActivePipe}
                   users={users}
@@ -558,9 +583,9 @@ export default function SectorWorkspacePage() {
                 title="Nenhum funil configurado"
                 description="Os processos deste setor ainda não foram inicializados."
                 action={
-                  canEditSector && currentSector.code === 'GENTE' ? (
+                  canEditSector && (currentSector.code === 'GENTE' || currentSector.code === 'NEGOCIOS') ? (
                     <Button icon={Plus} onClick={() => setIsCreatePipeModalOpen(true)}>
-                      Criar primeiro funil de Gente
+                      {currentSector.code === 'NEGOCIOS' ? 'Criar funil de vendas' : 'Criar primeiro funil de Gente'}
                     </Button>
                   ) : undefined
                 }
@@ -573,13 +598,13 @@ export default function SectorWorkspacePage() {
         {activeTab === 'LEADS' && currentSector.code === 'NEGOCIOS' && (
           <div className="space-y-6 animate-in fade-in duration-200">
             {!canEditSector ? (
-              <div className="p-12 rounded-3xl bg-slate-900/60 border border-slate-800 text-center max-w-lg mx-auto space-y-4">
-                <div className="w-16 h-16 rounded-2xl bg-amber-950/60 border border-amber-800/50 text-amber-400 flex items-center justify-center mx-auto shadow-inner">
+              <div className="p-12 rounded-3xl bg-surface-raised/60 border border-border text-center max-w-lg mx-auto space-y-4">
+                <div className="w-16 h-16 rounded-card bg-warning-subtle border border-warning/30 text-warning-soft flex items-center justify-center mx-auto shadow-inner">
                   <Lock className="w-8 h-8" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-lg font-bold text-white">Módulo Exclusivo e Interno de Negócios</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
+                  <h3 className="text-lg font-semibold text-fg">Módulo Exclusivo e Interno de Negócios</h3>
+                  <p className="text-xs text-fg-muted leading-relaxed">
                     A carteira de prospecção e a designação nominal de leads são confidenciais e restritas aos membros da Diretoria de Negócios e Presidência.
                   </p>
                 </div>
@@ -587,15 +612,15 @@ export default function SectorWorkspacePage() {
             ) : (
               <div className="space-y-6">
                 {/* Header & Quick Navigation to Tools */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl bg-gradient-to-r from-purple-950/80 via-slate-900 to-indigo-950/80 border border-purple-800/40 shadow-xl">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-card bg-surface-raised border border-primary/30 shadow-card">
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-xs font-bold text-purple-300">
-                      <Target className="w-4 h-4 text-purple-400" /> Módulo Interno de Prospecção Comercial
+                    <div className="flex items-center gap-2 text-xs font-semibold text-primary-soft">
+                      <Target className="w-4 h-4 text-primary-soft" /> Módulo Interno de Prospecção Comercial
                     </div>
-                    <h2 className="text-2xl font-black text-white">
+                    <h2 className="text-2xl font-semibold text-fg">
                       Carteira de Leads Designados
                     </h2>
-                    <p className="text-xs text-purple-200/70">
+                    <p className="text-xs text-primary-soft">
                       Acompanhe e redistribua nominalmente os leads entre os consultores da equipe de Negócios.
                     </p>
                   </div>
@@ -603,9 +628,9 @@ export default function SectorWorkspacePage() {
                   <div className="flex items-center gap-3 shrink-0 flex-wrap">
                     <Link
                       href="/tools/lead-filter"
-                      className="px-4 py-2.5 rounded-xl bg-purple-900/60 hover:bg-purple-800/80 border border-purple-600/50 text-purple-200 font-bold text-xs flex items-center justify-center gap-2 shadow transition-all hover:scale-[1.02]"
+                      className="px-4 py-2.5 rounded-control bg-primary-subtle hover:bg-primary-subtle border border-primary/40 text-primary-soft font-semibold text-xs flex items-center justify-center gap-2 shadow transition-all hover:scale-[1.02]"
                     >
-                      <TrendingUp className="w-4 h-4 text-purple-300" /> Triagem Rápida
+                      <TrendingUp className="w-4 h-4 text-primary-soft" /> Triagem Rápida
                     </Link>
                     <ButtonLink size="sm" href="/tools/lead-sheet">
                       <FileSpreadsheet className="w-4 h-4" /> Abrir Planilha Completa
@@ -622,36 +647,36 @@ export default function SectorWorkspacePage() {
 
                   return (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                      <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-1">
-                        <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+                      <div className="p-5 rounded-card bg-surface-raised/80 border border-border space-y-1">
+                        <span className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider block">
                           Total de Leads Ativos
                         </span>
-                        <h3 className="text-2xl font-black text-white">{activeLeads.length}</h3>
-                        <span className="text-[11px] text-slate-400">Excluindo descartados</span>
+                        <h3 className="text-2xl font-semibold text-fg">{activeLeads.length}</h3>
+                        <span className="text-[11px] text-fg-muted">Excluindo descartados</span>
                       </div>
 
-                      <div className="p-5 rounded-2xl bg-slate-900/80 border border-amber-900/40 space-y-1">
-                        <span className="text-[11px] font-semibold text-amber-300 uppercase tracking-wider block">
+                      <div className="p-5 rounded-card bg-surface-raised/80 border border-warning/30 space-y-1">
+                        <span className="text-[11px] font-semibold text-warning-soft uppercase tracking-wider block">
                           Aguardando Designação
                         </span>
-                        <h3 className="text-2xl font-black text-amber-400">{unassignedLeads.length}</h3>
-                        <span className="text-[11px] text-slate-400">Sem consultor responsável</span>
+                        <h3 className="text-2xl font-semibold text-warning-soft">{unassignedLeads.length}</h3>
+                        <span className="text-[11px] text-fg-muted">Sem consultor responsável</span>
                       </div>
 
-                      <div className="p-5 rounded-2xl bg-slate-900/80 border border-purple-900/40 space-y-1">
-                        <span className="text-[11px] font-semibold text-purple-300 uppercase tracking-wider block">
+                      <div className="p-5 rounded-card bg-surface-raised/80 border border-primary/30 space-y-1">
+                        <span className="text-[11px] font-semibold text-primary-soft uppercase tracking-wider block">
                           Em Prospecção / Triagem
                         </span>
-                        <h3 className="text-2xl font-black text-purple-300">{inTriageLeads.length}</h3>
-                        <span className="text-[11px] text-slate-400">Contatos sendo qualificados</span>
+                        <h3 className="text-2xl font-semibold text-primary-soft">{inTriageLeads.length}</h3>
+                        <span className="text-[11px] text-fg-muted">Contatos sendo qualificados</span>
                       </div>
 
-                      <div className="p-5 rounded-2xl bg-slate-900/80 border border-emerald-900/40 space-y-1">
-                        <span className="text-[11px] font-semibold text-emerald-300 uppercase tracking-wider block">
+                      <div className="p-5 rounded-card bg-surface-raised/80 border border-success/30 space-y-1">
+                        <span className="text-[11px] font-semibold text-success-soft uppercase tracking-wider block">
                           Reuniões no Funil
                         </span>
-                        <h3 className="text-2xl font-black text-emerald-400">{meetingLeads.length}</h3>
-                        <span className="text-[11px] text-slate-400">Convertidos p/ Card de Vendas</span>
+                        <h3 className="text-2xl font-semibold text-success-soft">{meetingLeads.length}</h3>
+                        <span className="text-[11px] text-fg-muted">Convertidos p/ Card de Vendas</span>
                       </div>
                     </div>
                   );
@@ -659,12 +684,12 @@ export default function SectorWorkspacePage() {
 
                 {/* Filter Pills por Consultor de Negócios */}
                 <div className="flex items-center gap-2 overflow-x-auto pb-2">
-                  <span className="text-xs font-bold text-slate-400 whitespace-nowrap">Filtrar por:</span>
+                  <span className="text-xs font-semibold text-fg-muted whitespace-nowrap">Filtrar por:</span>
                   <button
                     onClick={() => setLeadAssigneeFilter('ALL')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${leadAssigneeFilter === 'ALL'
-                      ? 'bg-purple-600 text-white'
-                      : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'
+                    className={`px-3 py-1.5 rounded-control text-xs font-semibold whitespace-nowrap transition-colors ${leadAssigneeFilter === 'ALL'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-surface-raised border border-border text-fg-muted hover:text-fg'
                       }`}
                   >
                     Todos ({negociosLeads.filter((l) => l.status !== 'DISCARDED').length})
@@ -672,9 +697,9 @@ export default function SectorWorkspacePage() {
 
                   <button
                     onClick={() => setLeadAssigneeFilter('UNASSIGNED')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${leadAssigneeFilter === 'UNASSIGNED'
-                      ? 'bg-amber-600 text-white'
-                      : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'
+                    className={`px-3 py-1.5 rounded-control text-xs font-semibold whitespace-nowrap transition-colors ${leadAssigneeFilter === 'UNASSIGNED'
+                      ? 'bg-warning text-primary-foreground'
+                      : 'bg-surface-raised border border-border text-fg-muted hover:text-fg'
                       }`}
                   >
                     Sem Consultor ({negociosLeads.filter((l) => !l.assignedTo && l.status !== 'DISCARDED').length})
@@ -688,9 +713,9 @@ export default function SectorWorkspacePage() {
                       <button
                         key={u.id}
                         onClick={() => setLeadAssigneeFilter(u.id)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${leadAssigneeFilter === u.id
-                          ? 'bg-indigo-600 text-white'
-                          : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'
+                        className={`px-3 py-1.5 rounded-control text-xs font-semibold whitespace-nowrap transition-colors ${leadAssigneeFilter === u.id
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-surface-raised border border-border text-fg-muted hover:text-fg'
                           }`}
                       >
                         {u.name} ({count})
@@ -710,10 +735,10 @@ export default function SectorWorkspacePage() {
 
                   if (filteredLeads.length === 0) {
                     return (
-                      <div className="p-12 text-center bg-slate-900/40 border border-slate-800/80 rounded-2xl space-y-3">
-                        <Target className="w-10 h-10 text-slate-600 mx-auto" />
-                        <h4 className="text-sm font-bold text-white">Nenhum lead encontrado neste filtro</h4>
-                        <p className="text-xs text-slate-400 max-w-sm mx-auto">
+                      <div className="p-12 text-center bg-surface-raised/40 border border-border/80 rounded-card space-y-3">
+                        <Target className="w-10 h-10 text-fg-subtle mx-auto" />
+                        <h4 className="text-sm font-semibold text-fg">Nenhum lead encontrado neste filtro</h4>
+                        <p className="text-xs text-fg-muted max-w-sm mx-auto">
                           Importe uma planilha ou selecione outro consultor para visualizar a carteira de prospecção.
                         </p>
                       </div>
@@ -721,11 +746,11 @@ export default function SectorWorkspacePage() {
                   }
 
                   return (
-                    <div className="border border-slate-800 rounded-2xl bg-slate-900/60 overflow-hidden shadow-xl">
+                    <div className="border border-border rounded-card bg-surface-raised/60 overflow-hidden shadow-card">
                       <div className="overflow-x-auto">
                         <table className="w-full min-w-[640px] text-left text-xs border-collapse">
                           <thead>
-                            <tr className="border-b border-slate-800 bg-slate-950/80 text-slate-400 text-[11px] uppercase tracking-wider font-extrabold">
+                            <tr className="border-b border-border bg-surface-sunken/80 text-fg-muted text-[11px] uppercase tracking-wider font-semibold">
                               <th className="p-3.5">Empresa / Lead</th>
                               <th className="p-3.5">Contato</th>
                               <th className="p-3.5 min-w-[200px]">Consultor Designado (Negócios)</th>
@@ -734,22 +759,22 @@ export default function SectorWorkspacePage() {
                               <th className="p-3.5 text-right">Ação</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-800/60">
+                          <tbody className="divide-y divide-border">
                             {filteredLeads.map((lead) => {
                               return (
-                                <tr key={lead.id} className="hover:bg-slate-800/30 transition-colors">
-                                  <td className="p-3.5 font-bold text-white">
+                                <tr key={lead.id} className="hover:bg-surface-hover/30 transition-colors">
+                                  <td className="p-3.5 font-semibold text-fg">
                                     <div>{lead.companyName}</div>
                                     {lead.segment && (
-                                      <span className="text-[11px] text-purple-300/80 font-normal">
+                                      <span className="text-[11px] text-primary-soft font-normal">
                                         {lead.segment}
                                       </span>
                                     )}
                                   </td>
 
-                                  <td className="p-3.5 text-slate-300">
-                                    <div className="font-semibold text-slate-200">{lead.contactName || 'Sem contato'}</div>
-                                    <div className="text-[11px] text-slate-400 truncate max-w-[150px]">{lead.contactInfo || '-'}</div>
+                                  <td className="p-3.5 text-fg">
+                                    <div className="font-semibold text-fg">{lead.contactName || 'Sem contato'}</div>
+                                    <div className="text-[11px] text-fg-muted truncate max-w-[150px]">{lead.contactInfo || '-'}</div>
                                   </td>
 
                                   {/* Select de Consultor Designado */}
@@ -783,11 +808,11 @@ export default function SectorWorkspacePage() {
 
                                   <td className="p-3.5">
                                     <span
-                                      className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold border ${lead.status === 'CONVERTED_TO_PIPE'
-                                        ? 'bg-emerald-950/60 text-emerald-300 border-emerald-800'
+                                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${lead.status === 'CONVERTED_TO_PIPE'
+                                        ? 'bg-success-subtle text-success-soft border-success/30'
                                         : lead.status === 'IN_PROGRESS'
-                                          ? 'bg-purple-950/60 text-purple-300 border-purple-800'
-                                          : 'bg-amber-950/60 text-amber-300 border-amber-800'
+                                          ? 'bg-primary-subtle text-primary-soft border-primary/30'
+                                          : 'bg-warning-subtle text-warning-soft border-warning/30'
                                         }`}
                                     >
                                       {lead.status === 'CONVERTED_TO_PIPE'
@@ -798,15 +823,15 @@ export default function SectorWorkspacePage() {
                                     </span>
                                   </td>
 
-                                  <td className="p-3.5 text-slate-400 text-xs truncate max-w-[250px]">
-                                    {lead.actionPlan || <span className="text-slate-600 italic">Sem plano</span>}
+                                  <td className="p-3.5 text-fg-muted text-xs truncate max-w-[250px]">
+                                    {lead.actionPlan || <span className="text-fg-subtle italic">Sem plano</span>}
                                   </td>
 
                                   <td className="p-3.5 text-right">
                                     {lead.pipeCardId ? (
                                       <Link
                                         href={`/pipe?openCard=${lead.pipeCardId}`}
-                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-600/30 hover:bg-purple-600/50 text-purple-300 font-bold text-[11px] border border-purple-500/30 transition-colors"
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary-subtle hover:bg-primary/50 text-primary-soft font-semibold text-[11px] border border-primary/40 transition-colors"
                                       >
                                         <span>No Funil</span>
                                         <ExternalLink className="w-3 h-3" />
@@ -814,7 +839,7 @@ export default function SectorWorkspacePage() {
                                     ) : (
                                       <Link
                                         href="/tools/lead-sheet"
-                                        className="inline-flex items-center gap-1 text-[11px] text-indigo-400 hover:text-indigo-300 font-semibold"
+                                        className="inline-flex items-center gap-1 text-[11px] text-primary-soft hover:text-primary-soft font-semibold"
                                       >
                                         <span>Gerenciar</span>
                                         <ArrowRight className="w-3 h-3" />
@@ -842,20 +867,20 @@ export default function SectorWorkspacePage() {
             {currentSector.code === 'ADMJURFIN' && (
               <div className="space-y-6">
                 {/* Sector Tools Banner */}
-                <div className="p-6 rounded-2xl bg-gradient-to-r from-blue-950/70 via-slate-900 to-indigo-950/70 border border-blue-800/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
+                <div className="p-6 rounded-card bg-surface-raised border border-dept-adm/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-card">
                   <div className="space-y-1">
-                    <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-950 text-blue-300 border border-blue-700/50">
-                      <Scale className="w-3 h-3 text-blue-400" /> Utilitários Exclusivos de AdmJurFin
+                    <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-dept-adm-subtle text-dept-adm-soft border border-dept-adm/30">
+                      <Scale className="w-3 h-3 text-dept-adm-soft" /> Utilitários Exclusivos de AdmJurFin
                     </div>
-                    <h3 className="text-xl font-black text-white flex items-center gap-2">
+                    <h3 className="text-xl font-semibold text-fg flex items-center gap-2">
                       Central de Ferramentas Administrativas, Jurídicas & Financeiras
                     </h3>
-                    <p className="text-xs text-blue-200/80 max-w-2xl leading-relaxed">
+                    <p className="text-xs text-dept-adm-soft max-w-2xl leading-relaxed">
                       Gestão de fluxo de caixa em tempo real, conciliação de receitas/despesas de projetos, minutas contratuais e conformidade jurídica da SciTec jr.
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-blue-950/80 border border-blue-700/50 text-blue-300">
+                    <span className="text-xs font-semibold px-3 py-1.5 rounded-control bg-dept-adm-subtle border border-dept-adm/30 text-dept-adm-soft">
                       Painel Financeiro Ativo
                     </span>
                   </div>
@@ -863,30 +888,30 @@ export default function SectorWorkspacePage() {
 
                 {/* Financial KPI Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-1">
-                    <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+                  <div className="p-5 rounded-card bg-surface-raised/80 border border-border space-y-1">
+                    <span className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider block">
                       Saldo Operacional SciTec
                     </span>
-                    <h3 className="text-2xl font-black text-emerald-400">
+                    <h3 className="text-2xl font-semibold text-success-soft">
                       {financeData.metrics.currentBalance.toLocaleString('pt-BR', {
                         style: 'currency',
                         currency: 'BRL',
                       })}
                     </h3>
-                    <span className="text-[11px] text-slate-400">Receitas pagas - Despesas pagas</span>
+                    <span className="text-[11px] text-fg-muted">Receitas pagas - Despesas pagas</span>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-1">
-                    <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+                  <div className="p-5 rounded-card bg-surface-raised/80 border border-border space-y-1">
+                    <span className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider block">
                       Total Receitas (Entradas)
                     </span>
-                    <h3 className="text-2xl font-black text-blue-400">
+                    <h3 className="text-2xl font-semibold text-dept-adm-soft">
                       {financeData.metrics.totalInflow.toLocaleString('pt-BR', {
                         style: 'currency',
                         currency: 'BRL',
                       })}
                     </h3>
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] text-fg-muted">
                       +{' '}
                       {financeData.metrics.pendingInflow.toLocaleString('pt-BR', {
                         style: 'currency',
@@ -896,25 +921,25 @@ export default function SectorWorkspacePage() {
                     </span>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-1">
-                    <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+                  <div className="p-5 rounded-card bg-surface-raised/80 border border-border space-y-1">
+                    <span className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider block">
                       Total Despesas (Saídas)
                     </span>
-                    <h3 className="text-2xl font-black text-rose-400">
+                    <h3 className="text-2xl font-semibold text-danger-soft">
                       {financeData.metrics.totalOutflow.toLocaleString('pt-BR', {
                         style: 'currency',
                         currency: 'BRL',
                       })}
                     </h3>
-                    <span className="text-[11px] text-slate-400">Infraestrutura, ferramentas e reembolsos</span>
+                    <span className="text-[11px] text-fg-muted">Infraestrutura, ferramentas e reembolsos</span>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-gradient-to-br from-blue-950/60 to-slate-900 border border-blue-800/40 flex flex-col justify-between">
+                  <div className="p-5 rounded-card bg-surface-raised border border-dept-adm/30 flex flex-col justify-between">
                     <div>
-                      <span className="text-[11px] font-bold text-blue-300 uppercase tracking-wider block">
+                      <span className="text-[11px] font-semibold text-dept-adm-soft uppercase tracking-wider block">
                         Ação Financeira
                       </span>
-                      <p className="text-[11px] text-slate-400 mt-1">
+                      <p className="text-[11px] text-fg-muted mt-1">
                         Registrar entrada de sinal ou despesa de projeto
                       </p>
                     </div>
@@ -923,7 +948,7 @@ export default function SectorWorkspacePage() {
                         <Plus className="w-3.5 h-3.5" /> Nova Movimentação
                       </Button>
                     ) : (
-                      <div className="mt-3 py-2 px-3 rounded-xl bg-slate-950/80 border border-slate-800 text-center text-xs text-slate-400 font-medium">
+                      <div className="mt-3 py-2 px-3 rounded-control bg-surface-sunken/80 border border-border text-center text-xs text-fg-muted font-medium">
                         <Lock className="w-3.5 h-3.5 inline mr-1 -mt-0.5" aria-hidden="true" />Registro restrito ao AdmJurFin
                       </div>
                     )}
@@ -931,12 +956,12 @@ export default function SectorWorkspacePage() {
                 </div>
 
                 {/* Financial Transactions List */}
-                <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-4">
+                <div className="rounded-card bg-surface-raised/80 border border-border p-5 space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                      <Receipt className="w-4 h-4 text-blue-400" /> Extrato Financeiro & Lançamentos
+                    <h3 className="text-sm font-semibold text-fg flex items-center gap-2">
+                      <Receipt className="w-4 h-4 text-dept-adm-soft" /> Extrato Financeiro & Lançamentos
                     </h3>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-fg-muted">
                       {financeData.transactions.length} registros
                     </span>
                   </div>
@@ -944,7 +969,7 @@ export default function SectorWorkspacePage() {
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[640px] text-left text-xs">
                       <thead>
-                        <tr className="border-b border-slate-800 text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
+                        <tr className="border-b border-border text-fg-muted font-semibold uppercase tracking-wider text-[11px]">
                           <th className="pb-3">Descrição</th>
                           <th className="pb-3">Tipo</th>
                           <th className="pb-3">Categoria</th>
@@ -953,32 +978,32 @@ export default function SectorWorkspacePage() {
                           <th className="pb-3 text-right">Valor (R$)</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-800/60">
+                      <tbody className="divide-y divide-border">
                         {financeData.transactions.map((t) => (
-                          <tr key={t.id} className="hover:bg-slate-800/30 transition-colors">
-                            <td className="py-3 font-medium text-white">{t.description}</td>
+                          <tr key={t.id} className="hover:bg-surface-hover/30 transition-colors">
+                            <td className="py-3 font-medium text-fg">{t.description}</td>
                             <td className="py-3">
                               <span
-                                className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${t.type === 'INFLOW'
-                                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                                  : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${t.type === 'INFLOW'
+                                  ? 'bg-success-subtle text-success-soft border border-success/40'
+                                  : 'bg-danger-subtle text-danger-soft border border-danger/40'
                                   }`}
                               >
                                 {t.type === 'INFLOW' ? 'Receita' : 'Despesa'}
                               </span>
                             </td>
-                            <td className="py-3 text-slate-300">{t.category}</td>
+                            <td className="py-3 text-fg">{t.category}</td>
                             <td className="py-3">
                               <span
-                                className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${t.status === 'PAID'
-                                  ? 'bg-blue-500/20 text-blue-300'
-                                  : 'bg-amber-500/20 text-amber-300'
+                                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${t.status === 'PAID'
+                                  ? 'bg-info-subtle text-info-soft'
+                                  : 'bg-warning-subtle text-warning-soft'
                                   }`}
                               >
                                 {t.status === 'PAID' ? 'Liquidado' : 'Pendente'}
                               </span>
                             </td>
-                            <td className="py-3 text-slate-400">
+                            <td className="py-3 text-fg-muted">
                               {t.paymentDate
                                 ? new Date(t.paymentDate).toLocaleDateString('pt-BR')
                                 : t.dueDate
@@ -986,7 +1011,7 @@ export default function SectorWorkspacePage() {
                                   : '-'}
                             </td>
                             <td
-                              className={`py-3 text-right font-bold ${t.type === 'INFLOW' ? 'text-emerald-400' : 'text-rose-400'
+                              className={`py-3 text-right font-semibold ${t.type === 'INFLOW' ? 'text-success-soft' : 'text-danger-soft'
                                 }`}
                             >
                               {t.type === 'INFLOW' ? '+' : '-'}{' '}
@@ -1004,9 +1029,9 @@ export default function SectorWorkspacePage() {
 
                 {/* AdmJurFin Specialized Tools Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
-                  <div className="p-5 rounded-2xl bg-slate-900/80 border border-blue-800/40 space-y-3">
+                  <div className="p-5 rounded-card bg-surface-raised/80 border border-dept-adm/30 space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="p-2.5 rounded-xl bg-blue-950/80 border border-blue-800/60 text-blue-400">
+                      <div className="p-2.5 rounded-control bg-dept-adm-subtle border border-dept-adm/30 text-dept-adm-soft">
                         <FileText className="w-5 h-5" />
                       </div>
                       <Badge tone="info">
@@ -1014,16 +1039,16 @@ export default function SectorWorkspacePage() {
                       </Badge>
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-white">Gerador de Minutas & Contratos</h4>
-                      <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                      <h4 className="text-sm font-semibold text-fg">Gerador de Minutas & Contratos</h4>
+                      <p className="text-xs text-fg-muted mt-1 leading-relaxed">
                         Modelos contratuais de prestação de serviços de TI, termos aditivos e acordos de confidencialidade (NDA) da SciTec jr.
                       </p>
                     </div>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-slate-900/80 border border-blue-800/40 space-y-3">
+                  <div className="p-5 rounded-card bg-surface-raised/80 border border-dept-adm/30 space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="p-2.5 rounded-xl bg-blue-950/80 border border-blue-800/60 text-blue-400">
+                      <div className="p-2.5 rounded-control bg-dept-adm-subtle border border-dept-adm/30 text-dept-adm-soft">
                         <Receipt className="w-5 h-5" />
                       </div>
                       <Badge tone="info">
@@ -1031,16 +1056,16 @@ export default function SectorWorkspacePage() {
                       </Badge>
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-white">Emissor de Faturas & Recibos PJ</h4>
-                      <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                      <h4 className="text-sm font-semibold text-fg">Emissor de Faturas & Recibos PJ</h4>
+                      <p className="text-xs text-fg-muted mt-1 leading-relaxed">
                         Emissão de comprovantes de pagamento e faturas personalizadas com dados cadastrais e CNPJ da Empresa Júnior.
                       </p>
                     </div>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-slate-900/80 border border-blue-800/40 space-y-3">
+                  <div className="p-5 rounded-card bg-surface-raised/80 border border-dept-adm/30 space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="p-2.5 rounded-xl bg-blue-950/80 border border-blue-800/60 text-blue-400">
+                      <div className="p-2.5 rounded-control bg-dept-adm-subtle border border-dept-adm/30 text-dept-adm-soft">
                         <Scale className="w-5 h-5" />
                       </div>
                       <Badge tone="info">
@@ -1048,8 +1073,8 @@ export default function SectorWorkspacePage() {
                       </Badge>
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-white">Simulador Tributário & Fiscal</h4>
-                      <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                      <h4 className="text-sm font-semibold text-fg">Simulador Tributário & Fiscal</h4>
+                      <p className="text-xs text-fg-muted mt-1 leading-relaxed">
                         Conformidade com enquadramento de entidade sem fins lucrativos e cálculo de alíquotas incidentes sobre projetos.
                       </p>
                     </div>
@@ -1061,15 +1086,15 @@ export default function SectorWorkspacePage() {
             {/* MIDIAS TOOLS: CALENDÁRIO EDITORIAL & BRANDING */}
             {currentSector.code === 'MIDIAS' && (
               <div className="space-y-6">
-                <div className="p-6 rounded-2xl bg-gradient-to-r from-pink-950/70 via-slate-900 to-purple-950/70 border border-pink-800/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
+                <div className="p-6 rounded-card bg-surface-raised border border-dept-midias/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-card">
                   <div className="space-y-1">
-                    <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-pink-950 text-pink-300 border border-pink-700/50">
-                      <Palette className="w-3 h-3 text-pink-400" /> Utilitários Exclusivos de Mídias
+                    <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-dept-midias-subtle text-dept-midias-soft border border-dept-midias/30">
+                      <Palette className="w-3 h-3 text-dept-midias-soft" /> Utilitários Exclusivos de Mídias
                     </div>
-                    <h3 className="text-xl font-black text-white flex items-center gap-2">
+                    <h3 className="text-xl font-semibold text-fg flex items-center gap-2">
                       Central de Ferramentas de Mídias, Marketing & Criação
                     </h3>
-                    <p className="text-xs text-pink-200/80 max-w-2xl leading-relaxed">
+                    <p className="text-xs text-dept-midias-soft max-w-2xl leading-relaxed">
                       Planejamento editorial, governança da marca SciTec jr., produção de criativos e campanhas de atração institucional.
                     </p>
                   </div>
@@ -1080,12 +1105,12 @@ export default function SectorWorkspacePage() {
                           setIsCreateCardModalOpen(true);
                         }
                       }}
-                      className="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-bold text-xs shadow-md shadow-pink-900/40 flex items-center gap-1.5 transition-all shrink-0"
+                      className="px-4 py-2 rounded-control bg-dept-midias hover:bg-dept-midias/90 text-primary-foreground font-semibold text-xs shadow-card flex items-center gap-1.5 transition-all shrink-0"
                     >
                       <Plus className="w-4 h-4" /> Agendar Nova Pauta
                     </button>
                   ) : (
-                    <div className="px-3.5 py-1.5 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-400 font-medium shrink-0">
+                    <div className="px-3.5 py-1.5 rounded-control bg-surface-sunken/80 border border-border text-xs text-fg-muted font-medium shrink-0">
                       <Lock className="w-3.5 h-3.5 inline mr-1 -mt-0.5" aria-hidden="true" />Pauta restrita a Mídias
                     </div>
                   )}
@@ -1094,10 +1119,10 @@ export default function SectorWorkspacePage() {
                 {/* Editorial Schedule Cards */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                      <Calendar className="w-4 h-4 text-pink-400" /> Pautas Editoriais da Semana
+                    <h4 className="text-sm font-semibold text-fg flex items-center gap-2">
+                      <Calendar className="w-4 h-4 text-dept-midias-soft" /> Pautas Editoriais da Semana
                     </h4>
-                    <span className="text-xs text-slate-400">Instagram, LinkedIn e TikTok</span>
+                    <span className="text-xs text-fg-muted">Instagram, LinkedIn e TikTok</span>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1107,42 +1132,42 @@ export default function SectorWorkspacePage() {
                         title: 'Carrossel: Por que sua empresa precisa de um Sistema Sob Medida?',
                         channel: 'Instagram',
                         status: 'Agendado/Postado',
-                        color: 'border-emerald-500/40 bg-emerald-950/20 text-emerald-300',
+                        color: 'border-success/40 bg-success-subtle text-success-soft',
                       },
                       {
                         date: '23/09 (Quarta)',
                         title: 'Reels: Bastidores da Imersão Técnica SciTec jr.',
                         channel: 'Instagram & TikTok',
                         status: 'Em Design & Edição',
-                        color: 'border-purple-500/40 bg-purple-950/20 text-purple-300',
+                        color: 'border-primary/40 bg-primary-subtle text-primary-soft',
                       },
                       {
                         date: '26/09 (Sábado)',
                         title: 'Artigo: Como a IA Transforma Pequenos Negócios',
                         channel: 'LinkedIn',
                         status: 'Aprovação Interna',
-                        color: 'border-amber-500/40 bg-amber-950/20 text-amber-300',
+                        color: 'border-warning/40 bg-warning-subtle text-warning-soft',
                       },
                     ].map((post, i) => (
                       <div
                         key={i}
-                        className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3 hover:border-pink-800/50 transition-all flex flex-col justify-between"
+                        className="p-5 rounded-card bg-surface-raised/80 border border-border space-y-3 hover:border-dept-midias/30 transition-all flex flex-col justify-between"
                       >
                         <div className="space-y-2">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-pink-400 flex items-center gap-1">
+                            <span className="text-xs font-semibold text-dept-midias-soft flex items-center gap-1">
                               <Calendar className="w-3.5 h-3.5" /> {post.date}
                             </span>
-                            <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${post.color}`}>
+                            <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${post.color}`}>
                               {post.status}
                             </span>
                           </div>
-                          <h4 className="text-sm font-bold text-white">{post.title}</h4>
+                          <h4 className="text-sm font-semibold text-fg">{post.title}</h4>
                         </div>
 
-                        <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-                          <span>Canal: <strong className="text-white">{post.channel}</strong></span>
-                          <span className="text-pink-400 hover:text-pink-300 font-semibold cursor-pointer">
+                        <div className="pt-3 border-t border-border/80 flex items-center justify-between text-xs text-fg-muted">
+                          <span>Canal: <strong className="text-fg">{post.channel}</strong></span>
+                          <span className="text-dept-midias-soft hover:text-dept-midias-soft font-semibold cursor-pointer">
                             Ver Detalhes →
                           </span>
                         </div>
@@ -1153,9 +1178,9 @@ export default function SectorWorkspacePage() {
 
                 {/* Mídias Specialized Tools Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
-                  <div className="p-5 rounded-2xl bg-slate-900/80 border border-pink-800/40 space-y-3">
+                  <div className="p-5 rounded-card bg-surface-raised/80 border border-dept-midias/30 space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="p-2.5 rounded-xl bg-pink-950/80 border border-pink-800/60 text-pink-400">
+                      <div className="p-2.5 rounded-control bg-dept-midias-subtle border border-dept-midias/30 text-dept-midias-soft">
                         <Palette className="w-5 h-5" />
                       </div>
                       <Badge tone="primary">
@@ -1163,16 +1188,16 @@ export default function SectorWorkspacePage() {
                       </Badge>
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-white">Identidade Visual & Ativos de Marca</h4>
-                      <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                      <h4 className="text-sm font-semibold text-fg">Identidade Visual & Ativos de Marca</h4>
+                      <p className="text-xs text-fg-muted mt-1 leading-relaxed">
                         Logos oficiais em alta resolução (SVG, PNG), paleta de cores corporativa da SciTec e manual de aplicação de marca.
                       </p>
                     </div>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-slate-900/80 border border-pink-800/40 space-y-3">
+                  <div className="p-5 rounded-card bg-surface-raised/80 border border-dept-midias/30 space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="p-2.5 rounded-xl bg-pink-950/80 border border-pink-800/60 text-pink-400">
+                      <div className="p-2.5 rounded-control bg-dept-midias-subtle border border-dept-midias/30 text-dept-midias-soft">
                         <Sparkles className="w-5 h-5" />
                       </div>
                       <Badge tone="primary">
@@ -1180,16 +1205,16 @@ export default function SectorWorkspacePage() {
                       </Badge>
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-white">Gerador de Briefings de Conteúdo</h4>
-                      <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                      <h4 className="text-sm font-semibold text-fg">Gerador de Briefings de Conteúdo</h4>
+                      <p className="text-xs text-fg-muted mt-1 leading-relaxed">
                         Estruturação de roteiros, ganchos (hooks) para reels e carrosséis com foco em atração de novos clientes para o comercial.
                       </p>
                     </div>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-slate-900/80 border border-pink-800/40 space-y-3">
+                  <div className="p-5 rounded-card bg-surface-raised/80 border border-dept-midias/30 space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="p-2.5 rounded-xl bg-pink-950/80 border border-pink-800/60 text-pink-400">
+                      <div className="p-2.5 rounded-control bg-dept-midias-subtle border border-dept-midias/30 text-dept-midias-soft">
                         <ExternalLink className="w-5 h-5" />
                       </div>
                       <Badge tone="primary">
@@ -1197,8 +1222,8 @@ export default function SectorWorkspacePage() {
                       </Badge>
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-white">Central de Links de Divulgação</h4>
-                      <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                      <h4 className="text-sm font-semibold text-fg">Central de Links de Divulgação</h4>
+                      <p className="text-xs text-fg-muted mt-1 leading-relaxed">
                         Gestão dos links da bio do Instagram, formulários de prospecção e redirecionamento para o funil comercial.
                       </p>
                     </div>
@@ -1210,77 +1235,77 @@ export default function SectorWorkspacePage() {
             {/* GENTE TOOLS: GESTÃO DE PESSOAS & DHO */}
             {currentSector.code === 'GENTE' && (
               <div className="space-y-6">
-                <div className="p-6 rounded-2xl bg-gradient-to-r from-amber-950/70 via-slate-900 to-purple-950/70 border border-amber-800/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
+                <div className="p-6 rounded-card bg-surface-raised border border-dept-gente/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-card">
                   <div className="space-y-1">
-                    <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-950 text-amber-300 border border-amber-700/50">
-                      <Users className="w-3 h-3 text-amber-400" /> Utilitários Exclusivos de Gente
+                    <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-dept-gente-subtle text-dept-gente-soft border border-dept-gente/30">
+                      <Users className="w-3 h-3 text-dept-gente-soft" /> Utilitários Exclusivos de Gente
                     </div>
-                    <h3 className="text-xl font-black text-white flex items-center gap-2">
+                    <h3 className="text-xl font-semibold text-fg flex items-center gap-2">
                       Central de Ferramentas de Gente, Gestão & DHO
                     </h3>
-                    <p className="text-xs text-amber-200/80 max-w-2xl leading-relaxed">
+                    <p className="text-xs text-dept-gente-soft max-w-2xl leading-relaxed">
                       Acompanhamento da jornada dos membros, taxa de alocação técnica, ciclos de feedback e planos de desenvolvimento individual.
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-950/80 border border-amber-700/50 text-amber-300">
+                    <span className="text-xs font-semibold px-3 py-1.5 rounded-control bg-dept-gente-subtle border border-dept-gente/30 text-dept-gente-soft">
                       Ciclo PDI Ativo
                     </span>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-1">
-                    <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+                  <div className="p-5 rounded-card bg-surface-raised/80 border border-border space-y-1">
+                    <span className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider block">
                       Membros Cadastrados
                     </span>
-                    <h3 className="text-2xl font-black text-white">{users.length} membros</h3>
-                    <span className="text-[11px] text-slate-400">Distribuídos nas 4 diretorias</span>
+                    <h3 className="text-2xl font-semibold text-fg">{users.length} membros</h3>
+                    <span className="text-[11px] text-fg-muted">Distribuídos nas 4 diretorias</span>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-1">
-                    <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+                  <div className="p-5 rounded-card bg-surface-raised/80 border border-border space-y-1">
+                    <span className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider block">
                       Taxa de Alocação em Projetos
                     </span>
-                    <h3 className="text-2xl font-black text-amber-400">83.3%</h3>
-                    <span className="text-[11px] text-slate-400">Membros ativos em clientes ou demandas</span>
+                    <h3 className="text-2xl font-semibold text-dept-gente-soft">83.3%</h3>
+                    <span className="text-[11px] text-fg-muted">Membros ativos em clientes ou demandas</span>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-1">
-                    <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+                  <div className="p-5 rounded-card bg-surface-raised/80 border border-border space-y-1">
+                    <span className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider block">
                       Ciclo de PDI Vigente
                     </span>
-                    <h3 className="text-2xl font-black text-purple-400">2026.2</h3>
-                    <span className="text-[11px] text-slate-400">Checkpoints mensais em andamento</span>
+                    <h3 className="text-2xl font-semibold text-primary-soft">2026.2</h3>
+                    <span className="text-[11px] text-fg-muted">Checkpoints mensais em andamento</span>
                   </div>
                 </div>
 
                 {/* Team Members Allocation List */}
-                <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-4">
-                  <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                    <UserCheck className="w-4 h-4 text-amber-400" /> Alocação & Cargos da Equipe
+                <div className="rounded-card bg-surface-raised/80 border border-border p-5 space-y-4">
+                  <h3 className="text-sm font-semibold text-fg flex items-center gap-2">
+                    <UserCheck className="w-4 h-4 text-dept-gente-soft" /> Alocação & Cargos da Equipe
                   </h3>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {users.map((u) => (
                       <div
                         key={u.id}
-                        className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center gap-3"
+                        className="p-4 rounded-control bg-surface-sunken/70 border border-border flex items-center gap-3"
                       >
                         <img
                           src={
                             u.avatar ||
-                            `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name)}&background=7c3aed&color=fff`
+                            `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name)}&background=6d28d9&color=fff`
                           }
                           alt={u.name}
-                          className="w-10 h-10 rounded-full object-cover border border-purple-500/40"
+                          className="w-10 h-10 rounded-full object-cover border border-primary/40"
                         />
                         <div className="flex-1 min-w-0">
-                          <h4 className="text-xs font-bold text-white truncate">{u.name}</h4>
-                          <span className="text-[11px] font-medium text-purple-300 block">
+                          <h4 className="text-xs font-semibold text-fg truncate">{u.name}</h4>
+                          <span className="text-[11px] font-medium text-primary-soft block">
                             {getUserCargoTitle(u)} • {unitName(u.departmentCode)}
                           </span>
-                          <span className="text-[11px] text-slate-400 truncate block">
+                          <span className="text-[11px] text-fg-muted truncate block">
                             {u.email}
                           </span>
                         </div>
@@ -1291,9 +1316,9 @@ export default function SectorWorkspacePage() {
 
                 {/* Gente Specialized Tools Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
-                  <div className="p-5 rounded-2xl bg-slate-900/80 border border-amber-800/40 space-y-3">
+                  <div className="p-5 rounded-card bg-surface-raised/80 border border-dept-gente/30 space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="p-2.5 rounded-xl bg-amber-950/80 border border-amber-800/60 text-amber-400">
+                      <div className="p-2.5 rounded-control bg-dept-gente-subtle border border-dept-gente/30 text-dept-gente-soft">
                         <Clock className="w-5 h-5" />
                       </div>
                       <Badge tone="warning">
@@ -1301,16 +1326,16 @@ export default function SectorWorkspacePage() {
                       </Badge>
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-white">Banco de Horas & Dedicação Semanal</h4>
-                      <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                      <h4 className="text-sm font-semibold text-fg">Banco de Horas & Dedicação Semanal</h4>
+                      <p className="text-xs text-fg-muted mt-1 leading-relaxed">
                         Acompanhamento das horas dedicadas pelos membros em projetos comerciais, núcleos técnicos e rotinas internas.
                       </p>
                     </div>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-slate-900/80 border border-amber-800/40 space-y-3">
+                  <div className="p-5 rounded-card bg-surface-raised/80 border border-dept-gente/30 space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="p-2.5 rounded-xl bg-amber-950/80 border border-amber-800/60 text-amber-400">
+                      <div className="p-2.5 rounded-control bg-dept-gente-subtle border border-dept-gente/30 text-dept-gente-soft">
                         <Award className="w-5 h-5" />
                       </div>
                       <Badge tone="warning">
@@ -1318,16 +1343,16 @@ export default function SectorWorkspacePage() {
                       </Badge>
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-white">Matriz de Avaliação 360° & PDI</h4>
-                      <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                      <h4 className="text-sm font-semibold text-fg">Matriz de Avaliação 360° & PDI</h4>
+                      <p className="text-xs text-fg-muted mt-1 leading-relaxed">
                         Avaliação de competências técnicas e comportamentais para promoção de assessores, gerentes e lideranças.
                       </p>
                     </div>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-slate-900/80 border border-amber-800/40 space-y-3">
+                  <div className="p-5 rounded-card bg-surface-raised/80 border border-dept-gente/30 space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="p-2.5 rounded-xl bg-amber-950/80 border border-amber-800/60 text-amber-400">
+                      <div className="p-2.5 rounded-control bg-dept-gente-subtle border border-dept-gente/30 text-dept-gente-soft">
                         <UserCheck className="w-5 h-5" />
                       </div>
                       <Badge tone="warning">
@@ -1335,8 +1360,8 @@ export default function SectorWorkspacePage() {
                       </Badge>
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-white">Emissor de Certificados de Membro</h4>
-                      <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                      <h4 className="text-sm font-semibold text-fg">Emissor de Certificados de Membro</h4>
+                      <p className="text-xs text-fg-muted mt-1 leading-relaxed">
                         Emissão de certificados comprobatórios de atuação júnior para validação de horas de extensão e atividades complementares.
                       </p>
                     </div>
@@ -1348,21 +1373,21 @@ export default function SectorWorkspacePage() {
             {/* NEGOCIOS TOOLS: CENTRAL COMERCIAL COMPLETA */}
             {currentSector.code === 'NEGOCIOS' && (
               <div className="space-y-6">
-                <div className="p-6 rounded-2xl bg-gradient-to-r from-purple-950/70 via-slate-900 to-indigo-950/70 border border-purple-800/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
+                <div className="p-6 rounded-card bg-surface-raised border border-dept-neg/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-card">
                   <div className="space-y-1">
-                    <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-950 text-purple-300 border border-purple-700/50">
-                      <Wrench className="w-3 h-3 text-purple-400" /> Utilitários Exclusivos de Negócios
+                    <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-dept-neg-subtle text-dept-neg-soft border border-dept-neg/30">
+                      <Wrench className="w-3 h-3 text-dept-neg-soft" /> Utilitários Exclusivos de Negócios
                     </div>
-                    <h3 className="text-xl font-black text-white flex items-center gap-2">
+                    <h3 className="text-xl font-semibold text-fg flex items-center gap-2">
                       Central de Ferramentas Comerciais & Prospecção
                     </h3>
-                    <p className="text-xs text-purple-200/80 max-w-2xl leading-relaxed">
+                    <p className="text-xs text-dept-neg-soft max-w-2xl leading-relaxed">
                       Ferramentas científicas e de automação para simulação de orçamentos, importação de planilhas de prospecção e triagem ágil de oportunidades da SciTec jr.
                     </p>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-purple-950/80 border border-purple-700/50 text-purple-300">
+                    <span className="text-xs font-semibold px-3 py-1.5 rounded-control bg-dept-neg-subtle border border-dept-neg/30 text-dept-neg-soft">
                       {canUseNegociosTools(currentProfile) ? 4 : 3} Ferramentas Ativas
                     </span>
                   </div>
@@ -1371,10 +1396,10 @@ export default function SectorWorkspacePage() {
                 {/* Grid com todas as ferramentas de Negócios */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                   {/* Ferramenta 1: Simulador de Precificação */}
-                  <div className="p-6 rounded-2xl bg-slate-900/80 border border-purple-500/40 hover:border-purple-500 hover:shadow-xl hover:shadow-purple-950/30 flex flex-col justify-between space-y-4 transition-all group">
+                  <div className="p-6 rounded-card bg-surface-raised/80 border border-primary/40 hover:border-primary/40 hover:shadow-card flex flex-col justify-between space-y-4 transition-all group">
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <div className="p-3 rounded-xl bg-purple-950/80 border border-purple-800/60 text-purple-300">
+                        <div className="p-3 rounded-control bg-primary-subtle border border-primary/30 text-primary-soft">
                           <Calculator className="w-6 h-6" />
                         </div>
                         <Badge tone="success">
@@ -1382,20 +1407,20 @@ export default function SectorWorkspacePage() {
                         </Badge>
                       </div>
                       <div>
-                        <span className="text-[11px] font-bold text-purple-400 uppercase tracking-wider">
+                        <span className="text-[11px] font-semibold text-primary-soft uppercase tracking-wider">
                           Precificação & Propostas
                         </span>
-                        <h4 className="text-base font-bold text-white mt-0.5 group-hover:text-purple-300 transition-colors">
+                        <h4 className="text-base font-semibold text-fg mt-0.5 group-hover:text-primary-soft transition-colors">
                           Motor de Simulação & Precificação
                         </h4>
-                        <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+                        <p className="text-xs text-fg-muted mt-2 leading-relaxed">
                           Cálculo científico de preço de venda e custos de equipe técnica baseado nas taxas horárias dos núcleos, modificadores de porte, urgência e complexidade.
                         </p>
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between">
-                      <span className="text-[11px] text-slate-400">Pronto para uso</span>
+                    <div className="pt-3 border-t border-border/80 flex items-center justify-between">
+                      <span className="text-[11px] text-fg-muted">Pronto para uso</span>
                       <ButtonLink size="sm" href="/tools/pricing">
                         Abrir Simulador <ArrowRight className="w-3.5 h-3.5" />
                       </ButtonLink>
@@ -1403,10 +1428,10 @@ export default function SectorWorkspacePage() {
                   </div>
 
                   {/* Ferramenta 2: Triagem Rápida */}
-                  <div className="p-6 rounded-2xl bg-slate-900/80 border border-purple-500/40 hover:border-purple-500 hover:shadow-xl hover:shadow-purple-950/30 flex flex-col justify-between space-y-4 transition-all group">
+                  <div className="p-6 rounded-card bg-surface-raised/80 border border-primary/40 hover:border-primary/40 hover:shadow-card flex flex-col justify-between space-y-4 transition-all group">
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <div className="p-3 rounded-xl bg-purple-950/80 border border-purple-800/60 text-purple-300">
+                        <div className="p-3 rounded-control bg-primary-subtle border border-primary/30 text-primary-soft">
                           <Filter className="w-6 h-6" />
                         </div>
                         <Badge tone="primary">
@@ -1414,20 +1439,20 @@ export default function SectorWorkspacePage() {
                         </Badge>
                       </div>
                       <div>
-                        <span className="text-[11px] font-bold text-purple-400 uppercase tracking-wider">
+                        <span className="text-[11px] font-semibold text-primary-soft uppercase tracking-wider">
                           Prospecção & Qualificação
                         </span>
-                        <h4 className="text-base font-bold text-white mt-0.5 group-hover:text-purple-300 transition-colors">
+                        <h4 className="text-base font-semibold text-fg mt-0.5 group-hover:text-primary-soft transition-colors">
                           Triagem Rápida (Decisão Ágil)
                         </h4>
-                        <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+                        <p className="text-xs text-fg-muted mt-2 leading-relaxed">
                           Qualificação preliminar ágil com cartões de decisão individual com atalhos de teclado (Aprovar para carteira ou Descartar com justificativa).
                         </p>
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between">
-                      <span className="text-[11px] text-slate-400">Pronto para uso</span>
+                    <div className="pt-3 border-t border-border/80 flex items-center justify-between">
+                      <span className="text-[11px] text-fg-muted">Pronto para uso</span>
                       <ButtonLink size="sm" href="/tools/lead-filter">
                         Abrir Decisão Ágil <ArrowRight className="w-3.5 h-3.5" />
                       </ButtonLink>
@@ -1435,10 +1460,10 @@ export default function SectorWorkspacePage() {
                   </div>
 
                   {/* Ferramenta 3: Planilha de Leads */}
-                  <div className="p-6 rounded-2xl bg-slate-900/80 border border-purple-500/40 hover:border-purple-500 hover:shadow-xl hover:shadow-purple-950/30 flex flex-col justify-between space-y-4 transition-all group">
+                  <div className="p-6 rounded-card bg-surface-raised/80 border border-primary/40 hover:border-primary/40 hover:shadow-card flex flex-col justify-between space-y-4 transition-all group">
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <div className="p-3 rounded-xl bg-purple-950/80 border border-purple-800/60 text-purple-300">
+                        <div className="p-3 rounded-control bg-primary-subtle border border-primary/30 text-primary-soft">
                           <FileSpreadsheet className="w-6 h-6" />
                         </div>
                         <Badge tone="success">
@@ -1446,20 +1471,20 @@ export default function SectorWorkspacePage() {
                         </Badge>
                       </div>
                       <div>
-                        <span className="text-[11px] font-bold text-purple-400 uppercase tracking-wider">
+                        <span className="text-[11px] font-semibold text-primary-soft uppercase tracking-wider">
                           Prospecção & Conversão
                         </span>
-                        <h4 className="text-base font-bold text-white mt-0.5 group-hover:text-purple-300 transition-colors">
+                        <h4 className="text-base font-semibold text-fg mt-0.5 group-hover:text-primary-soft transition-colors">
                           Anotação e Triagem de Leads (.xlsx/.csv)
                         </h4>
-                        <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+                        <p className="text-xs text-fg-muted mt-2 leading-relaxed">
                           Importação inteligente de planilhas de prospecção, mapeamento de colunas, plano de ação e conversão direta para o Funil de Vendas.
                         </p>
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between">
-                      <span className="text-[11px] text-slate-400">Pronto para uso</span>
+                    <div className="pt-3 border-t border-border/80 flex items-center justify-between">
+                      <span className="text-[11px] text-fg-muted">Pronto para uso</span>
                       <ButtonLink size="sm" href="/tools/lead-sheet">
                         Abrir Planilha <ArrowRight className="w-3.5 h-3.5" />
                       </ButtonLink>
@@ -1467,62 +1492,62 @@ export default function SectorWorkspacePage() {
                   </div>
 
                   {/* Ferramenta 4: Gerador de Propostas AI */}
-                  <div className="p-6 rounded-2xl bg-slate-900/40 border border-slate-800/80 flex flex-col justify-between space-y-4 opacity-75">
+                  <div className="p-6 rounded-card bg-surface-raised/40 border border-border/80 flex flex-col justify-between space-y-4 opacity-75">
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <div className="p-3 rounded-xl bg-purple-950/60 border border-purple-800/40 text-purple-300">
+                        <div className="p-3 rounded-control bg-primary-subtle border border-primary/30 text-primary-soft">
                           <FileText className="w-6 h-6" />
                         </div>
-                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full border bg-slate-800 text-slate-400 border-slate-700">
+                        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border bg-surface-hover text-fg-muted border-border-strong">
                           Em breve
                         </span>
                       </div>
                       <div>
-                        <span className="text-[11px] font-bold text-purple-400 uppercase tracking-wider">
+                        <span className="text-[11px] font-semibold text-primary-soft uppercase tracking-wider">
                           Vendas & Contratos
                         </span>
-                        <h4 className="text-base font-bold text-white mt-0.5">
+                        <h4 className="text-base font-semibold text-fg mt-0.5">
                           Gerador de Propostas Comerciais AI
                         </h4>
-                        <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+                        <p className="text-xs text-fg-muted mt-2 leading-relaxed">
                           Geração automática de propostas comerciais e técnicas em PDF a partir das necessidades levantadas na reunião de diagnóstico.
                         </p>
                       </div>
                     </div>
-                    <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between">
-                      <span className="text-[11px] text-slate-400">Em desenvolvimento</span>
-                      <button disabled className="px-3.5 py-1.5 rounded-xl bg-slate-800/60 text-slate-400 text-xs font-semibold cursor-not-allowed">
+                    <div className="pt-3 border-t border-border/80 flex items-center justify-between">
+                      <span className="text-[11px] text-fg-muted">Em desenvolvimento</span>
+                      <button disabled className="px-3.5 py-1.5 rounded-control bg-surface-hover/60 text-fg-muted text-xs font-semibold cursor-not-allowed">
                         Em breve
                       </button>
                     </div>
                   </div>
 
                   {/* Ferramenta 5: WhatsApp Bot */}
-                  <div className="p-6 rounded-2xl bg-slate-900/40 border border-slate-800/80 flex flex-col justify-between space-y-4 opacity-75">
+                  <div className="p-6 rounded-card bg-surface-raised/40 border border-border/80 flex flex-col justify-between space-y-4 opacity-75">
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <div className="p-3 rounded-xl bg-blue-950/60 border border-blue-800/40 text-blue-300">
+                        <div className="p-3 rounded-control bg-info-subtle border border-info/30 text-info-soft">
                           <MessageSquare className="w-6 h-6" />
                         </div>
-                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full border bg-slate-800 text-slate-400 border-slate-700">
+                        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border bg-surface-hover text-fg-muted border-border-strong">
                           Em breve
                         </span>
                       </div>
                       <div>
-                        <span className="text-[11px] font-bold text-blue-400 uppercase tracking-wider">
+                        <span className="text-[11px] font-semibold text-info-soft uppercase tracking-wider">
                           Comunicação Comercial
                         </span>
-                        <h4 className="text-base font-bold text-white mt-0.5">
+                        <h4 className="text-base font-semibold text-fg mt-0.5">
                           Disparador & Follow-up WhatsApp SciTec
                         </h4>
-                        <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+                        <p className="text-xs text-fg-muted mt-2 leading-relaxed">
                           Mensagens personalizadas e lembretes pré-reunião para reduzir taxas de no-show em diagnósticos comerciais.
                         </p>
                       </div>
                     </div>
-                    <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between">
-                      <span className="text-[11px] text-slate-400">Em desenvolvimento</span>
-                      <button disabled className="px-3.5 py-1.5 rounded-xl bg-slate-800/60 text-slate-400 text-xs font-semibold cursor-not-allowed">
+                    <div className="pt-3 border-t border-border/80 flex items-center justify-between">
+                      <span className="text-[11px] text-fg-muted">Em desenvolvimento</span>
+                      <button disabled className="px-3.5 py-1.5 rounded-control bg-surface-hover/60 text-fg-muted text-xs font-semibold cursor-not-allowed">
                         Em breve
                       </button>
                     </div>
@@ -1540,11 +1565,11 @@ export default function SectorWorkspacePage() {
                           router.push('/tools/lead-miner');
                         }
                       }}
-                      className="p-6 rounded-2xl bg-slate-900/80 border border-purple-500/40 hover:border-purple-500 hover:shadow-xl hover:shadow-purple-950/30 flex flex-col justify-between space-y-4 transition-all group focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                      className="p-6 rounded-card bg-surface-raised/80 border border-primary/40 hover:border-primary/40 hover:shadow-card flex flex-col justify-between space-y-4 transition-all group focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
                       <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                          <div className="p-3 rounded-xl bg-purple-950/80 border border-purple-800/60 text-purple-300">
+                          <div className="p-3 rounded-control bg-primary-subtle border border-primary/30 text-primary-soft">
                             <Pickaxe className="w-6 h-6" aria-hidden="true" />
                           </div>
                           <Badge tone="success">
@@ -1552,21 +1577,21 @@ export default function SectorWorkspacePage() {
                           </Badge>
                         </div>
                         <div>
-                          <span className="text-[11px] font-bold text-purple-400 uppercase tracking-wider">
+                          <span className="text-[11px] font-semibold text-primary-soft uppercase tracking-wider">
                             Inteligência de Mercado
                           </span>
-                          <h4 className="text-base font-bold text-white mt-0.5 group-hover:text-purple-300 transition-colors">
+                          <h4 className="text-base font-semibold text-fg mt-0.5 group-hover:text-primary-soft transition-colors">
                             Minerador de Leads
                           </h4>
-                          <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+                          <p className="text-xs text-fg-muted mt-2 leading-relaxed">
                             Mineração de empresas por bairro e nicho, análise de presença digital, classificação por oportunidade e ranking de prioridade para prospecção.
                           </p>
                         </div>
                       </div>
 
-                      <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between">
-                        <span className="text-[11px] text-slate-400">Pronto para uso</span>
-                        <span className="px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-purple-600 to-indigo-600 group-hover:from-purple-500 group-hover:to-indigo-500 rounded-xl shadow-md flex items-center gap-1.5 transition-all">
+                      <div className="pt-3 border-t border-border/80 flex items-center justify-between">
+                        <span className="text-[11px] text-fg-muted">Pronto para uso</span>
+                        <span className="px-4 py-2 text-xs font-semibold text-primary-foreground bg-primary hover:bg-primary-hover rounded-control shadow-card flex items-center gap-1.5 transition-all">
                           Abrir Minerador <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                         </span>
                       </div>
@@ -1583,10 +1608,10 @@ export default function SectorWorkspacePage() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                  <Send className="w-4 h-4 text-purple-400" /> Solicitações recebidas por {unitName(currentSector.code)}
+                <h3 className="text-sm font-semibold text-fg flex items-center gap-2">
+                  <Send className="w-4 h-4 text-primary-soft" /> Solicitações recebidas por {unitName(currentSector.code)}
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-fg-muted mt-0.5">
                   Solicitações que outros setores abriram para esta diretoria executar.
                 </p>
               </div>
@@ -1607,46 +1632,46 @@ export default function SectorWorkspacePage() {
                 {requests.map((req) => (
                   <div
                     key={req.id}
-                    className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    className="p-4 rounded-card bg-surface-raised/80 border border-border hover:border-border-strong transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2">
                         <span
-                          className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${req.priority === 'URGENT'
-                            ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                          className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${req.priority === 'URGENT'
+                            ? 'bg-danger-subtle text-danger-soft border-danger/40'
                             : req.priority === 'HIGH'
-                              ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                              : 'bg-slate-800 text-slate-300 border-slate-700'
+                              ? 'bg-warning-subtle text-warning-soft border-warning/40'
+                              : 'bg-surface-hover text-fg border-border-strong'
                             }`}
                         >
                           {req.priority}
                         </span>
 
-                        <span className="text-xs font-bold text-purple-400">
+                        <span className="text-xs font-semibold text-primary-soft">
                           De: Setor {req.fromDept}
                         </span>
 
                         <span
                           className={`text-[11px] font-semibold px-2 py-0.2 rounded-full ${req.status === 'COMPLETED'
-                            ? 'bg-emerald-500/20 text-emerald-300'
+                            ? 'bg-success-subtle text-success-soft'
                             : req.status === 'IN_PROGRESS'
-                              ? 'bg-blue-500/20 text-blue-300'
-                              : 'bg-amber-500/20 text-amber-300'
+                              ? 'bg-info-subtle text-info-soft'
+                              : 'bg-warning-subtle text-warning-soft'
                             }`}
                         >
                           ● {req.status}
                         </span>
                       </div>
 
-                      <h4 className="text-sm font-bold text-white">{req.title}</h4>
-                      <p className="text-xs text-slate-400 line-clamp-2">{req.description}</p>
+                      <h4 className="text-sm font-semibold text-fg">{req.title}</h4>
+                      <p className="text-xs text-fg-muted line-clamp-2">{req.description}</p>
 
-                      <div className="flex items-center gap-3 text-[11px] text-slate-400 pt-1">
-                        <span>Solicitante: <strong className="text-slate-300">{req.requester?.name || 'Membro'}</strong></span>
+                      <div className="flex items-center gap-3 text-[11px] text-fg-muted pt-1">
+                        <span>Solicitante: <strong className="text-fg">{req.requester?.name || 'Membro'}</strong></span>
                         {req.dueDate && (
                           <span>
                             SLA:{' '}
-                            <strong className="text-amber-400">
+                            <strong className="text-warning-soft">
                               {formatDueDate(req.dueDate)}
                             </strong>
                           </span>
@@ -1664,7 +1689,7 @@ export default function SectorWorkspacePage() {
                       {req.status === 'IN_PROGRESS' && (
                         <button
                           onClick={() => handleUpdateReqStatus(req.id, 'COMPLETED')}
-                          className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors flex items-center gap-1"
+                          className="px-3 py-1.5 rounded-lg bg-success hover:bg-success/90 text-primary-foreground font-semibold text-xs transition-colors flex items-center gap-1"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" /> Concluir
                         </button>
@@ -1673,7 +1698,7 @@ export default function SectorWorkspacePage() {
                       {req.linkedCardId && (
                         <Link
                           href={`/setores/${deptParam}?openCard=${req.linkedCardId}`}
-                          className="p-1.5 text-slate-400 hover:text-white rounded-lg bg-slate-800 transition-colors"
+                          className="p-1.5 text-fg-muted hover:text-fg rounded-lg bg-surface-hover transition-colors"
                           title="Ver card gerado no funil"
                         >
                           <ExternalLink className="w-4 h-4" />
@@ -1715,6 +1740,9 @@ export default function SectorWorkspacePage() {
         isOpen={isCreatePipeModalOpen}
         onClose={() => setIsCreatePipeModalOpen(false)}
         defaultDepartment={currentSector.code}
+        {...(currentSector.code === 'NEGOCIOS'
+          ? { initialName: 'Funil de Vendas & Negociação', initialPhases: SALES_PIPE_PHASES }
+          : {})}
         onSuccess={(newPipe) => {
           setPipes((prev) => [...prev, newPipe]);
           setSelectedPipeId(newPipe.id);

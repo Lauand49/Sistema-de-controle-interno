@@ -3,10 +3,10 @@ import { PRIORITY_LABEL, type PriorityCode } from '@/lib/leads/config';
 
 /** Cores por prioridade, alinhadas ao mapa (Alta verde, Média âmbar, Baixa cinza, sem análise roxo). */
 const STYLES: Record<PriorityCode | 'SEM', { className: string; dot: string }> = {
-  ALTA: { className: 'bg-green-500/15 text-green-300 border-green-500/40', dot: 'bg-green-500' },
-  MEDIA: { className: 'bg-amber-500/15 text-amber-300 border-amber-500/40', dot: 'bg-amber-500' },
-  BAIXA: { className: 'bg-slate-500/15 text-slate-300 border-slate-500/40', dot: 'bg-slate-400' },
-  SEM: { className: 'bg-purple-500/15 text-purple-300 border-purple-500/40', dot: 'bg-purple-500' },
+  ALTA: { className: 'bg-success-subtle text-success-soft border-success/40', dot: 'bg-success' },
+  MEDIA: { className: 'bg-warning-subtle text-warning-soft border-warning/40', dot: 'bg-warning' },
+  BAIXA: { className: 'bg-surface-hover/15 text-fg border-border-strong', dot: 'bg-surface-hover' },
+  SEM: { className: 'bg-primary-subtle text-primary-soft border-primary/40', dot: 'bg-primary' },
 };
 
 export const NO_PRIORITY_LABEL = 'Sem análise';

@@ -9,10 +9,10 @@ export type MapColorKey = PriorityCode | 'SEM';
 
 /** Quatro cores distintas: Alta, Média, Baixa e sem prioridade (Req. 13.4). */
 export const MAP_COLORS: Record<MapColorKey, string> = {
-  ALTA: '#22c55e',
-  MEDIA: '#f59e0b',
-  BAIXA: '#94a3b8',
-  SEM: '#a855f7',
+  ALTA: '#1f9d6b',
+  MEDIA: '#d99a06',
+  BAIXA: '#7b8794',
+  SEM: '#6b7fd7',
 };
 
 export const MAP_NO_PRIORITY_LABEL = 'Sem prioridade (não analisada)';

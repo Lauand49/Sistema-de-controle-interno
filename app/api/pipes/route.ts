@@ -45,6 +45,8 @@ export const GET = withAuth(async (request, { actor }) => {
   return NextResponse.json(pipes.map(serializePipe));
 });
 
+const FIELD_TYPES = ['TEXT', 'NUMBER', 'CURRENCY', 'DATE', 'SELECT', 'TEXTAREA'];
+
 export const POST = withAuth(async (request, { actor }) => {
   const body = await request.json();
   const { name, description, department = 'GENTE', icon = 'Users', phases } = body;
@@ -57,10 +59,10 @@ export const POST = withAuth(async (request, { actor }) => {
   assert(canEditUnit(actor, unit.code), 'Você só pode criar funis nas unidades das quais participa.');
 
   const defaultPhases = [
-    { name: 'Entrada / Backlog', order: 0, color: '#3b82f6', isFinal: false },
-    { name: 'Em Andamento', order: 1, color: '#8b5cf6', isFinal: false },
-    { name: 'Revisão / Validação', order: 2, color: '#f59e0b', isFinal: false },
-    { name: 'Concluído', order: 3, color: '#10b981', isFinal: true },
+    { name: 'Entrada / Backlog', order: 0, color: '#4a7bc8', isFinal: false },
+    { name: 'Em Andamento', order: 1, color: '#6670c9', isFinal: false },
+    { name: 'Revisão / Validação', order: 2, color: '#d4a017', isFinal: false },
+    { name: 'Concluído', order: 3, color: '#2f9e6e', isFinal: true },
   ];
 
   const phasesToCreate =
@@ -68,8 +70,24 @@ export const POST = withAuth(async (request, { actor }) => {
       ? phases.map((p: any, idx: number) => ({
         name: String(p.name || `Fase ${idx + 1}`),
         order: p.order !== undefined ? Number(p.order) : idx,
-        color: p.color || '#7c3aed',
+        color: p.color || '#7546e0',
         isFinal: Boolean(p.isFinal),
+        ...(Array.isArray(p.fields) && p.fields.length > 0
+          ? {
+              fields: {
+                create: p.fields
+                  .filter((f: any) => f && typeof f.label === 'string' && f.label.trim() && FIELD_TYPES.includes(f.type))
+                  .map((f: any, fi: number) => ({
+                    name: String(f.name || f.label).trim().slice(0, 60),
+                    label: String(f.label).trim().slice(0, 120),
+                    type: f.type as string,
+                    required: Boolean(f.required),
+                    options: f.type === 'SELECT' && Array.isArray(f.options) ? JSON.stringify(f.options.map(String)) : null,
+                    order: fi,
+                  })),
+              },
+            }
+          : {}),
       }))
       : defaultPhases;
 

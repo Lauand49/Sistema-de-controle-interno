@@ -13,9 +13,9 @@ export function TaskMetrics({ tasks, title = 'Tarefas' }: { tasks: TaskCounts; t
   return (
     <DashboardSection title={title} icon={CheckSquare}>
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Metric label="Abertas" value={tasks.open} icon={ListTodo} tone="text-purple-300" />
-        <Metric label="Atrasadas" value={tasks.overdue} icon={AlertTriangle} tone="text-red-300" />
-        <Metric label="Concluídas no período" value={tasks.doneInPeriod} icon={CheckCircle2} tone="text-emerald-300" />
+        <Metric label="Abertas" value={tasks.open} icon={ListTodo} tone="text-primary-soft" />
+        <Metric label="Atrasadas" value={tasks.overdue} icon={AlertTriangle} tone="text-danger-soft" />
+        <Metric label="Concluídas no período" value={tasks.doneInPeriod} icon={CheckCircle2} tone="text-success-soft" />
       </dl>
     </DashboardSection>
   );
@@ -33,12 +33,12 @@ function Metric({
   tone: string;
 }) {
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4">
-      <dt className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-slate-400">
+    <div className="rounded-control border border-border bg-surface-sunken/40 p-4">
+      <dt className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-fg-muted">
         <Icon className={`h-4 w-4 ${tone}`} aria-hidden="true" />
         {label}
       </dt>
-      <dd className="mt-2 text-3xl font-bold text-white">{formatInt(value)}</dd>
+      <dd className="mt-2 text-3xl font-semibold text-fg">{formatInt(value)}</dd>
     </div>
   );
 }

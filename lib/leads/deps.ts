@@ -103,27 +103,42 @@ interface GeminiResponse {
  */
 export function createGeminiClient(apiKey: string, model: string = GEMINI_MODEL_DEFAULT): GeminiClient {
   const url = `${GEMINI_BASE_URL}/${encodeURIComponent(model)}:generateContent`;
-  return {
-    async generate(prompt, { signal }) {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: 'application/json' },
-        }),
-        signal,
-        cache: 'no-store',
-      });
-      if (!res.ok) {
-        await res.body?.cancel().catch(() => undefined);
-        throw new Error(`Gemini respondeu HTTP ${res.status}`);
+  async function call(parts: unknown[], generationConfig: Record<string, unknown>, signal: AbortSignal): Promise<string> {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig }),
+      signal,
+      cache: 'no-store',
+    });
+    if (!res.ok) {
+      // Motivo informado pelo Google (ex.: chave inválida, cota, modelo inexistente): só vai para o log do servidor.
+      let detail = '';
+      try {
+        const body = (await res.json()) as { error?: { status?: unknown; message?: unknown } };
+        detail = `${String(body?.error?.status ?? '')} ${String(body?.error?.message ?? '')}`.trim().slice(0, 240);
+      } catch {
+        /* corpo não é JSON */
       }
-      const data = (await res.json()) as GeminiResponse;
-      const parts = data?.candidates?.[0]?.content?.parts;
-      if (!Array.isArray(parts)) throw new Error('Gemini: resposta sem conteúdo');
-      return parts.map((p) => (typeof p?.text === 'string' ? p.text : '')).join('');
-    },
+      throw new Error(`Gemini respondeu HTTP ${res.status}${detail ? `: ${redactSecrets(detail, [apiKey])}` : ''}`);
+    }
+    const data = (await res.json()) as GeminiResponse;
+    const out = data?.candidates?.[0]?.content?.parts;
+    if (!Array.isArray(out)) throw new Error('Gemini: resposta sem conteúdo');
+    return out.map((p) => (typeof p?.text === 'string' ? p.text : '')).join('');
+  }
+  return {
+    generate: (prompt, { signal }) => call([{ text: prompt }], { responseMimeType: 'application/json' }, signal),
+    // PDF inline (até 10 MB no sistema) + resposta estruturada. A chave continua só no cabeçalho.
+    generateFromPdf: (prompt, pdf, { signal, responseSchema }) =>
+      call(
+        [
+          { inlineData: { mimeType: 'application/pdf', data: Buffer.from(pdf).toString('base64') } },
+          { text: prompt },
+        ],
+        { responseMimeType: 'application/json', responseSchema },
+        signal,
+      ),
   };
 }
 
@@ -298,6 +313,24 @@ export function getApproachDeps(): ApproachDeps {
   const apiKey = geminiApiKey();
   return {
     client: apiKey ? createGeminiClient(apiKey, geminiModel()) : null,
+    usage: sharedUsageGate(),
+    limit: geminiMonthlyLimit(process.env.GEMINI_MONTHLY_LIMIT),
+    now: nowDate,
+  };
+}
+
+/** Modelo padrão da leitura de PDF de propostas (aceita PDF e saída estruturada). `GEMINI_MODEL` tem prioridade. */
+export const PROPOSAL_MODEL_DEFAULT = 'gemini-3.8-flash';
+
+/**
+ * Dependências da leitura do PDF da proposta (funil de Negócios): mesma chave e mesma cota mensal do Gemini.
+ * O modelo vem de `GEMINI_MODEL`; sem ele, `PROPOSAL_MODEL_DEFAULT`. O Minerador mantém o padrão dele.
+ */
+export function getProposalAiDeps(): ApproachDeps {
+  const apiKey = geminiApiKey();
+  const configured = (process.env.GEMINI_MODEL ?? '').trim();
+  return {
+    client: apiKey ? createGeminiClient(apiKey, configured || PROPOSAL_MODEL_DEFAULT) : null,
     usage: sharedUsageGate(),
     limit: geminiMonthlyLimit(process.env.GEMINI_MONTHLY_LIMIT),
     now: nowDate,

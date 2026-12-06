@@ -127,7 +127,7 @@ export const CreateCardModal: React.FC<CreateCardModalProps> = ({
         </Field>
         {phaseFields.length > 0 && (
           <div className="border-t border-border pt-4 space-y-3">
-            <h4 className="text-xs font-bold text-fg-muted uppercase tracking-wider">Campos da fase {currentPhase?.name}</h4>
+            <h4 className="text-xs font-semibold text-fg-muted uppercase tracking-wider">Campos da fase {currentPhase?.name}</h4>
             {phaseFields.map((field) => (
               <DynamicField
                 key={field.id}

@@ -17,6 +17,8 @@ Só apresentação. Nenhuma rota de API, permissão, schema, migração ou forma
 - **Modal do card:** controles com caixa, calendário visível, valor em pt-BR (grava o mesmo), descrição que cresce, cor primária única, ícones lucide.
 - **Resto do site:** campos com estilo único, Esc/foco preso nos modais, rótulos ligados, emojis e azul primário removidos, contraste.
 - **Guarda:** `tests/ui/design-guard.test.ts`; regra no `AGENTS.md`.
+- **Governança:** adição de `@GVBVaz` aos revisores em `.github/CODEOWNERS`.
+
 
 ## Segunda rodada
 - **Menu:** rótulos a partir de 1280px; nome no chip a partir de 1024px.

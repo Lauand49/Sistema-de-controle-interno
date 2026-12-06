@@ -108,28 +108,28 @@ function SectorInfo({ sector }: { sector: SectorInfoDTO }) {
   return (
     <DashboardSection title="Setor" icon={Users} description="Gerente e membros ativos">
       <dl className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4">
-          <dt className="flex items-center gap-1.5 text-xs text-slate-400">
+        <div className="rounded-control border border-border bg-surface-sunken/40 p-4">
+          <dt className="flex items-center gap-1.5 text-xs text-fg-muted">
             <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
             Gerente
           </dt>
-          <dd className="mt-2 flex items-center gap-2 text-sm font-semibold text-slate-100">
+          <dd className="mt-2 flex items-center gap-2 text-sm font-semibold text-fg">
             {sector.manager ? (
               <>
                 <img src={avatarUrl(sector.manager)} alt="" className="h-6 w-6 rounded-full object-cover" />
                 {sector.manager.name}
               </>
             ) : (
-              <span className="font-normal text-slate-400">Sem gerente</span>
+              <span className="font-normal text-fg-muted">Sem gerente</span>
             )}
           </dd>
         </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4">
-          <dt className="flex items-center gap-1.5 text-xs text-slate-400">
+        <div className="rounded-control border border-border bg-surface-sunken/40 p-4">
+          <dt className="flex items-center gap-1.5 text-xs text-fg-muted">
             <Users className="h-3.5 w-3.5" aria-hidden="true" />
             Membros ativos
           </dt>
-          <dd className="mt-2 text-2xl font-bold text-white">{formatInt(sector.activeMembers)}</dd>
+          <dd className="mt-2 text-2xl font-semibold text-fg">{formatInt(sector.activeMembers)}</dd>
         </div>
       </dl>
     </DashboardSection>

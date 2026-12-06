@@ -27,9 +27,9 @@ interface Props {
 }
 
 const btn =
-  'px-3 min-h-10 text-xs font-bold rounded-control border transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
-const btnPrimary = `${btn} bg-primary hover:bg-primary-hover border-primary text-white`;
-const btnGhost = `${btn} bg-surface-overlay hover:bg-border-strong border-border-strong text-fg`;
+  'px-3 min-h-10 text-xs font-semibold rounded-control border transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
+const btnPrimary = `${btn} bg-primary hover:bg-primary-hover border-primary text-primary-foreground`;
+const btnGhost = `${btn} bg-surface-hover hover:bg-surface-hover border-border-strong text-fg`;
 const btnDanger = `${btn} bg-danger-subtle hover:bg-danger/25 border-danger/40 text-danger-soft`;
 
 /** Ações de hierarquia sobre um membro, exibidas conforme lib/permissions. */
@@ -76,8 +76,8 @@ export const ManageMemberModal: React.FC<Props> = ({ actor, target, onClose, onC
         </div>
           {showDepartment && (
             <section className="space-y-2">
-              <h4 className="font-bold text-fg flex items-center gap-1.5">
-                <Building2 className="w-4 h-4 text-purple-400" aria-hidden="true" /> Departamento
+              <h4 className="font-semibold text-fg flex items-center gap-1.5">
+                <Building2 className="w-4 h-4 text-primary-soft" aria-hidden="true" /> Departamento
               </h4>
               <div className="flex gap-2">
                 <Select aria-label="Departamento" value={dept} onChange={(e) => setDept(e.target.value)} className="flex-1">
@@ -107,8 +107,8 @@ export const ManageMemberModal: React.FC<Props> = ({ actor, target, onClose, onC
 
           {showDeptManager && (
             <section className="space-y-2">
-              <h4 className="font-bold text-fg flex items-center gap-1.5">
-                <Crown className="w-4 h-4 text-blue-400" aria-hidden="true" /> Gerência de {unitName(target.departmentCode)}
+              <h4 className="font-semibold text-fg flex items-center gap-1.5">
+                <Crown className="w-4 h-4 text-info-soft" aria-hidden="true" /> Gerência de {unitName(target.departmentCode)}
               </h4>
               {target.departmentRole === 'GERENTE' ? (
                 <button
@@ -142,8 +142,8 @@ export const ManageMemberModal: React.FC<Props> = ({ actor, target, onClose, onC
 
           {manageableSectors.length > 0 && target.status === 'ATIVO' && (
             <section className="space-y-2">
-              <h4 className="font-bold text-fg flex items-center gap-1.5">
-                <Layers className="w-4 h-4 text-emerald-400" aria-hidden="true" /> Setores
+              <h4 className="font-semibold text-fg flex items-center gap-1.5">
+                <Layers className="w-4 h-4 text-success-soft" aria-hidden="true" /> Setores
               </h4>
               <ul className="space-y-1.5">
                 {manageableSectors.map((s) => {
@@ -151,12 +151,12 @@ export const ManageMemberModal: React.FC<Props> = ({ actor, target, onClose, onC
                   return (
                     <li
                       key={s.code}
-                      className="flex items-center justify-between gap-2 p-2 rounded-xl bg-surface border border-border"
+                      className="flex items-center justify-between gap-2 p-2 rounded-control bg-surface border border-border"
                     >
                       <span className="text-fg">
                         {s.name}
                         {link && (
-                          <span className="ml-2 text-[11px] font-bold uppercase text-emerald-300">
+                          <span className="ml-2 text-[11px] font-semibold uppercase text-success-soft">
                             {link.role === 'GERENTE' ? 'Gerente' : 'Membro'}
                           </span>
                         )}
@@ -216,8 +216,8 @@ export const ManageMemberModal: React.FC<Props> = ({ actor, target, onClose, onC
 
           {showVice && target.status === 'ATIVO' && (
             <section className="space-y-2">
-              <h4 className="font-bold text-fg flex items-center gap-1.5">
-                <Star className="w-4 h-4 text-yellow-300" aria-hidden="true" /> Vice-presidência
+              <h4 className="font-semibold text-fg flex items-center gap-1.5">
+                <Star className="w-4 h-4 text-warning-soft" aria-hidden="true" /> Vice-presidência
               </h4>
               {target.globalRole === 'VICE_PRESIDENTE' ? (
                 <div className="flex gap-2">
@@ -260,7 +260,7 @@ export const ManageMemberModal: React.FC<Props> = ({ actor, target, onClose, onC
 
           {showDeactivate && (
             <section className="space-y-2 pt-3 border-t border-border">
-              <h4 className="font-bold text-rose-300 flex items-center gap-1.5">
+              <h4 className="font-semibold text-danger-soft flex items-center gap-1.5">
                 <ShieldOff className="w-4 h-4" aria-hidden="true" /> Conta
               </h4>
               <button
