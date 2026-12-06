@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { CalendarClock, Check, Download, EyeOff, FileUp, Plus, Save, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
+import { Input, Select } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 
@@ -142,7 +142,7 @@ export function CardMeetings({ cardId, canEdit = false, createdDirectlyInRp = fa
       </div>;
     })}</div>
     {canEdit && !closed && meetingTypes.length > 0 && <div className="grid gap-2 rounded-control border border-border p-3 sm:grid-cols-[8rem_1fr_7rem_auto]">
-      <select aria-label="Tipo de reunião" className="min-h-10 rounded-control border border-border-control bg-surface-input px-3 text-sm" value={meetingTypes.includes(type) ? type : meetingTypes[0]} onChange={(event) => setType(event.target.value as 'RD' | 'RP')}>{meetingTypes.map((meetingType) => <option key={meetingType} value={meetingType}>{meetingType}</option>)}</select>
+      <Select aria-label="Tipo de reunião" value={meetingTypes.includes(type) ? type : meetingTypes[0]} onChange={(event) => setType(event.target.value as 'RD' | 'RP')}>{meetingTypes.map((meetingType) => <option key={meetingType} value={meetingType}>{meetingType}</option>)}</Select>
       <Input type="date" aria-label="Data da reunião" value={date} onChange={(event) => setDate(event.target.value)} />
       <Input type="time" aria-label="Horário da reunião" value={time} onChange={(event) => setTime(event.target.value)} />
       <Button size="sm" icon={Plus} loading={busy} onClick={() => void create()}>Agendar</Button>

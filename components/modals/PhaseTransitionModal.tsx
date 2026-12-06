@@ -66,7 +66,7 @@ export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({ card
 
   const legacyKind = phaseKind(targetPhase.name);
   const kind = targetPhase.stageType === 'GANHO' ? 'ganho' : targetPhase.stageType === 'PERDIDO' ? 'perdido' : targetPhase.stageType === 'RP' ? 'proposta' : targetPhase.stageType === 'RD' ? 'diagnostico' : legacyKind;
-  const sourceIsProposal = sourcePhase.stageType === 'RP' || (sourcePhase.stageType === 'NAO_CLASSIFICADA' && phaseKind(sourcePhase.name) === 'proposta');
+  const sourceIsProposal = sourcePhase.stageType === 'RP' || ((!sourcePhase.stageType || sourcePhase.stageType === 'NAO_CLASSIFICADA') && phaseKind(sourcePhase.name) === 'proposta');
   const targetLabel = targetPhase.stageType && targetPhase.stageType !== 'NAO_CLASSIFICADA' ? COMMERCIAL_CONFIG.stageLabels[targetPhase.stageType] : targetPhase.name;
   const title = kind === 'ganho' ? `Concluir negócio: ${targetLabel}` : kind === 'perdido' ? 'Registrar perda do negócio' : `Mover para ${targetLabel}`;
 

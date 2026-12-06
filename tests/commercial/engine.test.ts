@@ -35,7 +35,7 @@ describe('commercial decision engine', () => {
   it('requires a confirmed plan and positive final value to close', () => {
     const blocked = decideCommercialMove({ snapshot: snapshot(), target: { id: 'won', order: 4, stageType: 'GANHO', isFinal: true }, actor, now, originalProposalValue: '100.00', finalNegotiatedValue: '100.00' });
     expect(blocked).toMatchObject({ ok: false, code: 'PLAN_NOT_CONFIRMED' });
-    const ready = decideCommercialMove({ snapshot: snapshot({ planConfirmed: true, originalProposalValue: '100.00' }), target: { id: 'won', order: 4, stageType: 'GANHO', isFinal: true }, actor, now, originalProposalValue: '100.00', finalNegotiatedValue: '90.00' });
+    const ready = decideCommercialMove({ snapshot: snapshot({ planConfirmed: true, originalProposalValue: '100.00' }), target: { id: 'won', order: 4, stageType: 'GANHO', isFinal: true }, actor, now, originalProposalValue: '100.00', finalNegotiatedValue: '90.00', justification: 'Desconto negociado com o cliente' });
     expect(ready.ok && ready.value.events.map((item) => item.type)).toEqual(['RP_CONCLUDED', 'CLOSED_WON']);
   });
 

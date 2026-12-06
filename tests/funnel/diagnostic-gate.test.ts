@@ -78,7 +78,7 @@ vi.mock('@/lib/prisma', () => {
     card: {
       findUnique: async () => {
         const phase = byId(world.phaseId);
-        return { id: 'c1', title: 't', order: 0, phaseId: world.phaseId, phase: { ...phase, pipe: { unit: { code: 'NEGOCIOS' } } }, values: world.values, activities: [] };
+        return { id: 'c1', title: 't', order: 0, phaseId: world.phaseId, phase: { ...phase, pipe: { unit: { code: 'NEGOCIOS' } } }, values: world.values, activities: [], meetings: [], documentAttachments: [], projectPlan: null, commercialEvents: [] };
       },
       update: async ({ data }: any) => { world.writes.push(`card.update:${data.phaseId}`); return {}; },
     },
@@ -89,6 +89,7 @@ vi.mock('@/lib/prisma', () => {
     field: { findMany: async ({ where }: any) => world.phases.flatMap((p) => p.fields).filter((f: any) => where.id.in.includes(f.id)) },
     cardFieldValue: { upsert: async () => { world.writes.push('value.upsert'); return {}; } },
     cardAttachment: { findUnique: async () => (world.attachment ? { id: 'a1' } : null) },
+    commercialEvent: { findMany: async () => [] },
     cardActivity: { create: async () => { world.writes.push('activity'); return {}; } },
   };
   return { prisma };
