@@ -31,24 +31,24 @@ describe('CardAttachmentSection', () => {
     expect(screen.queryByRole('button', { name: /Anexar PDF/ })).toBeNull();
   });
 
-  it('com anexo: abre em nova aba com rel seguro, baixa e mostra substituir/remover só a quem edita', async () => {
+  it('com anexo: abre em nova aba, baixa e oferece adicionar versão somente a quem edita', async () => {
     stub(META);
     render(<CardAttachmentSection cardId="c1" canEdit inProposalPhase />);
     const abrir = await screen.findByRole('link', { name: /Abrir/ });
-    expect(abrir.getAttribute('href')).toBe('/api/cards/c1/attachment');
+    expect(abrir.getAttribute('href')).toBe('/api/cards/c1/attachment/PROPOSTA');
     expect(abrir.getAttribute('target')).toBe('_blank');
     expect(abrir.getAttribute('rel')).toBe('noopener noreferrer');
-    expect(screen.getByRole('link', { name: /Baixar/ }).getAttribute('href')).toBe('/api/cards/c1/attachment?download=1');
+    expect(screen.getByRole('link', { name: /Baixar/ }).getAttribute('href')).toBe('/api/cards/c1/attachment/PROPOSTA?download=1');
     expect(screen.getByText('Proposta Acme.pdf')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Substituir/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Remover/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Anexar nova versão/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Remover/ })).toBeNull();
   });
 
   it('somente leitura: abrir e baixar sim, substituir/remover não', async () => {
     stub(META);
     render(<CardAttachmentSection cardId="c1" canEdit={false} inProposalPhase />);
     await screen.findByRole('link', { name: /Abrir/ });
-    expect(screen.queryByRole('button', { name: /Substituir|Remover/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Anexar nova versão|Remover/ })).toBeNull();
   });
 
   it('erro ao carregar mostra mensagem e permite tentar de novo', async () => {

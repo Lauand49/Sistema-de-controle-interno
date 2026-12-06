@@ -14,6 +14,7 @@ import { EXPORT_MAX } from '@/lib/leads/config';
 import { CSV_HEADER, buildCsv, limitExport, toCsvRow, type ExportRow } from '@/lib/leads/csv';
 import { RANKING_ORDER, buildCompanyWhere, bulkIdsSchema, companyFiltersSchema } from '@/lib/leads/filters';
 import { parseBody, parseWith, requireNegocios } from '@/lib/leads/route-helpers';
+import { withNegociosOrg } from '@/lib/leads/negocios-actor';
 import { formatCnpj } from '@/lib/leads/cnpj';
 import type { CategoryCode, PriorityCode, SourceMode } from '@/lib/leads/types';
 
@@ -37,8 +38,9 @@ function todayStamp(now: Date = new Date()): string {
   }).format(now);
 }
 
-export const POST = withAuth(async (req, { actor }) => {
+export const POST = withAuth(async (req, { actor: base }) => {
   // Permissão antes de qualquer leitura (Req. 17.9, 18.1).
+  const actor = await withNegociosOrg(base);
   requireNegocios(actor);
 
   const body = await parseBody(bodySchema, req);

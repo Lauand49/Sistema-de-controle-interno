@@ -8,6 +8,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { withAuth, notFound } from '@/lib/api';
 import { requireNegocios } from '@/lib/leads/route-helpers';
+import { withNegociosOrg } from '@/lib/leads/negocios-actor';
 import { getPipelineDeps } from '@/lib/leads/deps';
 import { isCacheValid } from '@/lib/leads/display';
 import { purgeExpiredGoogleCache, refreshGoogleCache, type RefreshOutcome } from '@/lib/leads/google-cache';
@@ -25,7 +26,8 @@ function noticeFrom(refresh: RefreshOutcome | null): GoogleNotice {
   return null;
 }
 
-export const GET = withAuth<Params>(async (_req, { params, actor }) => {
+export const GET = withAuth<Params>(async (_req, { params, actor: session }) => {
+  const actor = await withNegociosOrg(session);
   requireNegocios(actor);
   const now = new Date();
 

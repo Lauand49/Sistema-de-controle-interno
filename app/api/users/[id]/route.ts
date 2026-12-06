@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
-import { withAuth, assert, notFound } from '@/lib/api';
+import { withAuth, withUnitOrg, assert, notFound } from '@/lib/api';
+import { withAllUnitsOrg } from '@/lib/org/all-units';
 import { canEditProfile, canViewPendingUsers, isGlobal, progressScope } from '@/lib/permissions';
 import { findUserDTO, forViewer } from '@/lib/users';
 
@@ -19,9 +20,21 @@ const profileSchema = z.object({
  * Perfil + progresso individual, conforme o escopo da matriz:
  * Presidência/próprio/Gerente do depto → tudo; Gerente de Setor → só itens do(s) setor(es).
  */
-export const GET = withAuth<Params>(async (_req, { params, actor }) => {
+export const GET = withAuth<Params>(async (_req, { params, actor: base }) => {
   const found = await findUserDTO(params.id);
   if (!found) throw notFound('Membro não encontrado.');
+  // Escopo: o departamento e os setores do alvo (progressScope e último acesso). Para a fila de
+  // pendentes (canViewPendingUsers: gerência de qualquer departamento) a carga é de todas as
+  // unidades. Presidência/Vice não consultam a hierarquia. Sem cache; fora do ar = 503.
+  const actor =
+    found.status === 'PENDENTE'
+      ? await withAllUnitsOrg(base)
+      : isGlobal(base)
+        ? base
+        : await withUnitOrg(base, [
+            ...(found.departmentCode ? [found.departmentCode] : []),
+            ...found.sectors.map((s) => s.code),
+          ]);
   if (found.status === 'PENDENTE') {
     assert(canViewPendingUsers(actor) || actor.id === found.id);
   }

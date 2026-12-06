@@ -41,7 +41,18 @@ export const teamApi = {
   setManager: (code: string, userId: string, confirmReplace = false) =>
     call(`/api/units/${code}/manager`, 'PUT', { userId, confirmReplace }),
   removeManager: (code: string) => call(`/api/units/${code}/manager`, 'DELETE'),
+  grantDelegation: (code: string, userId: string, reason?: string) =>
+    call(`/api/units/${code}/delegation`, 'POST', { userId, ...(reason?.trim() ? { reason: reason.trim() } : {}) }),
+  revokeDelegation: (code: string) => call(`/api/units/${code}/delegation`, 'DELETE'),
 };
+
+export const ORG_UNAVAILABLE_TEXT = 'A hierarquia está temporariamente indisponível. Tente novamente em instantes.';
+
+/** Mensagem para o usuário; o 503 (ORG_UNAVAILABLE) vira aviso temporário. */
+export function teamErrorMessage(err: unknown): string {
+  if (err instanceof TeamApiError && err.status === 503) return ORG_UNAVAILABLE_TEXT;
+  return err instanceof Error ? err.message : 'Erro ao processar a solicitação.';
+}
 
 /**
  * Nomeia gerente pedindo confirmação se já houver um (o servidor responde 409).

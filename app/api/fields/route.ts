@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { createFieldSchema } from '@/lib/validations';
-import { withAuth, assert } from '@/lib/api';
+import { withAuth, withUnitOrg, assert } from '@/lib/api';
 import { canEditUnit } from '@/lib/permissions';
 import { phaseContext } from '@/lib/units';
 
@@ -9,7 +9,7 @@ export const POST = withAuth(async (request, { actor }) => {
   const validated = createFieldSchema.parse(await request.json());
 
   const { unitCode } = await phaseContext(validated.phaseId);
-  assert(canEditUnit(actor, unitCode), 'Você não participa da unidade deste funil.');
+  assert(canEditUnit(await withUnitOrg(actor, [unitCode]), unitCode), 'Você não participa da unidade deste funil.');
 
   const formattedOptions = Array.isArray(validated.options)
     ? JSON.stringify(validated.options)

@@ -19,6 +19,8 @@ import {
 import { toast } from 'sonner';
 import { canEditUnit, unitName } from '@/lib/permissions';
 import { LoadingState, ErrorState } from '@/components/ui/Display';
+import { StageTypeClassifier } from '@/components/commercial/StageTypeClassifier';
+import { COMMERCIAL_CONFIG } from '@/lib/commercial/config';
 
 function DashboardContent() {
   const searchParams = useSearchParams();
@@ -213,6 +215,8 @@ function DashboardContent() {
         {loading && !pipe ? (
           <LoadingState label="Carregando processos SciTec jr.…" className="h-96" />
         ) : filteredPipe ? (
+          <>
+          {pipe?.department === COMMERCIAL_CONFIG.salesUnitCode && <StageTypeClassifier phases={pipe.phases} canEdit={canEditSector} onSaved={fetchData} />}
           <KanbanBoard
             pipe={filteredPipe}
             users={users}
@@ -220,6 +224,7 @@ function DashboardContent() {
             highlightCardId={openCardId}
             readOnly={!canEditSector}
           />
+          </>
         ) : (
           <div className="flex flex-col items-center justify-center h-96 space-y-3">
             <p className="text-sm font-medium text-primary-soft">Nenhum pipe encontrado.</p>

@@ -8,6 +8,7 @@
 import { NextResponse } from 'next/server';
 import { withAuth } from '@/lib/api';
 import { requireNegocios, parseQuery } from '@/lib/leads/route-helpers';
+import { withNegociosOrg } from '@/lib/leads/negocios-actor';
 import { getLocalidadesServices } from '@/lib/leads/deps';
 import { bairrosQuerySchema } from '@/lib/leads/localidades';
 
@@ -16,7 +17,8 @@ export const dynamic = 'force-dynamic';
 // Nominatim (com retentativas) + Overpass: dá folga ao limite de 60 s da plataforma.
 export const maxDuration = 60;
 
-export const GET = withAuth(async (req, { actor }) => {
+export const GET = withAuth(async (req, { actor: base }) => {
+  const actor = await withNegociosOrg(base);
   requireNegocios(actor);
   const { uf, cidade } = parseQuery(bairrosQuerySchema, req.url);
   const result = await getLocalidadesServices().bairros.list(uf, cidade);

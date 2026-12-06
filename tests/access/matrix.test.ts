@@ -116,6 +116,29 @@ vi.mock('@/lib/prisma', () => {
           : null,
     'prospectLead.findUnique': () => ({ id: 'l1', assignedTo: 'u-ext', companyName: 'DADO-SIGILOSO-DO-LEAD' }),
     'sectorMember.findUnique': () => ({ id: 'sm1', role: 'MEMBRO' }),
+    // Hierarquia escopada (loadActorOrgForUnits): só as unidades pedidas; sem papéis de direção.
+    // Sem `where`: listagem de todas as unidades (rotas que avaliam a hierarquia inteira).
+    'unit.findMany': ({ where }) =>
+      (
+        where?.code?.in ??
+        ['NEGOCIOS', 'ADMJURFIN', 'GENTE', 'MIDIAS', 'TEC_SOFTWARE', 'ENG_INOVACAO', 'DESIGN_CONCEPCAO', 'CIENCIA_CONSULTORIA', 'DADOS_INTELIGENCIA']
+      ).map((code: string) => ({ ...unitRow(code), reportsToRole: null })),
+    // Gerência oficial espelha as colunas legadas das personas (gerente de departamento e de setor).
+    'unitManagerAssignment.findMany': ({ where }) => {
+      const wanted: string[] = where?.unit?.code?.in ?? [];
+      const pessoas = Object.values((globalThis as any).__pessoas ?? {}) as Persona[];
+      const rows: unknown[] = [];
+      for (const p of pessoas) {
+        const units = [
+          ...(p.departmentRole === 'GERENTE' && p.departmentCode ? [p.departmentCode] : []),
+          ...p.sectors.filter((x) => x.role === 'GERENTE').map((x) => x.code),
+        ];
+        for (const code of units) {
+          if (wanted.includes(code)) rows.push({ userId: p.id, unit: { code }, user: { status: p.status } });
+        }
+      }
+      return rows;
+    },
     'user.findUnique': ({ where }) =>
       where.id === 'u-gente' ? { status: 'ATIVO', globalRole: null, departmentId: 'unit-GENTE' } : null,
   };
@@ -374,7 +397,7 @@ describe('listas filtradas no servidor', () => {
     const { GET } = await ROUTES.audit();
     await GET(new Request('http://x/api/audit?unit=NEGOCIOS'), { params: {} });
     const dump = JSON.stringify(world.queries.find((x) => x.key === 'auditLog.findMany')!.args.where);
-    expect(dump).toContain('"code":"GENTE"');
+    expect(dump).toContain('"code":{"in":["GENTE"]}');
     // ?unit=NEGOCIOS entra em AND com o escopo: resultado vazio, nunca ampliado
     expect(dump).toContain('"AND"');
   });

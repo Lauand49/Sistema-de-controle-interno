@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { withAuth, assert, notFound } from '@/lib/api';
+import { withAuth, withUnitOrg, assert, notFound } from '@/lib/api';
 import { canViewUnit } from '@/lib/permissions';
 import { serializePipe } from '@/lib/units';
 
@@ -27,6 +27,6 @@ export const GET = withAuth<{ id: string }>(async (_req, { params, actor }) => {
   });
 
   if (!pipe) throw notFound('Pipe não encontrado.');
-  assert(canViewUnit(actor, pipe.unit.code), 'Você não tem acesso a este funil.');
+  assert(canViewUnit(await withUnitOrg(actor, [pipe.unit.code]), pipe.unit.code), 'Você não tem acesso a este funil.');
   return NextResponse.json(serializePipe(pipe));
 });

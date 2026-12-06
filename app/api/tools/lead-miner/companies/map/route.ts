@@ -8,6 +8,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { withAuth } from '@/lib/api';
 import { requireNegocios, parseQuery } from '@/lib/leads/route-helpers';
+import { withNegociosOrg } from '@/lib/leads/negocios-actor';
 import {
   buildCompanyWhere,
   companyFiltersSchema,
@@ -37,7 +38,8 @@ const NO_OWN_COORDS: Prisma.CompanyWhereInput = {
   ],
 };
 
-export const GET = withAuth(async (req, { actor }) => {
+export const GET = withAuth(async (req, { actor: session }) => {
+  const actor = await withNegociosOrg(session);
   requireNegocios(actor);
   const filters = parseQuery(companyFiltersSchema, req.url);
   const now = new Date();

@@ -1,3 +1,4 @@
+import type { PersonOrg } from '@/lib/org/types';
 import type { DepartmentCode, Person, PersonType } from '@/lib/permissions';
 
 export type FieldType = 'TEXT' | 'NUMBER' | 'CURRENCY' | 'DATE' | 'SELECT' | 'TEXTAREA';
@@ -14,6 +15,8 @@ export interface User extends Person {
   avatar?: string | null;
   cargo?: string | null;
   personType: PersonType;
+  /** Dados organizacionais da própria pessoa, calculados no servidor (nunca vêm do cliente). */
+  org?: PersonOrg;
   /** Título legível: "Gerente de Negócios", "Presidente"... */
   title: string;
   lastLoginAt?: string | null;
@@ -91,6 +94,10 @@ export interface Card {
   activities: CardActivity[];
   createdAt: string;
   updatedAt: string;
+  createdDirectlyInRp?: boolean;
+  originalProposalValue?: string | null;
+  finalNegotiatedValue?: string | null;
+  cancelledAt?: string | null;
 }
 
 export interface Phase {
@@ -99,6 +106,7 @@ export interface Phase {
   order: number;
   pipeId: string;
   isFinal: boolean;
+  stageType?: import('@/lib/stage-type').StageType;
   color?: string | null;
   fields: Field[];
   cards: Card[];

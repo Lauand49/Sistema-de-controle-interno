@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { withAuth } from '@/lib/api';
 import { prisma } from '@/lib/prisma';
 import { parseQuery, requireNegocios } from '@/lib/leads/route-helpers';
+import { withNegociosOrg } from '@/lib/leads/negocios-actor';
 import { MSG } from '@/lib/leads/filters';
 import { UFS } from '@/lib/leads/config';
 import { normalizeText } from '@/lib/leads/text';
@@ -25,7 +26,8 @@ const lookupSchema = z.object({
     .refine((uf) => UFS.includes(uf), MSG.uf),
 });
 
-export const GET = withAuth(async (req, { actor }) => {
+export const GET = withAuth(async (req, { actor: base }) => {
+  const actor = await withNegociosOrg(base);
   requireNegocios(actor);
   const q = parseQuery(lookupSchema, req.url);
   const run = await prisma.miningRun.findFirst({

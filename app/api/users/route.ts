@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { withAuth, assert } from '@/lib/api';
+import { withAllUnitsOrg } from '@/lib/org/all-units';
 import { canViewPendingUsers, isDepartmentManager, isGlobal } from '@/lib/permissions';
 import { forViewer, toUserDTO, userHierarchyInclude } from '@/lib/users';
 
@@ -16,7 +17,12 @@ export const dynamic = 'force-dynamic';
  *
  * Usuários são criados no primeiro login Google; não há cadastro manual.
  */
-export const GET = withAuth(async (request, { actor }) => {
+export const GET = withAuth(async (request, { actor: base }) => {
+  // A lista avalia a fila de pendentes (gerência/cobertura/delegação de QUALQUER departamento), os
+  // inativos do próprio departamento e o último acesso de cada pessoa (escopo do progresso, que
+  // depende do departamento e dos setores de cada uma): carga ampla, por ação. Presidência/Vice não
+  // consultam a hierarquia. Sem cache; hierarquia fora do ar = 503.
+  const actor = await withAllUnitsOrg(base);
   const status = (new URL(request.url).searchParams.get('status') || 'ATIVO').toUpperCase();
 
   const allowed: Prisma.UserWhereInput[] = [];

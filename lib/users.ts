@@ -4,6 +4,7 @@
  */
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
+import type { PersonOrg } from '@/lib/org/types';
 import { audit } from '@/lib/audit';
 import {
   type DepartmentCode,
@@ -28,8 +29,18 @@ export const userHierarchyInclude = {
 export type UserWithHierarchy = Prisma.UserGetPayload<{ include: typeof userHierarchyInclude }>;
 
 export function toUserDTO(
-  u: UserWithHierarchy & { _count?: UserDTO['_count'] }
+  u: UserWithHierarchy & {
+    _count?: UserDTO['_count'];
+    /**
+     * Dados organizacionais DESTA pessoa, já resolvidos no servidor (`lib/org/load.ts`).
+     * Listas de terceiros não preenchem este campo; assim ele só sai para quem o carregou.
+     */
+    org?: PersonOrg;
+    /** Só `/api/me` preenche (orientação da interface, não autoritativo). */
+    orgUnavailable?: boolean;
+  }
 ): UserDTO {
+  const org = u.org;
   const departmentCode = isDepartmentCode(u.department?.code)
     ? (u.department!.code as DepartmentCode)
     : null;
@@ -57,6 +68,8 @@ export function toUserDTO(
     lastLoginAt: u.lastLoginAt ? u.lastLoginAt.toISOString() : null,
     createdAt: u.createdAt.toISOString(),
     ...(u._count ? { _count: u._count } : {}),
+    ...(org && !u.orgUnavailable ? { org } : {}),
+    ...(u.orgUnavailable === true ? { orgUnavailable: true } : {}),
   };
 }
 
@@ -65,6 +78,10 @@ export function forViewer(actor: Person, target: UserDTO): UserDTO {
   return canSeeLastLogin(actor, target) ? target : { ...target, lastLoginAt: null };
 }
 
+/**
+ * Usuário com os dados BÁSICOS (sem `org`): é o que toda requisição autenticada carrega. A hierarquia
+ * organizacional é lida por ação, escopada às unidades tocadas (`loadActorOrgForUnits`), nunca aqui.
+ */
 export async function findUserDTO(id: string): Promise<UserDTO | null> {
   const u = await prisma.user.findUnique({ where: { id }, include: userHierarchyInclude });
   return u ? toUserDTO(u) : null;

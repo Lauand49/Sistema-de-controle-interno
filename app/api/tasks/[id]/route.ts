@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
-import { withAuth, assert, notFound } from '@/lib/api';
-import { canEditTask } from '@/lib/permissions';
+import { withAuth, withUnitOrg, assert, notFound, type Actor } from '@/lib/api';
+import { canEditTask, isGlobal } from '@/lib/permissions';
 import { assertActiveUser, serializeTask } from '@/lib/units';
 import { completedAtUpdate } from '@/lib/task-completion';
 
@@ -28,9 +28,19 @@ async function loadTask(id: string) {
   return { assigneeId: task.assigneeId, status: task.status, unitCode: task.unit?.code ?? null };
 }
 
-export const PATCH = withAuth<Params>(async (request, { params, actor }) => {
+/**
+ * Enriquece o ator com a hierarquia da unidade da tarefa (cobertura/delegação). Sem consulta quando
+ * já basta: Presidência/Vice, tarefa geral ou o próprio responsável.
+ */
+async function actorForTask(actor: Actor, task: { assigneeId: string | null; unitCode: string | null }) {
+  if (isGlobal(actor) || !task.unitCode || task.assigneeId === actor.id) return actor;
+  return withUnitOrg(actor, [task.unitCode]);
+}
+
+export const PATCH = withAuth<Params>(async (request, { params, actor: base }) => {
   const validated = updateTaskSchema.parse(await request.json());
   const current = await loadTask(params.id);
+  const actor = await actorForTask(base, current);
   assert(canEditTask(actor, current), 'Você não pode editar esta tarefa.');
   if (validated.assigneeId) await assertActiveUser(validated.assigneeId);
 
@@ -56,8 +66,9 @@ export const PATCH = withAuth<Params>(async (request, { params, actor }) => {
   return NextResponse.json(serializeTask(task));
 });
 
-export const DELETE = withAuth<Params>(async (_req, { params, actor }) => {
+export const DELETE = withAuth<Params>(async (_req, { params, actor: base }) => {
   const current = await loadTask(params.id);
+  const actor = await actorForTask(base, current);
   assert(canEditTask(actor, current), 'Você não pode excluir esta tarefa.');
   await prisma.task.delete({ where: { id: params.id } });
   return NextResponse.json({ success: true, message: 'Tarefa excluída com sucesso.' });

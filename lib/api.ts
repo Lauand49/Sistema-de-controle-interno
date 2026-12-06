@@ -6,9 +6,13 @@ import { NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { ZodError } from 'zod';
 import { auth } from '@/auth';
+import { prisma } from '@/lib/prisma';
 import { findUserDTO } from '@/lib/users';
 import type { User as Actor } from '@/types';
 import { ApiError, forbidden } from '@/lib/api-error';
+import { OrgUnavailableError } from '@/lib/org/errors';
+import { loadActorOrgForUnits, type OrgDb } from '@/lib/org/load';
+import type { PersonOrg } from '@/lib/org/types';
 
 export type { Actor };
 export { ApiError, forbidden, notFound, badRequest } from '@/lib/api-error';
@@ -18,7 +22,10 @@ export function assert(condition: unknown, message?: string): asserts condition 
   if (!condition) throw forbidden(message);
 }
 
-/** Usuário da sessão atual, lido do banco (status e cargos sempre atualizados). */
+/**
+ * Usuário da sessão atual, lido do banco (status e vínculos sempre atualizados). Só dados básicos:
+ * sem `org`. Ações que dependem da hierarquia usam `loadActorOrgForUnits` (lib/org/load.ts).
+ */
 export async function getActor(): Promise<Actor | null> {
   const session = await auth();
   const uid = session?.user?.id;
@@ -26,7 +33,34 @@ export async function getActor(): Promise<Actor | null> {
   return findUserDTO(uid);
 }
 
+/**
+ * Enriquece o ator com a hierarquia (gerência oficial, cobertura e delegação) RESTRITA às unidades
+ * da ação protegida. Chame logo antes de `canViewUnit`/`canEditUnit`/qualquer permissão de gerência,
+ * quando a unidade já é conhecida (do funil/card carregado ou informada no POST).
+ *
+ * Regras de uso:
+ *  - Use SOMENTE na ação protegida, com o valor devolvido apenas nessa requisição. Nunca guarde o
+ *    resultado em variável de módulo, sessão ou cache: uma delegação revogada deve deixar de valer
+ *    na leitura seguinte.
+ *  - Falha fechado: qualquer erro de leitura lança `OrgUnavailableError` (vira 503 em `errorResponse`),
+ *    para todos os perfis. Nunca devolve ator sem `org` em silêncio.
+ *  - Passe `opts.db` com o `tx` para ler no mesmo ponto em que a ação grava.
+ *  - Carga ampla (todas as unidades) só quando a ação realmente avalia todas elas; documente no chamador.
+ */
+export async function withUnitOrg<A extends Actor>(
+  actor: A,
+  unitCodes: readonly string[],
+  opts: { db?: OrgDb; projectAuthority?: boolean } = {},
+): Promise<A & { org: PersonOrg }> {
+  const { db = prisma, ...scope } = opts;
+  return loadActorOrgForUnits(db, actor, unitCodes, scope);
+}
+
 export function errorResponse(error: unknown) {
+  if (error instanceof OrgUnavailableError) {
+    // Hierarquia indisponível: 503 temporário, corpo só { error } (sem detalhe técnico).
+    return NextResponse.json({ error: error.message }, { status: 503 });
+  }
   if (error instanceof ApiError) {
     return NextResponse.json({ error: error.message, ...error.extra }, { status: error.status });
   }

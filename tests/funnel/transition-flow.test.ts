@@ -106,6 +106,12 @@ describe('computeTransition', () => {
 // ───────────── rota: simulação (dryRun) e bloqueio real ─────────────
 const world = vi.hoisted(() => ({ phaseId: 'p2', values: [] as any[], attachment: false, writes: [] as string[], phases: [] as any[] }));
 vi.mock('server-only', () => ({}));
+// A hierarquia (withUnitOrg) tem cobertura própria em tests/access/coverage-existing-areas-cards.test.ts;
+// aqui o helper é repassado sem consultar tabelas organizacionais, que este Prisma simulado não tem.
+vi.mock('@/lib/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api')>()),
+  withUnitOrg: async (actor: unknown) => actor,
+}));
 vi.mock('@/auth', () => ({ auth: async () => ({ user: { id: 'u1' } }) }));
 vi.mock('@/lib/users', () => ({
   findUserDTO: async () => ({ id: 'u1', name: 'Ana', email: 'a@x', status: 'ATIVO', globalRole: null, departmentCode: 'NEGOCIOS', departmentRole: 'ASSESSOR', sectors: [] }),
@@ -114,13 +120,14 @@ vi.mock('@/lib/prisma', () => {
   const byId = (id: string) => world.phases.find((p) => p.id === id) ?? null;
   const prisma: any = {
     card: {
-      findUnique: async () => ({ id: 'c1', title: 't', order: 0, phaseId: world.phaseId, phase: { ...byId(world.phaseId), pipe: { unit: { code: 'NEGOCIOS' } } }, values: world.values, activities: [] }),
+      findUnique: async () => ({ id: 'c1', title: 't', order: 0, phaseId: world.phaseId, phase: { ...byId(world.phaseId), pipeId: 'pipe1', pipe: { unit: { code: 'NEGOCIOS' } } }, values: world.values, meetings: [], documentAttachments: world.attachment ? [{ id: 'doc1' }] : [], projectPlan: null, commercialEvents: [], projects: [], activities: [] }),
       update: async ({ data }: any) => { world.writes.push(`update:${data.phaseId}`); return {}; },
     },
-    phase: { findUnique: async ({ where }: any) => byId(where.id), findMany: async () => world.phases },
+    phase: { findUnique: async ({ where }: any) => ({ ...byId(where.id), pipeId: 'pipe1' }), findMany: async () => world.phases.map((phase) => ({ ...phase, pipeId: 'pipe1' })) },
     field: { findMany: async ({ where }: any) => world.phases.flatMap((p) => p.fields).filter((f: any) => where.id.in.includes(f.id)) },
     cardFieldValue: { upsert: async () => { world.writes.push('value'); return {}; } },
     cardAttachment: { findUnique: async () => (world.attachment ? { id: 'a' } : null) },
+    commercialEvent: { findMany: async () => [] },
     cardActivity: { create: async () => ({}) },
   };
   return { prisma };

@@ -8,6 +8,9 @@
  * Referência: docs/PLANO-INTEGRACAO.md, seção 4.
  */
 
+import { actingLabel } from './org/labels';
+import type { PersonOrg } from './org/types';
+
 // ─────────────────────────────── Unidades ───────────────────────────────
 
 export const DEPARTMENTS = [
@@ -71,6 +74,31 @@ export interface Person {
   departmentCode: DepartmentCode | null;
   departmentRole: DepartmentRole | null;
   sectors: SectorLink[];
+  /** Dados organizacionais resolvidos no servidor. Ausente = derivação legada. */
+  org?: PersonOrg;
+  /**
+   * O servidor marca `true` quando o carregamento da hierarquia falhou (preenchimento em outra tarefa).
+   *
+   * Interpretação (decisão do dono): `org` deve ser tratado como ausente, e
+   *  - as funções de PROJETO e ORGANIZAÇÃO que dependem do grafo retornam `false`, SEM recorrer à
+   *    derivação legada e sem exceção para Presidência/Vice: canManageManagers, canDelegateManager,
+   *    canRevokeDelegation, canManageOrgRoles, isProjectDirector, canActOnStage, canHandleClientPendency;
+   *  - canViewProjectSummary e canViewProjectDetail continuam `true` para Presidência/Vice (não dependem
+   *    do grafo), e `false` para os demais enquanto a hierarquia estiver indisponível;
+   *  - as demais funções (canViewUnit, canEditUnit, progressScope, leads...) seguem a derivação legada,
+   *    como se `org` não existisse: outras áreas continuam funcionando.
+   */
+  orgUnavailable?: boolean;
+}
+
+/** `org` efetivo: ignorado quando a hierarquia está indisponível (derivação legada). */
+function effectiveOrg(p: Person): PersonOrg | undefined {
+  return p.orgUnavailable === true ? undefined : p.org;
+}
+
+/** Hierarquia indisponível: funções de projeto/organização que dependem do grafo negam. */
+function orgDown(p: Person | null | undefined): boolean {
+  return !!p && p.orgUnavailable === true;
 }
 
 export type PersonType =
@@ -100,13 +128,52 @@ export function isActive(p: Person | null | undefined): boolean {
   return !!p && p.status === 'ATIVO';
 }
 
+/**
+ * Unidades em que a pessoa exerce hoje as ações de gerente.
+ * Com `org`: gerência oficial, cobertura e delegação. Sem `org`: derivação legada a partir de
+ * `departmentRole` e dos vínculos de setor.
+ */
+export function managerUnitCodes(p: Person | null | undefined): Set<string> {
+  const codes = new Set<string>();
+  if (!isActive(p)) return codes;
+  const org = effectiveOrg(p!);
+  if (org) {
+    for (const c of org.managedUnits) codes.add(c);
+    for (const c of org.coveredUnits) codes.add(c);
+    for (const c of org.delegatedUnits) codes.add(c);
+    return codes;
+  }
+  if (p!.departmentCode && p!.departmentRole === 'GERENTE') codes.add(p!.departmentCode);
+  for (const s of p!.sectors) if (s.role === 'GERENTE') codes.add(s.code);
+  return codes;
+}
+
+/** Como a pessoa atua numa unidade (precedência: oficial > cobertura > delegação). */
+export function actingCapacity(
+  p: Person | null | undefined,
+  unitCode: string
+): 'OFFICIAL' | 'COVERAGE' | 'DELEGATION' | null {
+  if (!isActive(p) || !managerUnitCodes(p).has(unitCode)) return null;
+  const org = effectiveOrg(p!);
+  if (!org || org.managedUnits.includes(unitCode)) return 'OFFICIAL';
+  if (org.coveredUnits.includes(unitCode)) return 'COVERAGE';
+  if (org.delegatedUnits.includes(unitCode)) return 'DELEGATION';
+  return null;
+}
+
+/** Gerencia (ou cobre) o PRÓPRIO departamento. */
 export function isDepartmentManager(p: Person | null | undefined): boolean {
-  return isActive(p) && !!p!.departmentCode && p!.departmentRole === 'GERENTE';
+  return isActive(p) && !!p!.departmentCode && managerUnitCodes(p).has(p!.departmentCode);
+}
+
+/** Gerencia (ou cobre) algum departamento, mesmo que não seja o seu. */
+export function managesAnyDepartment(p: Person | null | undefined): boolean {
+  for (const c of managerUnitCodes(p)) if (isDepartmentCode(c)) return true;
+  return false;
 }
 
 export function managedSectors(p: Person | null | undefined): SectorCode[] {
-  if (!isActive(p)) return [];
-  return p!.sectors.filter((s) => s.role === 'GERENTE').map((s) => s.code);
+  return [...managerUnitCodes(p)].filter(isSectorCode);
 }
 
 export function isSectorManager(p: Person | null | undefined): boolean {
@@ -117,6 +184,13 @@ export function isSectorManager(p: Person | null | undefined): boolean {
 export function personType(p: Person): PersonType {
   if (p.globalRole === 'PRESIDENTE') return 'PRESIDENTE';
   if (p.globalRole === 'VICE_PRESIDENTE') return 'VICE_PRESIDENTE';
+  const org = effectiveOrg(p);
+  if (org) {
+    const managed = org.managedUnits;
+    if (managed.some(isDepartmentCode)) return 'GERENTE_DEPARTAMENTO';
+    if (managed.some(isSectorCode)) return 'GERENTE_SETOR';
+    return 'ASSESSOR';
+  }
   if (p.departmentCode && p.departmentRole === 'GERENTE') return 'GERENTE_DEPARTAMENTO';
   if (p.sectors.some((s) => s.role === 'GERENTE')) return 'GERENTE_SETOR';
   return 'ASSESSOR';
@@ -126,33 +200,53 @@ export function personType(p: Person): PersonType {
 export function personTitle(p: Person & { cargo?: string | null }): string {
   if (p.cargo && p.cargo.trim()) return p.cargo.trim();
   const type = personType(p);
+  const org = effectiveOrg(p);
   const dept = p.departmentCode ? unitName(p.departmentCode) : null;
   switch (type) {
     case 'PRESIDENTE':
     case 'VICE_PRESIDENTE':
       return PERSON_TYPE_LABEL[type];
-    case 'GERENTE_DEPARTAMENTO':
+    case 'GERENTE_DEPARTAMENTO': {
+      if (org) {
+        const depts = org.managedUnits.filter(isDepartmentCode).map((c) => unitName(c));
+        return `Gerente de ${depts.join(', ')}`;
+      }
       return `Gerente de ${dept}`;
+    }
     case 'GERENTE_SETOR': {
+      if (org) {
+        const sectors = org.managedUnits.filter(isSectorCode).map((c) => unitName(c));
+        return `Gerente de ${sectors.join(', ')}`;
+      }
       const sectors = p.sectors.filter((s) => s.role === 'GERENTE').map((s) => s.name);
       return `Gerente de ${sectors.join(', ')}`;
     }
-    default:
+    default: {
+      // Só o cargo oficial; rótulos de exercício vêm de `personActingLabels`.
       return dept ? `Assessor(a) de ${dept}` : 'Assessor(a)';
+    }
   }
+}
+
+/**
+ * Rótulos de exercício (cobertura e/ou delegação), separados do cargo oficial.
+ * Vazio para Presidência/Vice, gerente oficial, quem não exerce nada ou sem hierarquia carregada.
+ */
+export function personActingLabels(p: Person | null | undefined): string[] {
+  if (!p || personType(p) !== 'ASSESSOR') return [];
+  const org = effectiveOrg(p);
+  if (!org) return [];
+  return [
+    org.coveredUnits.length > 0 ? actingLabel('COVERAGE') : null,
+    org.delegatedUnits.length > 0 ? actingLabel('DELEGATION') : null,
+  ].filter((l): l is string => !!l);
 }
 
 // ─────────────────────────────── Unidades: acesso ───────────────────────────────
 
 export function isUnitManager(p: Person | null | undefined, unitCode: string): boolean {
   if (!isActive(p)) return false;
-  if (isDepartmentCode(unitCode)) {
-    return p!.departmentCode === unitCode && p!.departmentRole === 'GERENTE';
-  }
-  if (isSectorCode(unitCode)) {
-    return p!.sectors.some((s) => s.code === unitCode && s.role === 'GERENTE');
-  }
-  return false;
+  return managerUnitCodes(p).has(unitCode);
 }
 
 export function isUnitMember(p: Person | null | undefined, unitCode: string): boolean {
@@ -168,7 +262,7 @@ export function isUnitMember(p: Person | null | undefined, unitCode: string): bo
  */
 export function canViewUnit(p: Person | null | undefined, unitCode: string): boolean {
   if (isGlobal(p)) return true;
-  return isUnitMember(p, unitCode);
+  return isUnitMember(p, unitCode) || isUnitManager(p, unitCode);
 }
 
 /**
@@ -186,6 +280,14 @@ export function visibleUnitCodes(p: Person | null | undefined): UnitCode[] | nul
   const codes: UnitCode[] = [];
   if (p!.departmentCode) codes.push(p!.departmentCode);
   for (const s of p!.sectors) codes.push(s.code);
+  // Com hierarquia carregada, unidades vagas cobertas/delegadas também são visíveis. Sem `org`
+  // (ou com a hierarquia indisponível) o resultado é o mesmo de antes. O `org` vem de `withUnitOrg`
+  // escopado, então só as unidades avaliadas na ação entram aqui.
+  if (effectiveOrg(p!)) {
+    for (const c of managerUnitCodes(p)) {
+      if (!codes.includes(c as UnitCode)) codes.push(c as UnitCode);
+    }
+  }
   return codes;
 }
 
@@ -196,14 +298,19 @@ export function canManageVice(actor: Person | null | undefined): boolean {
   return isPresident(actor);
 }
 
-/** Nomear/remover Gerentes (departamento e setor). */
-export function canManageManagers(actor: Person | null | undefined): boolean {
-  return isGlobal(actor);
+/**
+ * Nomear/remover o Gerente de uma unidade: Presidência, Vice ou titular do
+ * Superior_da_Unidade (`org.appointableUnits`).
+ */
+export function canManageManagers(actor: Person | null | undefined, unitCode: string): boolean {
+  if (orgDown(actor)) return false; // hierarquia indisponível: sem exceção para Presidência/Vice
+  if (isGlobal(actor)) return true;
+  return isActive(actor) && !!actor!.org && actor!.org.appointableUnits.includes(unitCode);
 }
 
 /** Ver a fila de usuários pendentes de aprovação. */
 export function canViewPendingUsers(actor: Person | null | undefined): boolean {
-  return isGlobal(actor) || isDepartmentManager(actor);
+  return isGlobal(actor) || managesAnyDepartment(actor);
 }
 
 /** Aprovar um pendente colocando-o no departamento informado. */
@@ -231,11 +338,7 @@ export function canDeactivate(actor: Person | null | undefined, target: Person):
   if (target.globalRole === 'PRESIDENTE') return false;
   if (target.globalRole === 'VICE_PRESIDENTE') return isPresident(actor);
   if (isGlobal(actor)) return true;
-  return (
-    isDepartmentManager(actor) &&
-    !!target.departmentCode &&
-    target.departmentCode === actor!.departmentCode
-  );
+  return !!target.departmentCode && isUnitManager(actor, target.departmentCode);
 }
 
 /** Editar dados básicos (nome, avatar, cargo exibido). */
@@ -246,7 +349,7 @@ export function canEditProfile(actor: Person | null | undefined, target: Person)
 
 /** Ver o log de auditoria (a rota ainda filtra pelo escopo). */
 export function canViewAudit(actor: Person | null | undefined): boolean {
-  return isGlobal(actor) || isDepartmentManager(actor) || isSectorManager(actor);
+  return isGlobal(actor) || managerUnitCodes(actor).size > 0;
 }
 
 /**
@@ -261,13 +364,7 @@ export function progressScope(
 ): 'ALL' | SectorCode[] | null {
   if (!isActive(actor)) return null;
   if (isGlobal(actor) || actor!.id === target.id) return 'ALL';
-  if (
-    isDepartmentManager(actor) &&
-    !!target.departmentCode &&
-    target.departmentCode === actor!.departmentCode
-  ) {
-    return 'ALL';
-  }
+  if (target.departmentCode && isUnitManager(actor, target.departmentCode)) return 'ALL';
   const shared = managedSectors(actor).filter((code) => target.sectors.some((s) => s.code === code));
   return shared.length > 0 ? shared : null;
 }
@@ -307,7 +404,7 @@ export function canSeeMemberSummary(
 
 /** Ferramentas de Negócios (leads, triagem, precificação, minerador). */
 export function canUseNegociosTools(p: Person | null | undefined): boolean {
-  return isGlobal(p) || (isActive(p) && p!.departmentCode === 'NEGOCIOS');
+  return isGlobal(p) || (isActive(p) && p!.departmentCode === 'NEGOCIOS') || isUnitManager(p, 'NEGOCIOS');
 }
 
 /** Atribuir leads a outras pessoas. */
@@ -370,14 +467,16 @@ export function canViewRequest(p: Person | null | undefined, r: RequestLike): bo
   return (
     r.requesterId === p!.id ||
     r.handlerId === p!.id ||
-    (!!p!.departmentCode && (p!.departmentCode === r.fromDept || p!.departmentCode === r.toDept))
+    (!!p!.departmentCode && (p!.departmentCode === r.fromDept || p!.departmentCode === r.toDept)) ||
+    isUnitManager(p, r.fromDept) ||
+    isUnitManager(p, r.toDept)
   );
 }
 
 /** Atender a solicitação (status, responsável, prioridade). */
 export function canHandleRequest(p: Person | null | undefined, r: RequestLike): boolean {
   if (isGlobal(p)) return true;
-  return isActive(p) && p!.departmentCode === r.toDept;
+  return isActive(p) && (p!.departmentCode === r.toDept || isUnitManager(p, r.toDept));
 }
 
 /** Editar título/descrição/prazo. */
@@ -403,4 +502,66 @@ export function canEditTask(p: Person | null | undefined, t: TaskLike): boolean 
   if (!isActive(p)) return false;
   if (t.assigneeId === p!.id) return true;
   return !!t.unitCode && canEditUnit(p, t.unitCode);
+}
+
+// ─────────────────────────────── Execução de projetos ───────────────────────────────
+
+/** Titular do Papel_Diretoria_de_Projetos. */
+export function isProjectDirector(p: Person | null | undefined): boolean {
+  return isActive(p) && !orgDown(p) && !!p!.org?.projectAuthority;
+}
+
+/** Conceder/revogar papéis de direção (Presidência ou Vice). */
+export function canManageOrgRoles(p: Person | null | undefined): boolean {
+  return isGlobal(p) && !orgDown(p);
+}
+
+/** Delegar a gerência de uma unidade em vacância (Responsavel_Imediato, por cobertura). */
+export function canDelegateManager(p: Person | null | undefined, unitCode: string): boolean {
+  return isActive(p) && !orgDown(p) && !!p!.org && p!.org.coveredUnits.includes(unitCode);
+}
+
+/** Revogar uma delegação: quem a concedeu, Presidência ou Vice. */
+export function canRevokeDelegation(
+  p: Person | null | undefined,
+  delegation: { grantedById: string }
+): boolean {
+  return isActive(p) && !orgDown(p) && (isGlobal(p) || p!.id === delegation.grantedById);
+}
+
+/**
+ * Resumo do projeto: todo membro ativo. Com a hierarquia indisponível, só Presidência/Vice (decisão
+ * confirmada: não dependem do grafo).
+ */
+export function canViewProjectSummary(p: Person | null | undefined): boolean {
+  if (!isActive(p)) return false;
+  return !orgDown(p) || isGlobal(p);
+}
+
+/**
+ * Detalhe operacional: Presidência e Vice (decisão confirmada, sem exigir `projectAuthority`),
+ * Diretoria de Projetos, gerente (oficial, cobertura ou delegação) de unidade participante e
+ * Equipe_Ativa. Com a hierarquia indisponível, só Presidência/Vice (não dependem do grafo).
+ */
+export function canViewProjectDetail(
+  p: Person | null | undefined,
+  facts: { participatingUnitCodes: readonly string[]; activeTeamMemberIds: readonly string[] }
+): boolean {
+  if (!isActive(p)) return false;
+  if (isGlobal(p)) return true;
+  if (orgDown(p)) return false;
+  if (isProjectDirector(p)) return true;
+  if (facts.activeTeamMemberIds.includes(p!.id)) return true;
+  const managed = managerUnitCodes(p);
+  return facts.participatingUnitCodes.some((c) => managed.has(c));
+}
+
+/** Agir numa etapa (equipe, iniciar, concluir): gerência da unidade da etapa. */
+export function canActOnStage(p: Person | null | undefined, stageUnitCode: string): boolean {
+  return !orgDown(p) && isUnitManager(p, stageUnitCode);
+}
+
+/** Registrar/encerrar pendência do cliente. */
+export function canHandleClientPendency(p: Person | null | undefined, stageUnitCode: string): boolean {
+  return canActOnStage(p, stageUnitCode) || isProjectDirector(p);
 }

@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { withAuth, assert } from '@/lib/api';
-import { canViewAudit, isDepartmentManager, isGlobal, managedSectors } from '@/lib/permissions';
+import { withAllUnitsOrg } from '@/lib/org/all-units';
+import { canViewAudit, isDepartmentCode, isGlobal, managerUnitCodes } from '@/lib/permissions';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,7 +12,11 @@ export const dynamic = 'force-dynamic';
  * Presidência: tudo. Gerente de Departamento: seu departamento e seus membros.
  * Gerente de Setor: seus setores. ?userId= e ?unit= filtram; ?limit= (máx. 200).
  */
-export const GET = withAuth(async (request, { actor }) => {
+export const GET = withAuth(async (request, { actor: base }) => {
+  // O escopo do log é a união de todas as unidades que a pessoa gerencia, cobre ou recebeu por
+  // delegação; só dá para saber isso avaliando todas elas (carga ampla, por ação). Presidência/Vice
+  // veem tudo e não consultam a hierarquia. Sem cache; hierarquia fora do ar = 503.
+  const actor = await withAllUnitsOrg(base);
   assert(canViewAudit(actor), 'Você não tem acesso à auditoria.');
   const { searchParams } = new URL(request.url);
   const userId = searchParams.get('userId');
@@ -21,11 +26,9 @@ export const GET = withAuth(async (request, { actor }) => {
   const and: Prisma.AuditLogWhereInput[] = [];
   if (!isGlobal(actor)) {
     const or: Prisma.AuditLogWhereInput[] = [];
-    const units = [...managedSectors(actor)] as string[];
-    if (isDepartmentManager(actor) && actor.departmentCode) {
-      units.push(actor.departmentCode);
-      or.push({ targetUser: { department: { code: actor.departmentCode } } });
-    }
+    const units = [...managerUnitCodes(actor)];
+    const departments = units.filter(isDepartmentCode);
+    if (departments.length > 0) or.push({ targetUser: { department: { code: { in: departments } } } });
     if (units.length > 0) or.push({ unit: { code: { in: units } } });
     and.push({ OR: or });
   }

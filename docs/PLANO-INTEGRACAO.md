@@ -83,8 +83,22 @@ Regras confirmadas:
 
 - Uma pessoa **pode acumular** Gerente de Departamento + Gerente de Setor.
 - Presidente e Vice **não têm departamento** e acessam **tudo**. Podem entrar em qualquer projeto, funil, setor ou tarefa como participantes, sem restrição.
-- **Apenas um gerente por departamento e um por setor.** Nomear um novo gerente rebaixa o anterior a Assessor/Membro, com confirmação e registro em `AuditLog`. Garantir no banco com índice único parcial.
+- **Apenas um gerente por departamento e um por setor.** Nomear um novo gerente rebaixa o anterior a Assessor/Membro, com confirmação e registro em `AuditLog`. Garantir no banco com índice único parcial. Cobertura de vacância, delegação e nomeação pela liderança responsável: ver o bloco "Gerência oficial, cobertura e delegação (Etapa 9)" abaixo.
 - O Gerente de Setor vê o progresso dos membros **somente nas atividades ligadas ao setor** (cards/tarefas/projetos com `unitId` do setor), mesmo que o membro seja de outro departamento.
+
+### Gerência oficial, cobertura e delegação (Etapa 9)
+
+Registro das decisões da spec `.kiro/specs/execucao-projetos/` (D-17 a D-19, D-25, D-27, D-31, D-37 a D-40, D-47 a D-50). Elas **refinam** as regras acima; onde houver diferença, vale este bloco. Os nomes de papéis e a estrutura abaixo são a **configuração inicial da SciTec jr.** (dados, não regra fixa no código).
+
+- **Gerência oficial única por unidade.** Cada unidade (departamento ou setor) tem no máximo um gerente oficial, guardado em `UnitManagerAssignment` (`unitId` único). As colunas `User.departmentRole` e `SectorMember.role`, com seus índices únicos parciais, continuam como estão e são mantidas em sincronia por um único escritor, `lib/org/manager-service.ts`. Não existe gerência oficial múltipla nem gerente adicional.
+- **Uma pessoa, um departamento e vários setores.** Cada pessoa pertence a **um** departamento (`User.departmentId`) e pode participar de **vários** setores (`SectorMember`). "Várias unidades" significa o próprio departamento mais os setores de que é membro ativo. Gerenciar dois ou mais departamentos está **fora do escopo** (D-48; o modelo não mudou). O gerente nomeado precisa ser membro ativo da unidade; senão, 422 `MANAGER_NOT_MEMBER`.
+- **Estrutura organizacional como dados.** Papéis de direção (`OrgRole`, `OrgRoleHolder`), a quem cada papel responde e a qual papel cada unidade responde (`Unit.reportsToRoleId`). Configuração inicial (D-16): Presidência no topo; abaixo, Vice-Presidência, Diretoria de Projetos e Diretoria Comercial. Vice responde por AdmJurFin e Gente; Diretoria de Projetos por Design e Concepção, Tecnologia e Software, Dados e Inteligência, Ciência e Consultoria e Engenharia e Inovação; Diretoria Comercial por Negócios e Mídias. Sem tela de administração do organograma e sem multi-organização.
+- **Nomeação pela liderança responsável.** Nomear ou remover o gerente oficial de uma unidade cabe à Presidência, à Vice e ao titular do papel a que a unidade responde (`canManageManagers(actor, unitCode)`). Titular de outra diretoria não nomeia. A troca continua pedindo confirmação (409 `confirmReplace`), rebaixa o anterior e grava `AuditLog`.
+- **Cobertura de vacância.** Unidade sem gerente ativo (sem gerente oficial ou com o gerente inativo) é coberta pelo `Responsavel_Imediato`: os titulares ativos do papel a que a unidade responde ou, se não houver, do primeiro papel acima na cadeia com titular ativo. Quem cobre tem **todas** as permissões de gerente da unidade (inclusive aprovar usuários, fora de projetos) e recebe as notificações correspondentes. Sem ninguém na cadeia, a ação é bloqueada (409 `NO_MANAGER_AVAILABLE`).
+- **Delegação temporária: uma ativa por unidade.** O `Responsavel_Imediato` pode delegar as ações de gerente a um assessor ativo **da própria unidade em vacância**. A delegação acrescenta permissões (o responsável continua podendo agir), só vale durante a vacância, é auditada e revogável por quem a concedeu, pela Presidência ou pela Vice. Segunda delegação ativa na mesma unidade: 409 `DELEGATION_ALREADY_ACTIVE`. Se o delegado for nomeado gerente, a delegação é encerrada na mesma transação (`fromDelegation` na auditoria). A interface mostra "Gerente em exercício por cobertura hierárquica" ou "por delegação", sempre ao lado do cargo oficial (`lib/org/labels.ts`).
+- **Papel da Diretoria de Projetos.** Papel configurável, concedido e revogado pela Presidência ou pela Vice (`POST /api/org/roles/[code]/grant|revoke`), nunca inferido pelo nome de um cargo. É o responsável geral de todo projeto e a **única** autoridade que conclui, cancela a execução, confirma ou altera o plano e decide sugestões de prazo. Presidência e Vice leem o detalhe de todo projeto, **somente leitura**, sem permissão nova de escrita. Todo membro ativo vê o resumo (nome, descrição, valor previsto, PDF da proposta, status).
+- **Autorização no servidor, por ação.** A interface e o resumo `org` de `/api/me` apenas orientam a navegação; **nunca são autoridade**. Cada ação protegida recalcula a permissão com dados atuais, lidos só para as unidades que ela toca (`loadActorOrgForUnits`, `loadUnitAuthorities`; helper `withUnitOrg` nas rotas fora de projetos, D-50). **Falha fechada:** se a hierarquia não carregar, a ação responde 503 `ORG_UNAVAILABLE` para todos, inclusive Presidência e Vice, sem recorrer às permissões antigas. **Sem cache de autorização:** uma delegação revogada deixa de valer na verificação seguinte.
+- **Cobertura e delegação valem fora dos projetos (D-50)**: funil, card, campos, tarefas, solicitações, leads, auditoria, usuários e painéis. Ver 8.10 para o estado real da implementação.
 
 ### Matriz de permissões
 
@@ -103,6 +117,8 @@ Regras confirmadas:
 | Atribuir leads a outras pessoas | ✅ | ✅ | se Negócios | ❌ | assumir lead sem dono |
 
 \* exceto setores dos quais participa.
+
+Desde a Etapa 9, "Nomear/remover Gerentes" também vale para o titular do papel a que a unidade responde (só para as suas unidades), e quem cobre ou recebe delegação numa unidade em vacância tem as permissões de gerente dela. A matriz acima descreve o gerente oficial.
 
 A matriz deve viver em **um único arquivo** (`lib/permissions.ts`) usado pelo servidor e pela interface.
 
@@ -195,6 +211,7 @@ Em Negócios → Ferramentas, o card **"Minerador de Leads"** substitui o placeh
 | 6 — Revisão de design | Unificação visual: tokens, `components/ui`, cabeçalho, kanban, modal do card, modais, emojis e cores | concluída na branch `etapa-6-design` (PR pendente; ver 8.7 e `docs/DESIGN.md`) |
 | 7 — Funil: Diagnóstico, PDF e janela do card | Regra de progresso no Diagnóstico (servidor), PDF da proposta lido por IA (sugestões revisáveis), janela do card em duas colunas, etapas empilhadas na vertical, "Abrir no Funil" | concluída na branch `etapa-7-funil-melhorias` (PR pendente; ver 8.8; a migração `20261111000000_card_attachments` precisa ser aplicada) |
 | 8 — Reestruturação visual | Tema claro/escuro/sistema, tokens semânticos, interface sóbria com o roxo da marca refinado, guarda de design ampliada | concluída na branch `etapa-7-funil-melhorias` (PR pendente; ver 8.9 e `docs/DESIGN.md`) |
+| 9 — Execução de projetos | Projeto pós-venda ligado ao Card ganho, etapas por unidade, prazos e pendências do cliente, notificações, estrutura organizacional em dados (gerência oficial única, cobertura de vacância, delegação), painel de execução | **em andamento** na branch `etapa-9-execucao-projetos` (PR pendente; spec `.kiro/specs/execucao-projetos/`; bloqueada em parte pela Spec do fluxo comercial; ver 8.10 e `docs/HANDOFF.md`) |
 Cada etapa: branch própria a partir desta, PR para `main`, `npm run build` passando antes de entregar.
 
 ### 8.1 Registro da Etapa 0
@@ -458,6 +475,46 @@ Guia em `docs/DESIGN.md`. Só apresentação: nenhuma rota de API, permissão, s
 - **Tema.** Preferência `light` | `dark` | sistema em `localStorage` (`scitec-theme`), script no `<head>` para não piscar, `ThemeProvider`, seletor no menu do perfil e no login, toasts acompanham o tema. Por dispositivo; sem banco.
 - **Guarda.** `tests/ui/design-guard.test.ts` falha com paleta crua, branco/preto, hex em classe, gradiente fora da exceção e efeitos antigos; `tests/ui/theme-tokens.test.ts` confere os contrastes dos dois temas; `tests/ui/theme.test.tsx` cobre persistência, modo sistema e o script.
 - **Não migrado / observado.** Avatares e cores de fase já gravados no banco mantêm o valor original (roxo em parte deles). A imagem da marca (`/brand/*`) não foi alterada. `.kiro/steering/scitec-sistema.md` ainda descreve o visual antigo (arquivo de configuração do Kiro, não alterado).
+
+### 8.10 Registro da Etapa 9 (execução de projetos) — em andamento
+
+Spec completa em `.kiro/specs/execucao-projetos/` (requisitos com decisões D-1 a D-50, design e tarefas). Branch `etapa-9-execucao-projetos`. Migração aditiva `prisma/migrations/20261205160857_execucao_projetos` (tabelas novas e colunas opcionais; nenhum índice parcial existente foi alterado). Detalhes operacionais e pendências técnicas em `docs/HANDOFF.md`.
+
+**Decisões confirmadas** (resumo; texto completo no `requirements.md`)
+
+- **Projeto e Card.** O Fechamento em GANHO (com Plano_do_Projeto confirmado) cria ou recupera, de forma idempotente, um Projeto por Card. Estados `AGUARDANDO_ALOCACAO`, `EM_ANDAMENTO`, `CONCLUIDO`, `CANCELADO`; "atrasado" é calculado, nunca gravado (D-1, D-22).
+- **Etapas.** Sequência própria por projeto, uma etapa ativa por vez; liberar a próxima só a disponibiliza, e o gerente inicia confirmando a equipe. Alterar plano só em etapas não iniciadas; a Diretoria pode reabrir a última etapa concluída com justificativa, e a seguinte liberada volta a `PENDENTE`. Remover etapa futura com qualquer evento ligado a ela é recusado (409 `STAGE_HAS_HISTORY`; D-2, D-9, D-10, D-26, D-45, D-49).
+- **Prazos.** Prazo original nunca muda; só muda por sugestão de um gerente aprovada pela Diretoria. Pendência do cliente pausa e, ao terminar, prorroga os prazos pelo tempo pausado (união dos dias, sem contar sobreposição duas vezes). Comparação por dia civil em America/Sao_Paulo (D-12, D-13).
+- **Conclusão e valor.** Só a Diretoria de Projetos conclui. Exige valor final decimal (`^\d+(\.\d{1,2})?$`, aceita zero; 422 `FINAL_VALUE_REQUIRED`), congelado em `completedValue` e somado uma vez ao indicador, que não é faturamento (D-11, D-15, D-33, D-34, D-41).
+- **Ganho comercial.** Reabrir ou cancelar o ganho só com Projeto `AGUARDANDO_ALOCACAO` (cancelado junto) ou `CANCELADO`; Ajuste de Valor até a conclusão (D-20).
+- **Visibilidade.** Resumo para todo membro ativo; detalhe para a Diretoria, gerentes das unidades participantes (inclusive cobertura/delegação), equipe ativa e, somente leitura, Presidência e Vice. A equipe ativa é apagada na conclusão e no cancelamento (D-8, D-21, D-28).
+- **Notificações.** Caixa interna sempre gravada na mesma transação; e-mail tentado depois do commit, até 5 tentativas e 10 s por tentativa, sem lembrete após sucesso. O autor da ação não é notificado (D-7, D-23, D-30, D-35).
+- **Organização.** Gerência oficial única, uma pessoa em um departamento e vários setores, cobertura, delegação única ativa, papel da Diretoria de Projetos, nomeação pela liderança responsável, autorização por ação no servidor, falha fechada, sem cache: ver seção 4 (bloco "Gerência oficial, cobertura e delegação"). Gerência de vários departamentos fora do escopo (D-48).
+- **Dados atuais** são de teste: nenhum histórico de execução é criado a partir deles e nenhuma limpeza foi feita (D-24).
+
+**Rotas e arquivos principais**
+
+- Rotas: `app/api/projects/**` (lista, resumo, detalhe, plano, proposta, equipe/início/conclusão/reabertura de etapa, sugestões de prazo, pendências), `app/api/notifications/**`, `app/api/org/roles/[code]/grant|revoke`, `app/api/units/[code]/manager` e `delegation`, `app/api/dashboards/execucao`. Falta `POST /api/projects/[id]/complete` e `/cancel` (tarefa 7.4).
+- Núcleo: `lib/org/` (`graph.ts` puro, `load.ts`, `manager-service.ts`, `role-service.ts`, `labels.ts`), `lib/execucao/` (`project-engine.ts`, `deadlines.ts`, `status.ts`, `recipients.ts`, `notify.ts`, `inbox.ts`, `repository.ts`, `service.ts`, `ports.ts`, `views.ts`, `dashboard.ts`), `lib/permissions.ts` (única fonte; `org` opcional na `Person`).
+- Interface: `app/projetos/page.tsx`, `components/execucao/` (`ProjectSummaryCard`, `StatusBadge`, `NotificationsDrawer`), item "Projetos" em `lib/navigation/config.ts`.
+
+**Estado real (não declarar como concluído)**
+
+- **Concluído:** modelo e migração (escrita), grafo organizacional, permissões com cobertura/delegação, serviço de gerência e de papéis, motor de etapas e prazos, notificações internas, rotas listadas acima, lista `/projetos`, sino de notificações.
+- **Concluídas também:** 7.3 (plano, sugestões, pendências), 9.1, 9.2, 9.3 (`/projetos/[id]`) e 10.3 (painel de execução na interface).
+- **Pendente:** 7.4, rotas de conclusão e cancelamento (não existe leitor real do valor final do Card; não se usa valor provisório). **Onda posterior:** 9.4, ações de etapa e projeto na interface. **Sem execução/pendentes:** testes 7.5, 7.6, 9.7; verificações finais e entrega (11.2, 11.3). Os testes de integração 4.10 (`tests/execucao/integration/manager-service.int.test.ts`) e 10.2 (`dashboard.int.test.ts`) foram escritos e compilam, mas não foram executados (ficam `skipped`).
+- **D-50 implementado** com `withUnitOrg`/`withNegociosOrg`/`withAllUnitsOrg` em cards, pipes e fields, tasks, requests, tools/leads, lead-miner, audit, users e dashboards. Exceções reais: `/api/me` e `GET /api/units` fazem carga ampla da hierarquia; as páginas cliente de `app/paineis` usam `/api/me` só para orientar a navegação.
+- **D-49 implementado:** `stagesHaveHistory` (`lib/execucao/repository.ts`) conta qualquer evento com `metadata.stageId`, inclusive `STAGE_RELEASED` e `STAGE_RELEASE_REVERTED` (testes em `tests/execucao/repository.risks.test.ts`).
+- **Rotas com `stageId` na URL** (decisão de sugestão de prazo e encerramento de pendência): etapa que não corresponde à sugestão/pendência responde 404 com corpo `{ error }` (padrão `notFound`), antes de checar permissão.
+- **Valor do projeto:** `ProjectSummaryDTO` não tem `completedValue`; a página de detalhe usa `predictedValue`, já preenchido com o valor congelado para projeto concluído.
+- **Bloqueado pela Spec do fluxo comercial** (`.kiro/specs/fluxo-comercial-funil-dashboard/`): as portas da tarefa 6.1 (`PlanReader`, `CardValueReader`, `ProposalPdfReader` em `lib/execucao/ports.ts`) só têm dublês; não existe leitor real do valor final do Card. Por isso a tarefa 7.4 e a conclusão de projeto ficam **BLOQUEADAS**, e o ponto em que o Fechamento chama `createProjectFromCardPlan` pertence àquela Spec.
+- **Não verificado:** testes de integração 3.4, 6.5, 4.10 e 10.2 **não foram executados** (exigem `npm run test:int` com `TEST_DATABASE_URL` de banco `*_test`; 4.10 e 10.2 foram escritos e compilam, mas não foram executados); a migração `20261205160857_execucao_projetos` **não foi aplicada** em nenhum banco; e-mail real não existe (sem remetente concreto); aparência e acessibilidade no navegador.
+
+**Pendências com o dono (não decididas)**
+
+- **P-1 e-mail:** provedor, variável de ambiente e conteúdo. Sem decisão, `docs/DEPLOY-VARIAVEIS.md` **não** foi alterado e nenhum `EmailSender` concreto foi escrito (só `NoopEmailSender`; o e-mail fica `PENDENTE`).
+- **P-6** (IA sugerir unidades, sequência e prazos a partir do PDF), **P-7** (de qual diretório sai a equipe, mínimo para iniciar), **P-8** (arquivo opcional da entrega: armazenamento, tipos, limite), **P-11** (quem recebe o sinal "é necessário designar alguém" com a unidade sem ninguém autorizado) e **P-14** (como a interface mostra e persiste o bloqueio por falta de pessoa autorizada): abertas, ver `docs/HANDOFF.md`.
+- Limpeza dos dados de teste quando a aplicação for declarada pronta para uso real (D-24).
 
 ## 9. Pendências com o usuário
 

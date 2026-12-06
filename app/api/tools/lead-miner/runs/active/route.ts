@@ -6,12 +6,14 @@ import { NextResponse } from 'next/server';
 import { withAuth } from '@/lib/api';
 import { prisma } from '@/lib/prisma';
 import { requireNegocios } from '@/lib/leads/route-helpers';
+import { withNegociosOrg } from '@/lib/leads/negocios-actor';
 import { toRunProgress, type RunProgress } from '@/lib/leads/pipeline';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export const GET = withAuth(async (_req, { actor }) => {
+export const GET = withAuth(async (_req, { actor: base }) => {
+  const actor = await withNegociosOrg(base);
   requireNegocios(actor);
   const runs = await prisma.miningRun.findMany({
     where: { createdById: actor.id, status: { in: ['PENDENTE', 'EM_ANDAMENTO'] } },

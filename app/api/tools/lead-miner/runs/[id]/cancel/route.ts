@@ -10,6 +10,7 @@
 import { NextResponse } from 'next/server';
 import { withAuth } from '@/lib/api';
 import { prisma } from '@/lib/prisma';
+import { withNegociosOrg } from '@/lib/leads/negocios-actor';
 import { requireNegocios } from '@/lib/leads/route-helpers';
 import { cancelRun } from '@/lib/leads/cancel';
 import { getRunProgress } from '@/lib/leads/pipeline';
@@ -17,7 +18,8 @@ import { getRunProgress } from '@/lib/leads/pipeline';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export const POST = withAuth<{ id: string }>(async (_req, { params, actor }) => {
+export const POST = withAuth<{ id: string }>(async (_req, { params, actor: base }) => {
+  const actor = await withNegociosOrg(base);
   requireNegocios(actor);
   await cancelRun(prisma, params.id, actor);
   return NextResponse.json(await getRunProgress(params.id, prisma));

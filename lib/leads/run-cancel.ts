@@ -5,7 +5,8 @@
  * A permissão COMPÕE helpers já existentes de `lib/permissions.ts` (a fonte única das
  * permissões); nada novo foi acrescentado lá:
  *  - quem iniciou a mineração;
- *  - gerência de Negócios e Presidência/Vice (`canAssignLeads`).
+ *  - gerência de Negócios e Presidência/Vice (`canAssignLeads`). Cobertura e delegação só valem se a
+ *    rota passar o ator enriquecido com `withNegociosOrg` (lib/leads/negocios-actor.ts).
  */
 import { canAssignLeads, canUseNegociosTools, type Person } from '@/lib/permissions';
 

@@ -12,6 +12,8 @@ import {
 } from '@/lib/permissions';
 import { findUserDTO } from '@/lib/users';
 import { getUnitByCode } from '@/lib/units';
+import { clearAllManagerships, withOrgErrors } from '@/lib/org/manager-service';
+import { loadActorOrgForUnits } from '@/lib/org/load';
 
 type Params = { id: string };
 
@@ -44,13 +46,23 @@ function snapshot(u: NonNullable<Awaited<ReturnType<typeof findUserDTO>>>) {
  * e grava AuditLog na mesma transação.
  * Gerentes de departamento/setor: ver /api/units/[code]/manager.
  */
-export const POST = withAuth<Params>(async (request, { params, actor }) => {
+export const POST = withAuth<Params>(async (request, { params, actor: sessionActor }) => {
   const input = actionSchema.parse(await request.json());
   const target = await findUserDTO(params.id);
   if (!target) throw notFound('Membro não encontrado.');
   const before = snapshot(target);
 
+  // Unidades tocadas pela ação: as do alvo e o departamento informado.
+  const units = Array.from(
+    new Set<string>([
+      ...(target.departmentCode ? [target.departmentCode] : []),
+      ...target.sectors.map((s) => s.code),
+      ...('departmentCode' in input && input.departmentCode ? [input.departmentCode] : []),
+    ]),
+  );
   await prisma.$transaction(async (tx) => {
+    // Hierarquia dessas unidades lida agora, na transação (503 se indisponível, também para Presidência/Vice).
+    const actor = await loadActorOrgForUnits(tx, sessionActor, units);
     switch (input.action) {
       case 'APPROVE': {
         if (target.status !== 'PENDENTE') throw badRequest('Este usuário não está pendente.');
@@ -72,6 +84,7 @@ export const POST = withAuth<Params>(async (request, { params, actor }) => {
         if (target.departmentCode === input.departmentCode) throw badRequest('O membro já está neste departamento.');
         const unit = await getUnitByCode(input.departmentCode);
         // Quem troca de departamento entra como Assessor (a gerência anterior fica vaga).
+        await withOrgErrors(() => clearAllManagerships(tx, target.id, actor, 'Troca de departamento'));
         await tx.user.update({
           where: { id: target.id },
           data: { departmentId: unit.id, departmentRole: 'ASSESSOR' },
@@ -84,12 +97,12 @@ export const POST = withAuth<Params>(async (request, { params, actor }) => {
         assert(canManageVice(actor), 'Apenas o Presidente nomeia a Vice-presidência.');
         if (target.status !== 'ATIVO') throw badRequest('Apenas membros ativos podem ser nomeados.');
         if (target.globalRole) throw badRequest('Este membro já faz parte da Presidência.');
-        // Presidência não tem departamento; gerências de setor passam a Membro.
+        // Presidência não tem departamento; as gerências que ocupava ficam vagas.
+        await withOrgErrors(() => clearAllManagerships(tx, target.id, actor, 'Nomeação para a Vice-presidência'));
         await tx.user.update({
           where: { id: target.id },
           data: { globalRole: 'VICE_PRESIDENTE', departmentId: null, departmentRole: null },
         });
-        await tx.sectorMember.updateMany({ where: { userId: target.id, role: 'GERENTE' }, data: { role: 'MEMBRO' } });
         await audit(tx, { actorId: actor.id, action: 'VICE_APPOINTED', targetUserId: target.id, before, after: { globalRole: 'VICE_PRESIDENTE', departmentCode: null } });
         break;
       }
@@ -110,6 +123,7 @@ export const POST = withAuth<Params>(async (request, { params, actor }) => {
         assert(canDeactivate(actor, target), 'Você não pode desativar esta conta.');
         if (target.status === 'INATIVO') throw badRequest('A conta já está desativada.');
         // Desativação libera cargos (os índices únicos de gerência ficam livres).
+        await withOrgErrors(() => clearAllManagerships(tx, target.id, actor, 'Desativação da conta'));
         await tx.user.update({
           where: { id: target.id },
           data: {
@@ -118,7 +132,6 @@ export const POST = withAuth<Params>(async (request, { params, actor }) => {
             departmentRole: target.departmentCode ? 'ASSESSOR' : null,
           },
         });
-        await tx.sectorMember.updateMany({ where: { userId: target.id, role: 'GERENTE' }, data: { role: 'MEMBRO' } });
         await audit(tx, { actorId: actor.id, action: 'USER_DEACTIVATED', targetUserId: target.id, before, after: { status: 'INATIVO' } });
         break;
       }

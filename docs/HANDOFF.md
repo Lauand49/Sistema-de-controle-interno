@@ -1,3 +1,49 @@
+## Etapa 9 — execução de projetos (branch `etapa-9-execucao-projetos`, em andamento)
+
+- Spec: `.kiro/specs/execucao-projetos/` (requisitos D-1 a D-50; `design.md`, "Conflitos e pontos abertos"; `tasks.md`). Registro e decisões: `docs/PLANO-INTEGRACAO.md` seção 4 (bloco "Gerência oficial, cobertura e delegação") e 8.10. Navegação e sino: `docs/DESIGN.md`.
+- **Nada foi commitado nem enviado ao remoto por esta documentação.**
+
+### Dependência da Spec do fluxo comercial (BLOQUEIO)
+
+- As portas da tarefa 6.1 (`PlanReader`, `CardValueReader`, `ProposalPdfReader`, em `lib/execucao/ports.ts`) só têm dublês (`tests/execucao/support/fake-ports.ts`). As tabelas `CardProjectPlan`/`CardProjectPlanUnit`, `Card.finalNegotiatedValue` e `CardDocumentAttachment` pertencem à Spec `.kiro/specs/fluxo-comercial-funil-dashboard/` e **não existem**. O ponto em que o Fechamento chama `createProjectFromCardPlan` também é daquela Spec.
+- **Leitor real do valor final do Card ausente → tarefa 7.4 (`POST /api/projects/[id]/complete` e `/cancel`) e a conclusão de projeto estão BLOQUEADAS.** Sem ele não há como congelar `completedValue` (D-15, D-34) com dado real.
+- `ProposalPdfReader` pode ler o `CardAttachment` atual como solução provisória.
+
+### Pendências técnicas abertas (spec, seção D)
+
+| Id | Assunto | Situação |
+|---|---|---|
+| P-1 | E-mail: provedor, variável de ambiente, política e conteúdo | **Não decidido pelo dono.** Só existe `NoopEmailSender` (e-mail fica `PENDENTE`; a notificação interna é gravada). Não escreva um remetente concreto nem edite `docs/DEPLOY-VARIAVEIS.md` antes da decisão. Política já fixada: até 5 tentativas, 10 s por tentativa (`lib/execucao/notify.ts`). |
+| P-6 | IA sugerir unidades, sequência e prazos a partir do PDF | Aberta. `extractProposalFromPdf` (`lib/proposal-extraction.ts`) só devolve valor, escopo, validade, data de envio e observações. |
+| P-7 | Seleção da equipe: diretório de origem, mínimo para iniciar, quantidade real | Aberta. |
+| P-8 | Entrega com arquivo (etapa e final): armazenamento, tipos, limite | Aberta (hoje o PDF fica no Postgres; ver Etapa 7). |
+| P-11 | Quem recebe o sinal "é necessário designar alguém" com unidade `UNMANAGED` | Aberta. `recipients.ts` não gera destinatário nesse caso. |
+| P-14 | Como a interface mostra e persiste o bloqueio por falta de pessoa autorizada | Aberta (a API responde 409 `NO_MANAGER_AVAILABLE`). |
+
+### Testes e migração NÃO executados
+
+- **Testes de integração 3.4 (`tests/execucao/integration/migration.int.test.ts`) e 6.5 (`repository.int.test.ts`) foram escritos e só compilados; os testes 4.10 (`tests/execucao/integration/manager-service.int.test.ts`) e 10.2 (`tests/execucao/integration/dashboard.int.test.ts`) também foram escritos e compilam, e ficam `skipped` sem `TEST_DATABASE_URL`.** Nenhum deles foi executado. (A tarefa 4.10 ainda aparece desmarcada em `tasks.md`.) Exigem `npm run test:int` com `TEST_DATABASE_URL` de banco terminado em `_test` (nunca `RUN_DB_TESTS=1 npm test`, nunca `scitec_dev`/produção).
+- **Migração `prisma/migrations/20261205160857_execucao_projetos` não foi aplicada** em nenhum banco (nem em `scitec_test`). Aplicar com `npx prisma migrate deploy` pela pessoa responsável; não rodar seed nem `prisma migrate reset`.
+- Verificações globais (11.2) e entrega (11.3) ainda não feitas.
+
+### Lacunas conhecidas (não corrigidas)
+
+- **DTO da Caixa de notificações sem `emailStatus`:** `lib/execucao/inbox.ts` não o expõe, então o aviso "Falha no envio do e-mail" de `NotificationsDrawer` nunca aparece. Quem tem permissão sobre o projeto deveria ver a falha (D-7).
+- **Hierarquia inteira em dois pontos:** a seleção de destinatários de notificação (`loadRecipientsSnapshot`) e `/api/me` e `/api/units` usam a carga ampla da hierarquia, contra a regra de carga escopada de D-38. `manager-service.grantDelegation` também usa `loadOrgSnapshot` (`design.md`, item 3).
+- **Aviso duplicado ao concluir etapa:** concluir uma etapa pode avisar a mesma pessoa mais de uma vez (eventos `STAGE_COMPLETED` e `STAGE_RELEASED` em `service.ts`). Causa exata não investigada nesta rodada; sem tratamento.
+- **`PROJECT_CREATED` fora do serviço:** o evento nasce em `createProjectFromCardPlan`, não em `service.ts`, então a notificação de criação não é ligada pelo serviço (depende do Fechamento da outra Spec).
+- **`members` POST/DELETE** leem a hierarquia fora da transação (`design.md`, item 4).
+- **D-50** (cobertura e delegação fora dos projetos, 503 `ORG_UNAVAILABLE`): implementado com `withUnitOrg`/`withNegociosOrg`/`withAllUnitsOrg` (`lib/api.ts`, `lib/org/all-units.ts`, `lib/leads/negocios-actor.ts`) em cards, pipes e fields, tasks, requests, tools/leads, lead-miner, audit, users (`/api/users`, `/api/users/[id]`) e dashboards (`/api/dashboards`, `units/[code]`, `members/[userId]`), conferido por grep. Exceções reais: `/api/me` e `GET /api/units` fazem carga ampla da hierarquia (só orientam a interface); as páginas cliente de `app/paineis` usam `/api/me` (via `ProfileContext`) só para orientar a navegação, não como autoridade; `/api/units/[code]/members|manager|delegation`, `/api/users/[id]/hierarchy`, `/api/finance`, `/api/tools/pricing` e `/api/dashboards/execucao` usam `withAuth` e a autorização própria (serviços de gerência ou rotas de projeto), sem esses helpers.
+- **Rotas com `stageId` na URL:** as de decisão de sugestão de prazo (`stages/[stageId]/deadline-suggestions/[sid]`) e de encerramento de pendência (`stages/[stageId]/pendencies/[pid]/end`) respondem 404 com corpo `{ error }` (padrão `notFound`) quando a sugestão/pendência não pertence à etapa da URL; a checagem vem antes de qualquer permissão (`lib/execucao/service.ts`, `decideDeadlineSuggestion` e `endClientPendency`).
+- Tarefas concluídas: 7.3, 9.1, 9.2, 9.3 e 10.3. Pendente: 7.4 (rotas de conclusão/cancelamento; não existe leitor real do valor final do Card e não se usa valor provisório). 9.4 (ações de etapa e projeto na interface) fica para onda posterior. Ainda sem testes 7.5, 7.6, 9.7.
+- `ProjectSummaryDTO` não tem `completedValue`: a página `/projetos/[id]` usa `predictedValue`, já preenchido com o valor congelado quando o projeto está concluído.
+- **Continuação após interrupção do Kiro:** a tarefa 12.1 foi implementada sem testes: `EngineCapacity`, `ProjectEventDTO`, a lista de capacidades em `views.ts` e o rótulo da página de detalhe agora aceitam `COMMERCIAL_EDITOR`. A tarefa 12.2 (testes específicos), a validação geral 11.2 e a entrega 11.3 seguem pendentes.
+
+### Decisões do dono ainda pendentes
+
+- E-mail (P-1) e as demais pendências técnicas acima.
+- Limpeza dos dados de teste quando a aplicação for declarada pronta para uso real (D-24). Nada foi limpo.
+
 ## Reestruturação visual (tema claro/escuro/sistema)
 - Guia: `docs/DESIGN.md`. Plano: seção 8.9. Cores só por tokens (`app/globals.css` + `tailwind.config.js`); paleta crua do Tailwind é barrada por `tests/ui/design-guard.test.ts`.
 - Tema: `lib/theme.ts` (script do `<head>`), `contexts/ThemeContext.tsx`, `components/ui/ThemeSelector.tsx`. Preferência em `localStorage` (`scitec-theme`).

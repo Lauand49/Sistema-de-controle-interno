@@ -7,13 +7,15 @@
 import { NextResponse } from 'next/server';
 import { withAuth } from '@/lib/api';
 import { requireNegocios, parseQuery } from '@/lib/leads/route-helpers';
+import { withNegociosOrg } from '@/lib/leads/negocios-actor';
 import { getLocalidadesServices } from '@/lib/leads/deps';
 import { cidadesQuerySchema } from '@/lib/leads/localidades';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export const GET = withAuth(async (req, { actor }) => {
+export const GET = withAuth(async (req, { actor: base }) => {
+  const actor = await withNegociosOrg(base);
   requireNegocios(actor);
   const { uf } = parseQuery(cidadesQuerySchema, req.url);
   const result = await getLocalidadesServices().cities.list(uf);

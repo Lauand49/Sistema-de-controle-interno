@@ -59,6 +59,12 @@ const world = vi.hoisted(() => ({
   attachment: false,
 }));
 vi.mock('server-only', () => ({}));
+// A hierarquia (withUnitOrg) tem cobertura própria em tests/access/coverage-existing-areas-cards.test.ts;
+// aqui o helper é repassado sem consultar tabelas organizacionais, que este Prisma simulado não tem.
+vi.mock('@/lib/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api')>()),
+  withUnitOrg: async (actor: unknown) => actor,
+}));
 vi.mock('@/auth', () => ({ auth: async () => ({ user: { id: 'u1' } }) }));
 vi.mock('@/lib/users', () => ({
   findUserDTO: async () => ({
@@ -72,7 +78,7 @@ vi.mock('@/lib/prisma', () => {
     card: {
       findUnique: async () => {
         const phase = byId(world.phaseId);
-        return { id: 'c1', title: 't', order: 0, phaseId: world.phaseId, phase: { ...phase, pipe: { unit: { code: 'NEGOCIOS' } } }, values: world.values, activities: [] };
+        return { id: 'c1', title: 't', order: 0, phaseId: world.phaseId, phase: { ...phase, pipe: { unit: { code: 'NEGOCIOS' } } }, values: world.values, activities: [], meetings: [], documentAttachments: [], projectPlan: null, commercialEvents: [] };
       },
       update: async ({ data }: any) => { world.writes.push(`card.update:${data.phaseId}`); return {}; },
     },
@@ -83,6 +89,7 @@ vi.mock('@/lib/prisma', () => {
     field: { findMany: async ({ where }: any) => world.phases.flatMap((p) => p.fields).filter((f: any) => where.id.in.includes(f.id)) },
     cardFieldValue: { upsert: async () => { world.writes.push('value.upsert'); return {}; } },
     cardAttachment: { findUnique: async () => (world.attachment ? { id: 'a1' } : null) },
+    commercialEvent: { findMany: async () => [] },
     cardActivity: { create: async () => { world.writes.push('activity'); return {}; } },
   };
   return { prisma };

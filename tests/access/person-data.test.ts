@@ -31,6 +31,22 @@ vi.mock('@/lib/prisma', () => {
             return { id: 'novo', ...(args?.data ?? {}) };
           }
           if (key === 'user.findMany') return world.linhas;
+          // Hierarquia escopada: unidades (todas, sem `where`) e gerência oficial espelhando as personas.
+          if (key === 'unit.findMany') {
+            const all = ['NEGOCIOS', 'ADMJURFIN', 'GENTE', 'MIDIAS', 'TEC_SOFTWARE'];
+            return (args?.where?.code?.in ?? all).map((code: string) => ({ id: `u-${code}`, code, name: code, reportsToRole: null }));
+          }
+          if (key === 'unitManagerAssignment.findMany') {
+            const wanted: string[] = args?.where?.unit?.code?.in ?? [];
+            return (Object.values(world.pessoas) as any[]).flatMap((p) =>
+              [
+                ...(p.departmentRole === 'GERENTE' && p.departmentCode ? [p.departmentCode] : []),
+                ...(p.sectors ?? []).filter((x: any) => x.role === 'GERENTE').map((x: any) => x.code),
+              ]
+                .filter((code) => wanted.includes(code))
+                .map((code) => ({ userId: p.id, unit: { code }, user: { status: p.status } })),
+            );
+          }
           if (key === 'unit.findUnique') return { id: 'u-GENTE', code: args.where.code, name: 'Gente', type: 'DEPARTAMENTO' };
           if (method === 'findMany' || method === 'groupBy') return [];
           if (method === 'count') return 0;

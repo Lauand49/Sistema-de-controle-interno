@@ -6,6 +6,7 @@ import { audit } from '@/lib/audit';
 import { canManageSectorMembers, canViewUnit } from '@/lib/permissions';
 import { forViewer, toUserDTO, userHierarchyInclude } from '@/lib/users';
 import { getUnitByCode } from '@/lib/units';
+import { loadActorOrgForUnits } from '@/lib/org/load';
 
 type Params = { code: string };
 
@@ -32,7 +33,9 @@ export const POST = withAuth<Params>(async (request, { params, actor }) => {
   if (unit.type !== 'SETOR') {
     throw badRequest('Departamentos recebem membros pela aprovação/transferência, não por aqui.');
   }
-  assert(canManageSectorMembers(actor, unit.code), 'Apenas a Presidência ou o Gerente deste setor adiciona membros.');
+  // Hierarquia deste setor lida agora (503 se indisponível; vale também para Presidência/Vice).
+  const scoped = await loadActorOrgForUnits(prisma, actor, [unit.code]);
+  assert(canManageSectorMembers(scoped, unit.code), 'Apenas a Presidência ou o Gerente deste setor adiciona membros.');
 
   const target = await prisma.user.findUnique({ where: { id: userId }, select: { status: true } });
   if (!target || target.status !== 'ATIVO') throw badRequest('Apenas membros ativos podem entrar em setores.');

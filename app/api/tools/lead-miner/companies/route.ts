@@ -11,6 +11,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { withAuth } from '@/lib/api';
 import { requireNegocios, parseQuery } from '@/lib/leads/route-helpers';
+import { withNegociosOrg } from '@/lib/leads/negocios-actor';
 import { buildCompanyWhere, companyListSchema, rankingOrderFor } from '@/lib/leads/filters';
 import { RANKING_PAGE_SIZE } from '@/lib/leads/config';
 import { displayCompany } from '@/lib/leads/display';
@@ -61,7 +62,8 @@ const LIST_SELECT = {
   googleCache: true,
 } as const;
 
-export const GET = withAuth(async (req, { actor }) => {
+export const GET = withAuth(async (req, { actor: base }) => {
+  const actor = await withNegociosOrg(base);
   requireNegocios(actor);
   const { page, ...filters } = parseQuery(companyListSchema, req.url);
   const now = new Date();
@@ -74,7 +76,7 @@ export const GET = withAuth(async (req, { actor }) => {
   }
 
   const where = buildCompanyWhere(filters, now);
-  const base = buildCompanyWhere({ ...filters, contato: undefined }, now);
+  const baseWhere = buildCompanyWhere({ ...filters, contato: undefined }, now);
   const [rows, total, com, sem] = await prisma.$transaction([
     prisma.company.findMany({
       where,
@@ -84,8 +86,8 @@ export const GET = withAuth(async (req, { actor }) => {
       select: LIST_SELECT,
     }),
     prisma.company.count({ where }),
-    prisma.company.count({ where: { AND: [base, contatoWhere('com', now)] } }),
-    prisma.company.count({ where: { AND: [base, contatoWhere('sem', now)] } }),
+    prisma.company.count({ where: { AND: [baseWhere, contatoWhere('com', now)] } }),
+    prisma.company.count({ where: { AND: [baseWhere, contatoWhere('sem', now)] } }),
   ]);
 
   const items = rows.map((c) => {

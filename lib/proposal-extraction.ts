@@ -39,6 +39,7 @@ const rawSchema = z.object({
   dataEnvio: nullableString,
   observacoes: nullableString,
   incertos: z.array(z.string()).nullish().transform((v) => v ?? []),
+  unidadesPlano: z.array(z.object({ nome: z.string().trim().min(1).max(150), ordem: z.number().int().min(1).max(100), evidencia: z.string().trim().min(1).max(500) })).max(30).nullish().transform((v) => v ?? []),
 });
 
 /** Schema enviado ao Gemini (subconjunto OpenAPI aceito em `responseSchema`). */
@@ -56,6 +57,11 @@ export const PROPOSAL_RESPONSE_SCHEMA = {
       items: { type: 'STRING', enum: ['valor', 'escopo', 'validade', 'envio', 'observacoes'] },
       description: 'Campos preenchidos sobre os quais você não tem segurança.',
     },
+    unidadesPlano: {
+      type: 'ARRAY',
+      items: { type: 'OBJECT', properties: { nome: { type: 'STRING' }, ordem: { type: 'NUMBER' }, evidencia: { type: 'STRING' } }, required: ['nome', 'ordem', 'evidencia'] },
+      description: 'Unidades/setores citados explicitamente na proposta e sua ordem. Copie um trecho literal curto como evidência. Não sugira prazo nem quantidade de pessoas.',
+    },
   },
   required: ['valorProposto', 'escopo', 'validadeData', 'dataEnvio', 'observacoes'],
 } as const;
@@ -72,6 +78,7 @@ export function buildProposalPrompt(): string {
     `- escopo: resumo fiel dos serviços/entregas propostos, em até ${SCOPE_MAX} caracteres.`,
     `- observacoes: condições relevantes escritas no documento (forma de pagamento, prazos de entrega, exclusões), em até ${NOTES_MAX} caracteres.`,
     '- incertos: liste as chaves (valor, escopo, validade, envio, observacoes) cujo valor você preencheu mas não tem segurança.',
+    '- unidadesPlano: extraia somente nomes de unidades/setores citados explicitamente como participantes e a ordem de trabalho explícita. Copie um trecho literal curto que justifique cada item. Não invente etapas, prazos ou tamanho de equipe. Se não houver evidência clara, use lista vazia.',
     'Responda apenas com o objeto JSON no formato definido.',
   ].join('\n');
 }
@@ -88,6 +95,8 @@ export interface ProposalExtraction {
   suggestions: Record<ProposalSuggestionKey, ProposalSuggestion>;
   /** Validade escrita como prazo (ex.: "30 dias"): só orientação, nunca vira valor de campo. */
   validityHint: string | null;
+  /** Nomes candidatos extraídos do PDF; a lista interna de unidades nunca é enviada à IA. */
+  planUnits: { name: string; order: number; evidence: string }[];
 }
 
 export type ExtractionOutcome =
@@ -169,7 +178,7 @@ export function parseProposalResponse(raw: string): ProposalExtraction | null {
   }
   // Uma validade em texto ("30 dias") não preenche o campo de data: vira só orientação.
   const validityHint = suggestions.validade.value === null ? cleanText(d.validadeTexto, 120) : null;
-  return { suggestions, validityHint };
+  return { suggestions, validityHint, planUnits: d.unidadesPlano.map((unit) => ({ name: unit.nome, order: unit.ordem, evidence: unit.evidencia })) };
 }
 
 export interface ProposalAiDeps {
@@ -242,8 +251,14 @@ export interface ProposalSuggestionItem {
   value: string | null;
   status: SuggestionStatus;
 }
+export interface PlanUnitSuggestion {
+  unitCode: string;
+  unitName: string;
+  order: number;
+  evidence: string;
+}
 export type ProposalExtractResponse =
-  | { status: 'ok'; suggestions: ProposalSuggestionItem[]; validityHint: string | null }
+  | { status: 'ok'; suggestions: ProposalSuggestionItem[]; validityHint: string | null; planSuggestions: PlanUnitSuggestion[] }
   | { status: 'unavailable'; reason: string; message: string };
 
 export type SuggestionHints = Record<string, { tone: 'review' | 'blank'; text: string }>;

@@ -4,12 +4,17 @@ import { ArrowRight, CheckCircle2, FileText, RefreshCw, XCircle } from 'lucide-r
 import { toast } from 'sonner';
 import type { Card, Field, Phase } from '@/types';
 import { phaseKind } from '@/lib/funnel-gate';
+import { COMMERCIAL_CONFIG } from '@/lib/commercial/config';
 import { DynamicField } from '../ui/DynamicField';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
 import { ErrorState, LoadingState } from '../ui/Display';
 import { CardAttachmentSection } from './CardAttachmentSection';
-import { applyProposalSuggestions, type ProposalSuggestionItem, type SuggestionHints } from '@/lib/proposal-extraction';
+import { applyProposalSuggestions, type PlanUnitSuggestion, type ProposalSuggestionItem, type SuggestionHints } from '@/lib/proposal-extraction';
+import { normalizeMoneyInput } from '@/lib/commercial/money';
+import { ProjectPlanEditor } from '@/components/commercial/ProjectPlanEditor';
+import { CardMeetings } from '@/components/commercial/CardMeetings';
+import { Textarea } from '@/components/ui/Input';
 
 /** Resposta da simulação/validação de `PATCH /api/cards/[id]/move` (ver lib/funnel-gate.ts). */
 interface Requirements {
@@ -20,6 +25,7 @@ interface Requirements {
   optionalFields: Field[];
   attachment: { required: boolean; present: boolean };
   diagnosticProgress: { phaseName: string; satisfied: boolean; reason: 'NO_FIELDS' | 'NONE_FILLED' | null; fields: Field[] } | null;
+  missingFields?: Field[];
 }
 
 interface PhaseTransitionModalProps {
@@ -50,13 +56,19 @@ export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({ card
   });
   const [hasAttachment, setHasAttachment] = useState(false);
   const [aiHints, setAiHints] = useState<SuggestionHints>({});
+  const [planSuggestions, setPlanSuggestions] = useState<PlanUnitSuggestion[]>([]);
   const [showErrors, setShowErrors] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [closingConfirmed, setClosingConfirmed] = useState(false);
+  const [closingJustification, setClosingJustification] = useState('');
+  const [lossReason, setLossReason] = useState('');
 
-  const kind = phaseKind(targetPhase.name);
-  const title =
-    kind === 'ganho' ? 'Concluir negócio: Fechado/Ganho' : kind === 'perdido' ? 'Registrar perda do negócio' : `Mover para ${targetPhase.name}`;
+  const legacyKind = phaseKind(targetPhase.name);
+  const kind = targetPhase.stageType === 'GANHO' ? 'ganho' : targetPhase.stageType === 'PERDIDO' ? 'perdido' : targetPhase.stageType === 'RP' ? 'proposta' : targetPhase.stageType === 'RD' ? 'diagnostico' : legacyKind;
+  const sourceIsProposal = sourcePhase.stageType === 'RP' || ((!sourcePhase.stageType || sourcePhase.stageType === 'NAO_CLASSIFICADA') && phaseKind(sourcePhase.name) === 'proposta');
+  const targetLabel = targetPhase.stageType && targetPhase.stageType !== 'NAO_CLASSIFICADA' ? COMMERCIAL_CONFIG.stageLabels[targetPhase.stageType] : targetPhase.name;
+  const title = kind === 'ganho' ? `Concluir negócio: ${targetLabel}` : kind === 'perdido' ? 'Registrar perda do negócio' : `Mover para ${targetLabel}`;
 
   const load = useCallback(async () => {
     setStatus('loading');
@@ -90,20 +102,37 @@ export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({ card
     });
   };
   // Sugestões da IA só preenchem o formulário desta janela; o servidor grava ao confirmar a movimentação.
-  const handleSuggestions = (items: ProposalSuggestionItem[], validityHint: string | null) => {
+  const handleSuggestions = (items: ProposalSuggestionItem[], validityHint: string | null, units: PlanUnitSuggestion[]) => {
     setValues((prev) => applyProposalSuggestions(prev, items, validityHint).values);
     setAiHints(applyProposalSuggestions({}, items, validityHint).hints);
+    setPlanSuggestions(units);
   };
 
   const missingRequired = (req?.requiredFields ?? []).filter((f) => !filled(values[f.id]));
   const progress = req?.diagnosticProgress;
   const progressMissing = !!progress && !progress.satisfied && !progress.fields.some((f) => filled(values[f.id]));
   const attachmentMissing = !!req?.attachment.required && !hasAttachment;
+  const originalField = sourcePhase.fields.find((field) => field.name === COMMERCIAL_CONFIG.fields.proposalValue);
+  const finalField = targetPhase.fields.find((field) => field.name === COMMERCIAL_CONFIG.fields.finalValue);
+  const originalValue = normalizeMoneyInput(card.originalProposalValue ?? (originalField ? values[originalField.id] ?? '' : ''));
+  const finalValue = normalizeMoneyInput(finalField ? values[finalField.id] ?? '' : '');
 
   const confirm = async () => {
     if (!req) return;
     setShowErrors(true);
     setServerError(null);
+    if (targetPhase.stageType === 'GANHO' && !closingConfirmed) {
+      toast.error('Confirme o Fechamento comercial para continuar.');
+      return;
+    }
+    if (targetPhase.stageType === 'GANHO' && originalValue && finalValue && originalValue !== finalValue && !closingJustification.trim()) {
+      setServerError('Explique por que o valor final negociado difere do valor original da proposta.');
+      return;
+    }
+    if (targetPhase.stageType === 'PERDIDO' && !lossReason.trim()) {
+      setServerError('Informe o motivo da perda antes de concluir o Card.');
+      return;
+    }
     if (missingRequired.length > 0) {
       toast.error(`Preencha: ${missingRequired.map((f) => f.label).join(', ')}.`);
       return;
@@ -125,7 +154,14 @@ export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({ card
       const res = await fetch(`/api/cards/${card.id}/move`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ targetPhaseId: targetPhase.id, fieldValues }),
+        body: JSON.stringify({
+          targetPhaseId: targetPhase.id,
+          fieldValues,
+          originalProposalValue: card.originalProposalValue ?? (originalField ? normalizeMoneyInput(values[originalField.id] ?? '') ?? undefined : undefined),
+          finalNegotiatedValue: finalField ? normalizeMoneyInput(values[finalField.id] ?? '') ?? undefined : undefined,
+          justification: closingJustification.trim() || undefined,
+          lossReason: lossReason.trim() || undefined,
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 422) {
@@ -184,7 +220,7 @@ export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({ card
           <Button variant="ghost" icon={XCircle} onClick={onClose} disabled={submitting}>
             Cancelar
           </Button>
-          <Button icon={CheckCircle2} onClick={() => void confirm()} loading={submitting} disabled={status !== 'ready'}>
+          <Button icon={CheckCircle2} onClick={() => void confirm()} loading={submitting} disabled={status !== 'ready' || (targetPhase.stageType === 'GANHO' && !closingConfirmed)}>
             {submitting ? 'Salvando...' : confirmLabel}
           </Button>
         </>
@@ -229,9 +265,9 @@ export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({ card
               <CardAttachmentSection
                 cardId={card.id}
                 canEdit
-                inProposalPhase={phaseKind(sourcePhase.name) === 'proposta'}
+                inProposalPhase={sourceIsProposal}
                 onLoaded={setHasAttachment}
-                onSuggestions={phaseKind(sourcePhase.name) === 'proposta' ? handleSuggestions : undefined}
+                onSuggestions={sourceIsProposal ? handleSuggestions : undefined}
               />
               <p className="text-xs text-fg-muted">
                 Anexe apenas o PDF: a IA sugere os dados da proposta (valor, escopo, validade, envio e observações) para você revisar abaixo.
@@ -239,11 +275,18 @@ export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({ card
               {showErrors && attachmentMissing && (
                 <p role="alert" className="text-xs text-danger-soft font-medium">
                   Anexe o PDF da proposta para fechar o negócio
-                  {phaseKind(sourcePhase.name) === 'proposta' ? '.' : ' (o anexo é feito com o card na fase Proposta).'}
+                  {sourceIsProposal ? '.' : ' (o anexo é feito com o card na fase de proposta).'}
                 </p>
               )}
             </section>
           )}
+
+          {(sourcePhase.stageType === 'REUNIAO_MARCADA' || sourcePhase.stageType === 'RD' || (sourcePhase.stageType === 'RP' && card.createdDirectlyInRp)) && (
+            <CardMeetings cardId={card.id} canEdit createdDirectlyInRp={card.createdDirectlyInRp} stageType={sourcePhase.stageType} onChanged={() => { void load(); }} />
+          )}
+
+          {targetPhase.stageType === 'GANHO' && <ProjectPlanEditor cardId={card.id} suggestions={planSuggestions} />}
+          {targetPhase.stageType === 'PERDIDO' && <label className="block space-y-1 text-sm text-fg">Motivo da perda (obrigatório)<Textarea value={lossReason} maxLength={1000} onChange={(event) => setLossReason(event.target.value)} /></label>}
 
           {req.requiredFields.length > 0 && (
             <section aria-labelledby="tr-required" className="space-y-3">
@@ -262,6 +305,12 @@ export const PhaseTransitionModal: React.FC<PhaseTransitionModalProps> = ({ card
               {renderFields(req.optionalFields)}
             </section>
           )}
+
+          {targetPhase.stageType === 'GANHO' && <label className="flex items-start gap-2 rounded-control border border-warning/40 bg-warning-subtle p-3 text-sm text-warning-soft">
+            <input type="checkbox" checked={closingConfirmed} onChange={(event) => setClosingConfirmed(event.target.checked)} className="mt-0.5" />
+            <span>Confirmo o Fechamento comercial. O sistema criará o Projeto com o plano confirmado.</span>
+          </label>}
+          {targetPhase.stageType === 'GANHO' && originalValue && finalValue && originalValue !== finalValue && <label className="block space-y-1 text-sm text-fg">Justificativa para a diferença de valor (obrigatória)<Textarea value={closingJustification} maxLength={1000} onChange={(event) => setClosingJustification(event.target.value)} /></label>}
         </div>
       )}
     </Modal>

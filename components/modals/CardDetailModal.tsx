@@ -12,8 +12,11 @@ import { Field as FormField } from '../ui/Field';
 import { Input, Select, Textarea } from '../ui/Input';
 import { PhaseTransitionModal } from './PhaseTransitionModal';
 import { CardAttachmentSection } from './CardAttachmentSection';
+import { ProjectPlanEditor } from '@/components/commercial/ProjectPlanEditor';
+import { CardMeetings } from '@/components/commercial/CardMeetings';
+import { CommercialActions } from '@/components/commercial/CommercialActions';
 import { isProposalPhaseName } from '@/lib/card-attachment';
-import { applyProposalSuggestions, type ProposalSuggestionItem, type SuggestionHints } from '@/lib/proposal-extraction';
+import { applyProposalSuggestions, type PlanUnitSuggestion, type ProposalSuggestionItem, type SuggestionHints } from '@/lib/proposal-extraction';
 import { toast } from 'sonner';
 
 interface CardDetailModalProps {
@@ -44,6 +47,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
   const [hasAttachment, setHasAttachment] = useState(false);
   // Avisos das sugestões da IA (por campo) a conferir; somem quando a pessoa edita o campo.
   const [aiHints, setAiHints] = useState<SuggestionHints>({});
+  const [planSuggestions, setPlanSuggestions] = useState<PlanUnitSuggestion[]>([]);
   // Mudar de etapa abre a janela de movimentação (PhaseTransitionModal); o servidor valida de novo.
   const [transitionTarget, setTransitionTarget] = useState<Phase | null>(null);
   useEffect(() => {
@@ -84,10 +88,11 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
   };
 
   // Sugestões da IA vão só para o formulário; só são gravadas em "Salvar Alterações".
-  const handleSuggestions = (items: ProposalSuggestionItem[], validityHint: string | null) => {
+  const handleSuggestions = (items: ProposalSuggestionItem[], validityHint: string | null, units: PlanUnitSuggestion[]) => {
     const applied = applyProposalSuggestions(fieldValues, items, validityHint);
     setFieldValues(applied.values);
     setAiHints(applied.hints);
+    setPlanSuggestions(units);
   };
 
   const handleSaveDetails = async () => {
@@ -125,7 +130,8 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
 
     try {
       const res = await fetch(`/api/cards/${card.id}`, { method: 'DELETE' });
-      if (!res.ok) throw new Error('Falha ao excluir card.');
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(result.error || 'Falha ao excluir card.');
 
       toast.success('Card excluído.');
       onCardUpdated();
@@ -158,7 +164,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
     </>
   );
 
-  const inProposalPhase = isProposalPhaseName(currentPhase?.name ?? '');
+  const inProposalPhase = currentPhase?.stageType ? currentPhase.stageType === 'RP' : isProposalPhaseName(currentPhase?.name ?? '');
   const requiredCount = currentPhaseFields.filter((f) => f.required).length;
 
   return (
@@ -295,6 +301,9 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
                 <ActivityTimeline activities={card.activities} />
               </div>
             </section>
+            <CardMeetings cardId={card.id} canEdit={!readOnly} createdDirectlyInRp={card.createdDirectlyInRp} stageType={currentPhase?.stageType} onChanged={onCardUpdated} />
+            {(currentPhase?.stageType === 'RP' || currentPhase?.stageType === 'GANHO') && <ProjectPlanEditor cardId={card.id} readOnly={readOnly} suggestions={planSuggestions} />}
+            {currentPhase?.stageType && currentPhase.stageType !== 'NAO_CLASSIFICADA' && <CommercialActions cardId={card.id} phases={phases} stageType={currentPhase.stageType} canEdit={!readOnly} onChanged={onCardUpdated} />}
           </div>
         </div>
       </div>

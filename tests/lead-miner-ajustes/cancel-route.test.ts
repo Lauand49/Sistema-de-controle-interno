@@ -9,6 +9,8 @@ let actor: Record<string, unknown> | null = null;
 const store = { run: null as null | Record<string, unknown>, linked: 5, destructive: vi.fn(), audits: [] as unknown[] };
 
 vi.mock('server-only', () => ({}));
+// A hierarquia (cobertura/delegação) é coberta em tests/access/coverage-existing-areas-lead-miner.test.ts.
+vi.mock('@/lib/leads/negocios-actor', () => ({ NEGOCIOS_UNIT: 'NEGOCIOS', withNegociosOrg: async (a: unknown) => a }));
 vi.mock('@/auth', () => ({ auth: async () => (currentUserId ? { user: { id: currentUserId } } : null) }));
 vi.mock('@/lib/users', () => ({ findUserDTO: async (id: string) => (actor ? { ...actor, id } : null) }));
 vi.mock('@/lib/prisma', () => {

@@ -110,6 +110,8 @@ export interface UnitDashboardDTO {
   members: MemberSummaryDTO[];
   /** Só em Negócios (Req. 4.7). */
   leads: UnitLeadsDTO | null;
+  /** Indicadores comerciais, somente na unidade de vendas. */
+  commercial?: import('./commercial-metrics').CommercialMetrics;
 }
 
 export type MemberScopeDTO = { kind: 'ALL' } | { kind: 'SECTORS'; sectors: UnitRef[] };

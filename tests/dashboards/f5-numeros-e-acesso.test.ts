@@ -95,9 +95,9 @@ const TASKS: T[] = [
 ];
 
 const PIPES = [
-  { id: 'pn', name: 'Vendas', unit: 'NEGOCIOS', createdAt: d('2026-01-01T00:00:00Z'), phases: [{ id: 'pn-a', name: 'Prospecção', order: 0, isFinal: false }, { id: 'pn-b', name: 'Fechado', order: 1, isFinal: true }] },
-  { id: 'pt', name: 'Projetos TEC', unit: 'TEC_SOFTWARE', createdAt: d('2026-01-02T00:00:00Z'), phases: [{ id: 'pt-a', name: 'Fazendo', order: 0, isFinal: false }] },
-  { id: 'pe', name: 'Projetos ENG', unit: 'ENG_INOVACAO', createdAt: d('2026-01-03T00:00:00Z'), phases: [{ id: 'pe-a', name: 'Fazendo', order: 0, isFinal: false }] },
+  { id: 'pn', name: 'Vendas', unit: 'NEGOCIOS', createdAt: d('2026-01-01T00:00:00Z'), phases: [{ id: 'pn-a', name: 'Prospecção', order: 0, isFinal: false, stageType: null }, { id: 'pn-b', name: 'Fechado', order: 1, isFinal: true, stageType: null }] },
+  { id: 'pt', name: 'Projetos TEC', unit: 'TEC_SOFTWARE', createdAt: d('2026-01-02T00:00:00Z'), phases: [{ id: 'pt-a', name: 'Fazendo', order: 0, isFinal: false, stageType: null }] },
+  { id: 'pe', name: 'Projetos ENG', unit: 'ENG_INOVACAO', createdAt: d('2026-01-03T00:00:00Z'), phases: [{ id: 'pe-a', name: 'Fazendo', order: 0, isFinal: false, stageType: null }] },
 ];
 const CARDS = [
   ...['c1', 'c2', 'c3'].map((id) => ({ id, phaseId: 'pn-a', assigneeId: 'ass1' })),
@@ -152,7 +152,8 @@ function makeDb(opts: { tasks?: T[]; people?: ReturnType<typeof makePerson>[] } 
   const taskRec = (t: T) => ({ ...t, unitId: t.unit ? unitIdOf(t.unit) : null, unit: t.unit ? { code: t.unit } : null });
   const cardRec = (c: (typeof CARDS)[number]) => {
     const pipe = PIPES.find((p) => p.phases.some((ph) => ph.id === c.phaseId))!;
-    return { ...c, phase: { pipe: { unit: { code: pipe.unit } } } };
+    const phase = pipe.phases.find((ph) => ph.id === c.phaseId)!;
+    return { ...c, cancelledAt: null, phase: { stageType: phase.stageType, pipe: { unit: { code: pipe.unit } } } };
   };
   const group = <R extends Record<string, unknown>>(rows: R[], by: string[]) => {
     const m = new Map<string, { keys: Record<string, unknown>; n: number }>();
@@ -190,6 +191,14 @@ function makeDb(opts: { tasks?: T[]; people?: ReturnType<typeof makePerson>[] } 
     },
     card: {
       groupBy: rec('card.groupBy', ({ by, where }: any) => group(CARDS.map(cardRec).filter((c) => evalWhere(where, c)), by)),
+      findMany: rec('card.findMany', ({ where }: any) => CARDS.map(cardRec).filter((c) => evalWhere(where, c)).map((c) => ({
+        id: c.id,
+        cancelledAt: null,
+        phase: { stageType: c.phase.stageType },
+      }))),
+    },
+    commercialEvent: {
+      findMany: rec('commercialEvent.findMany', () => []),
     },
     phase: {
       findMany: rec('phase.findMany', ({ where }: any) =>

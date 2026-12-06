@@ -12,6 +12,7 @@ import { prisma } from '@/lib/prisma';
 import { withAuth, ApiError, notFound } from '@/lib/api';
 import { audit } from '@/lib/audit';
 import { requireNegocios, parseBody } from '@/lib/leads/route-helpers';
+import { withNegociosOrg } from '@/lib/leads/negocios-actor';
 import { cnpjBodySchema } from '@/lib/leads/filters';
 import { getPipelineDeps } from '@/lib/leads/deps';
 import { lookupCnpj, needsLookup } from '@/lib/leads/brasilapi';
@@ -28,7 +29,8 @@ type Params = { id: string };
 
 const COMPANY_NOT_FOUND = 'Empresa não encontrada.';
 
-export const PUT = withAuth<Params>(async (req, { params, actor }) => {
+export const PUT = withAuth<Params>(async (req, { params, actor: base }) => {
+  const actor = await withNegociosOrg(base);
   requireNegocios(actor);
   const { cnpj } = await parseBody(cnpjBodySchema, req);
 
@@ -81,7 +83,8 @@ export const PUT = withAuth<Params>(async (req, { params, actor }) => {
   return NextResponse.json({ company: detail, lookup });
 });
 
-export const DELETE = withAuth<Params>(async (_req, { params, actor }) => {
+export const DELETE = withAuth<Params>(async (_req, { params, actor: base }) => {
+  const actor = await withNegociosOrg(base);
   requireNegocios(actor);
 
   const company = await prisma.company.findUnique({

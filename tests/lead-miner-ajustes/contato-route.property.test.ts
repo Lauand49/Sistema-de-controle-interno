@@ -53,6 +53,8 @@ function matches(r: Row, w: Where): boolean {
 }
 
 vi.mock('server-only', () => ({}));
+// A hierarquia (cobertura/delegação) é coberta em tests/access/coverage-existing-areas-lead-miner.test.ts.
+vi.mock('@/lib/leads/negocios-actor', () => ({ NEGOCIOS_UNIT: 'NEGOCIOS', withNegociosOrg: async (a: unknown) => a }));
 vi.mock('@/auth', () => ({ auth: async () => ({ user: { id: 'u1' } }) }));
 vi.mock('@/lib/users', () => ({
   findUserDTO: async (id: string) => ({

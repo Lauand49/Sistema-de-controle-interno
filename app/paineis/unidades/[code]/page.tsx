@@ -24,6 +24,10 @@ import { PipePhases } from '@/components/dashboards/PipePhases';
 import { RequestsSummary } from '@/components/dashboards/RequestsSummary';
 import { LeadsSummary } from '@/components/dashboards/LeadsSummary';
 import { MemberSummaryTable } from '@/components/dashboards/MemberSummaryTable';
+import { ExecutionDashboardSection } from '@/components/execucao/ExecutionDashboardSection';
+import { EXECUTION_DASHBOARD_UNIT_CODES } from '@/lib/navigation/config';
+import { CommercialSummary } from '@/components/dashboards/CommercialSummary';
+import { COMMERCIAL_CONFIG } from '@/lib/commercial/config';
 
 /** Painel_Unidade: departamento ou setor (Req. 4, 5, 6, 7, 10). */
 export default function UnitDashboardPage() {
@@ -95,7 +99,9 @@ function AuthorizedUnitDashboard({ code }: { code: string }) {
             </div>
             <PipePhases pipes={dto.pipes} />
             {dto.leads ? <LeadsSummary {...dto.leads} /> : null}
+            {code === COMMERCIAL_CONFIG.salesUnitCode && dto.commercial ? <CommercialSummary metrics={dto.commercial} /> : null}
             <MemberSummaryTable members={dto.members} />
+            {EXECUTION_DASHBOARD_UNIT_CODES.includes(code) ? <ExecutionDashboardSection showPeriodSelector={false} /> : null}
           </div>
         )}
       </DashboardStates>

@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CheckSquare,
-  ClipboardList,
   Clock,
   History,
   Kanban,
@@ -39,21 +38,13 @@ import {
 import { PersonTypeBadge } from '@/components/ui/PersonTypeBadge';
 import { ManageMemberModal } from '@/components/team/ManageMemberModal';
 import { teamApi } from '@/components/team/teamApi';
+import { UnitsPanel, type UnitSummary } from '@/components/team/UnitsPanel';
 import { PageHeader, EmptyState } from '@/components/ui/Display';
 import { Tabs } from '@/components/ui/Tabs';
 import { Input, Select } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 
 type Tab = 'MEMBROS' | 'PENDENTES' | 'INATIVOS' | 'UNIDADES' | 'AUDITORIA';
-
-interface UnitSummary {
-  id: string;
-  code: string;
-  name: string;
-  type: 'DEPARTAMENTO' | 'SETOR';
-  manager: { id: string; name: string; avatar: string | null } | null;
-  memberCount: number;
-}
 
 interface AuditEntry {
   id: string;
@@ -80,6 +71,12 @@ const AUDIT_LABELS: Record<string, string> = {
   MANAGER_APPOINTED: 'Nomeação de gerente',
   MANAGER_DEMOTED: 'Gerente substituído',
   MANAGER_REMOVED: 'Remoção de gerente',
+  UNIT_MANAGER_APPOINTED: 'Nomeação de gerente',
+  UNIT_MANAGER_CLEARED: 'Remoção de gerente',
+  MANAGER_DELEGATION_GRANTED: 'Delegação de gerência concedida',
+  MANAGER_DELEGATION_REVOKED: 'Delegação de gerência revogada',
+  ORG_ROLE_GRANTED: 'Papel da Diretoria concedido',
+  ORG_ROLE_REVOKED: 'Papel da Diretoria revogado',
 };
 
 const avatarOf = (u: { name: string; avatar?: string | null }) =>
@@ -164,7 +161,7 @@ export default function TeamPage() {
   const hasActionsFor = (u: User) =>
     !!actor &&
     (canChangeDepartment(actor) ||
-      canManageManagers(actor) ||
+      [...DEPARTMENTS, ...SECTORS].some((un) => canManageManagers(actor, un.code)) ||
       (canManageVice(actor) && u.id !== actor.id) ||
       canDeactivate(actor, u) ||
       SECTORS.some((s) => canManageSectorMembers(actor, s.code)));
@@ -264,7 +261,7 @@ export default function TeamPage() {
                 id="type-filter"
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value as any)}
-                
+
               >
                 <option value="ALL">Todos os tipos</option>
                 {(Object.keys(PERSON_TYPE_LABEL) as PersonType[]).map((t) => (
@@ -280,7 +277,7 @@ export default function TeamPage() {
                 id="dept-filter"
                 value={deptFilter}
                 onChange={(e) => setDeptFilter(e.target.value)}
-                
+
               >
                 <option value="ALL">Todos os departamentos</option>
                 <option value="PRESIDENCIA">Presidência</option>
@@ -308,10 +305,10 @@ export default function TeamPage() {
                     <li
                       key={u.id}
                       className={`rounded-card border p-5 flex flex-col gap-4 ${u.globalRole
-                          ? ' bg-surface-raised border-warning/40'
-                          : isMe
-                            ? ' bg-surface-raised border-primary/40'
-                            : 'bg-surface-raised/50 border-border'
+                        ? ' bg-surface-raised border-warning/40'
+                        : isMe
+                          ? ' bg-surface-raised border-primary/40'
+                          : 'bg-surface-raised/50 border-border'
                         }`}
                     >
                       <div className="flex items-start gap-3">
@@ -402,7 +399,7 @@ export default function TeamPage() {
                       id={`approve-${u.id}`}
                       value={approveDept[u.id] || approvalDepartments[0]?.code || ''}
                       onChange={(e) => setApproveDept((prev) => ({ ...prev, [u.id]: e.target.value }))}
-                      
+
                     >
                       {approvalDepartments.map((d) => (
                         <option key={d.code} value={d.code}>
@@ -414,7 +411,7 @@ export default function TeamPage() {
                       <UserCheck className="w-4 h-4" aria-hidden="true" /> Aprovar
                     </Button>
                     {actor && canDeactivate(actor, u) && (
-                      <Button variant="danger" size="sm" type="button"  disabled={busyId === u.id}  onClick={() => handleReject(u)}>
+                      <Button variant="danger" size="sm" type="button" disabled={busyId === u.id} onClick={() => handleReject(u)}>
                         Recusar
                       </Button>
                     )}
@@ -447,7 +444,7 @@ export default function TeamPage() {
                         aria-label={`Departamento para reativar ${u.name}`}
                         value={approveDept[u.id] || approvalDepartments[0]?.code || ''}
                         onChange={(e) => setApproveDept((prev) => ({ ...prev, [u.id]: e.target.value }))}
-                        
+
                       >
                         {approvalDepartments.map((d) => (
                           <option key={d.code} value={d.code}>
@@ -471,43 +468,7 @@ export default function TeamPage() {
           </section>
         )}
 
-        {tab === 'UNIDADES' && (
-          <section aria-label="Departamentos e setores" className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {(['DEPARTAMENTO', 'SETOR'] as const).map((type) => (
-              <div key={type} className="space-y-3">
-                <h2 className="text-sm font-semibold text-fg flex items-center gap-2">
-                  <ClipboardList className="w-4 h-4 text-primary-soft" aria-hidden="true" />
-                  {type === 'DEPARTAMENTO' ? 'Departamentos' : 'Setores'}
-                </h2>
-                <ul className="space-y-2">
-                  {units
-                    .filter((u) => u.type === type)
-                    .map((u) => (
-                      <li key={u.code} className="flex items-center justify-between gap-3 p-4 rounded-card bg-surface-raised/60 border border-border">
-                        <div className="min-w-0">
-                          <p className="font-semibold text-sm text-fg">{u.name}</p>
-                          <p className="text-[11px] text-fg-muted">
-                            {u.memberCount} membro(s) ativo(s)
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-[11px] uppercase font-semibold text-fg-muted">Gerente</p>
-                          {u.manager ? (
-                            <p className="text-xs font-semibold text-primary-soft">{u.manager.name}</p>
-                          ) : (
-                            <p className="text-xs text-warning-soft">Vago</p>
-                          )}
-                        </div>
-                      </li>
-                    ))}
-                </ul>
-              </div>
-            ))}
-            <p className="lg:col-span-2 text-[11px] text-fg-muted">
-              Para nomear gerentes ou mover pessoas entre setores, abra o membro na aba Membros (ícone de engrenagem).
-            </p>
-          </section>
-        )}
+        {tab === 'UNIDADES' && <UnitsPanel units={units} actor={actor} onChanged={refreshAll} />}
 
         {tab === 'AUDITORIA' && canSeeAudit && (
           <section aria-label="Auditoria" className="rounded-card border border-border bg-surface-raised/50 overflow-x-auto">
