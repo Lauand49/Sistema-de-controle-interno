@@ -8,6 +8,7 @@
  * `aliases` = nomes de campos já existentes (seed, funis antigos) que equivalem ao campo: se existir, não duplica.
  */
 import { phaseKind, type PhaseKind } from './funnel-gate';
+import type { StageType } from '@/lib/stage-type';
 
 export type TemplateFieldType = 'TEXT' | 'NUMBER' | 'CURRENCY' | 'DATE' | 'SELECT' | 'TEXTAREA';
 
@@ -21,6 +22,7 @@ export interface TemplateField {
 
 export interface TemplatePhase {
   name: string;
+  stageType: StageType;
   kind: PhaseKind;
   color: string;
   isFinal: boolean;
@@ -30,6 +32,7 @@ export interface TemplatePhase {
 export const SALES_TEMPLATE: TemplatePhase[] = [
   {
     name: 'Reunião marcada',
+    stageType: 'REUNIAO_MARCADA',
     kind: 'reuniao',
     color: '#4a7bc8',
     isFinal: false,
@@ -44,6 +47,7 @@ export const SALES_TEMPLATE: TemplatePhase[] = [
   },
   {
     name: 'Diagnóstico',
+    stageType: 'RD',
     kind: 'diagnostico',
     color: '#6670c9',
     isFinal: false,
@@ -57,6 +61,7 @@ export const SALES_TEMPLATE: TemplatePhase[] = [
   },
   {
     name: 'Proposta',
+    stageType: 'RP',
     kind: 'proposta',
     color: '#b0609c',
     isFinal: false,
@@ -70,6 +75,7 @@ export const SALES_TEMPLATE: TemplatePhase[] = [
   },
   {
     name: 'Fechado/Ganho',
+    stageType: 'GANHO',
     kind: 'ganho',
     color: '#2f9e6e',
     isFinal: true,
@@ -82,6 +88,7 @@ export const SALES_TEMPLATE: TemplatePhase[] = [
   },
   {
     name: 'Perdido',
+    stageType: 'PERDIDO',
     kind: 'perdido',
     color: '#c4505a',
     isFinal: true,
@@ -98,11 +105,17 @@ export const SALES_TEMPLATE: TemplatePhase[] = [
  * `existing` = fases do funil com os nomes dos campos já configurados.
  */
 export function missingTemplateFields(
-  existing: Array<{ id: string; name: string; fields: Array<{ name: string }> }>,
+  existing: Array<{ id: string; name: string; stageType?: StageType; fields: Array<{ name: string }> }>,
 ): Array<{ phaseId: string; field: TemplateField }> {
   const out: Array<{ phaseId: string; field: TemplateField }> = [];
   for (const phase of existing) {
-    const kind = phaseKind(phase.name);
+    const kind = !phase.stageType || phase.stageType === 'NAO_CLASSIFICADA'
+      ? phaseKind(phase.name)
+      : phase.stageType === 'REUNIAO_MARCADA' ? 'reuniao'
+        : phase.stageType === 'RD' ? 'diagnostico'
+          : phase.stageType === 'RP' ? 'proposta'
+            : phase.stageType === 'GANHO' ? 'ganho'
+              : phase.stageType === 'PERDIDO' ? 'perdido' : 'other';
     const tpl = SALES_TEMPLATE.find((t) => t.kind === kind);
     if (!tpl || kind === 'other') continue;
     const names = new Set(phase.fields.map((f) => f.name));

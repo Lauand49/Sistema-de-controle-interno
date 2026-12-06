@@ -63,7 +63,7 @@ Convenções:
     - Funções puras sobre `CardMeeting` (D-41): converter data e hora locais (America/Sao_Paulo) em instante e voltar (round-trip), validar data e horário com `validators.ts`, `hasHeldMeeting(meetings, type)` (só conta reunião não oculta com `heldAt`; reunião só marcada não atende), `hasScheduledMeeting(meetings, type)` (só conta reunião não oculta com `scheduledAt`; usada na saída de REUNIAO_MARCADA, D-55), `hasDiagnosticDocument(meetings)` (alguma reunião RD não oculta com `hasDocument`, D-57), `meetingWindow(stageType, createdDirectlyInRp, type, { scheduled, held })` (aceita ou recusa com a Etapa aceita no texto, conforme a tabela do design: agendar em Etapa aberta anterior ou igual à do tipo, realizada só na Etapa do tipo, RD também na RP criada direto; o resultado nunca altera a Etapa do Card, D-56) e `decideHideMeeting(meeting, cardHasClosing, justification)` (devolve os marcadores de ocultação e os dados do `MEETING_HIDDEN`, sem tocar nos campos originais; recusa sem fechamento ou com justificativa vazia ou acima de 1.000 caracteres; idempotente se já oculta, D-58)
     - Resolve o bloqueio B-1; os campos `meeting_date`/`meeting_time` continuam no funil padrão e não são lidos pelo gate das Etapas classificadas (D-55; ver lacuna L-6)
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.9, 4.10, 4.12, 4.13, 4.15, 4.16, 4.17, 5.3_
-  - [ ] 2.7 Criar os esquemas `zod` de entrada em `lib/commercial/validations.ts`
+  - [x] 2.7 Criar os esquemas `zod` de entrada em `lib/commercial/validations.ts`
     - Corpos das rotas: movimentação (`dryRun`, valores de campos, motivo da perda, `originalProposalValue` informado na primeira conclusão da RP, valor final negociado, justificativa, etapa de reabertura), anexo da proposta (`purpose = PROPOSTA`), reunião (`type`, data e hora marcadas, data e hora realizadas, anotações), ocultação de reunião (`justification`), plano do projeto (quantidade de pessoas e prazo por unidade opcionais no rascunho e obrigatórios na confirmação), ajuste de valor, reabertura, cancelamento e classificação de etapa; textos em branco → 400 `BLANK_REQUIRED_TEXT`; sem campo de identificador de usuário (o autor vem da sessão)
     - Arquivo escrito só por esta tarefa; as rotas apenas importam
     - _Requirements: 3.1, 3.9, 3.10, 4.9, 7.9, 9.2, 10.8, 12.2, 13.2, 14.7_
@@ -109,7 +109,7 @@ Convenções:
     - Finalidades `PROPOSTA` e `DIAGNOSTICO`; identificação do formato pela **assinatura do conteúdo** (PDF `%PDF-`; JPEG `FF D8 FF`; PNG `89 50 4E 47 0D 0A 1A 0A`; WebP `RIFF` + `WEBP` nos bytes 8–11), ignorando extensão e `Content-Type` do cliente, com `mimeType` derivado da assinatura (D-42); limite de 10 MB por arquivo; `PROPOSTA` aceita só PDF e o documento do diagnóstico aceita PDF, JPG/JPEG, PNG e WebP; decisão pura "qual Etapa aceita a proposta" por Tipo_de_Etapa (proposta em RP ou Ganho_Vigente); a decisão "quando um documento do diagnóstico é aceito" depende da reunião (RD não oculta, Etapa do Card em REUNIAO_MARCADA ou RD, ou RP quando o Card nasceu nela; recusa para reunião RP ou oculta, D-57), calculada em `meetings.ts` e apenas consumida aqui; `isProposalPhaseName` deixa de ser consultada para etapas classificadas e é mantida só para `NAO_CLASSIFICADA`; mensagem de recusa informa a Etapa aceita e, para formato inválido, a lista de formatos aceitos
     - Resolve o bloqueio B-2 (D-42)
     - _Requirements: 1.8, 6.1, 6.2, 6.4, 6.5, 6.6, 6.10_
-  - [ ] 3.3 Ajustar `lib/funnel-template.ts` para o tipo de etapa
+  - [x] 3.3 Ajustar `lib/funnel-template.ts` para o tipo de etapa
     - Substituir o uso de `phaseKind` por `StageType` nas etapas classificadas e garantir no modelo padrão o campo "Conclusão do diagnóstico" (`diagnostic_conclusions`), completando funis existentes sem duplicar (`aliases`, `missingTemplateFields`); nomes vindos de `lib/commercial/config.ts`
     - Não acrescentar campos de data e hora realizadas de RD/RP ao modelo: as reuniões RD e RP são registros `CardMeeting` (D-41; resolve o bloqueio B-1); os campos `meeting_date`/`meeting_time` da Reunião marcada permanecem como estão
     - _Requirements: 1.8, 1.10, 4.7, 5.8, 16.11_
@@ -204,17 +204,17 @@ Convenções:
     - **Validates: Requirements 12.16, 15.14**
 
 - [ ] 4. Modelo de dados e migração
-  - [ ] 4.1 Atualizar `prisma/schema.prisma` (somente adições)
+  - [x] 4.1 Atualizar `prisma/schema.prisma` (somente adições)
     - Enum `StageType`; `Phase.stageType` (padrão `NAO_CLASSIFICADA`); em `Card`: `originalProposalValue`, `finalNegotiatedValue` (`Decimal(12,2)`, nulos em todo Card existente, D-50), `cancelledAt`, `createdDirectlyInRp` e as relações; modelos `CardMeeting` (tipo RD/RP, `scheduledAt`, `heldAt`, `notes`, autor, marcadores de ocultação `hiddenAt`/`hiddenById`/`hiddenByName`/`hiddenReason` e a relação `document`; `onDelete: Restrict` no Card; relações nomeadas com `User` (`CardMeetingCreatedBy`, `CardMeetingHiddenBy`); D-41, D-58), `CardDocumentAttachment` (`@@unique([cardId, purpose, version])`, `meetingId` opcional e único para o documento de diagnóstico da reunião RD, `onDelete: Cascade` na reunião, sem coluna de valor; D-57), `CardProjectPlan`, `CardProjectPlanUnit` (`@@unique([planId, unitId])`, `onDelete: Restrict` na unidade, `plannedSize` e `dueDate` opcionais para o Plano_Rascunho) e `CommercialEvent` (`onDelete: Restrict` no Card); relações inversas nomeadas em `User` e `Unit`
     - Não alterar nem remover colunas, tabelas, índices ou constraints existentes; `CardAttachment` fica exatamente como está
     - _Requirements: 1.1, 4.9, 6.10, 9.2, 10.3, 10.4, 14.1, 16.1, 16.6_
-  - [ ] 4.2 Gerar e revisar a migração aditiva com data e hora reais
+  - [x] 4.2 Gerar e revisar a migração aditiva com data e hora reais
     - `npx prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma --script` (sem tocar em nenhum banco); salvar em `prisma/migrations/<carimbo>_fluxo_comercial/migration.sql`, em que `<carimbo>` é a data e a hora reais da geração, posteriores a `20261205160857` (a migração `20261205160857_execucao_projetos` já existe e esta vem depois dela; D-53); o nome `20261205000000` citado em versão anterior do design ordenaria antes e **não** deve ser usado; remover qualquer `DROP INDEX` dos índices parciais existentes
     - Acrescentar à mão o índice único parcial `Phase_unique_stage_type_per_pipe` e os `CHECK` `Phase_won_lost_must_be_final` e `CardDocumentAttachment_purpose_meeting` (`DIAGNOSTICO` exige `meetingId`; `PROPOSTA` exige `meetingId` nulo)
     - Sem backfill de eventos, planos, reuniões, Projetos, valores nem reclassificação; todas as `Phase` existentes recebem `NAO_CLASSIFICADA` pelo `DEFAULT`; **nenhum valor textual de `CardFieldValue` é convertido** e as colunas numéricas novas ficam nulas (D-50; resolve o bloqueio B-5)
     - Não aplicar a migração em `scitec_dev` nem em produção (D-51); ela só é aplicada em `scitec_test` pelos testes de integração
     - _Requirements: 1.6, 1.7, 10.4, 16.1, 16.2, 16.5, 16.8, 16.9, 16.13_
-  - [ ] 4.3 Gerar o cliente Prisma e ajustar os tipos compartilhados
+  - [x] 4.3 Gerar o cliente Prisma e ajustar os tipos compartilhados
     - `npx prisma generate`; ajustar `types/index.ts` apenas com os tipos novos necessários (`stageType` em fase, campos comerciais do Card em DTO sem conteúdo binário); `npx tsc --noEmit` deve passar
     - _Requirements: 16.12, 18.2_
   - [ ] 4.4 Escrever testes de integração da migração (`scitec_test`)

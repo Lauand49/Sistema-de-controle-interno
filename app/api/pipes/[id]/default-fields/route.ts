@@ -14,7 +14,7 @@ export const POST = withAuth<{ id: string }>(async (_req, { params, actor }) => 
     select: {
       id: true,
       unit: { select: { code: true } },
-      phases: { select: { id: true, name: true, fields: { select: { name: true, order: true } } } },
+      phases: { select: { id: true, name: true, stageType: true, fields: { select: { name: true, order: true } } } },
     },
   });
   if (!pipe) throw notFound('Funil não encontrado.');

@@ -69,7 +69,7 @@ import { SALES_TEMPLATE } from '@/lib/funnel-template';
 import { Input, Select } from '@/components/ui/Input';
 
 /** Fases do funil de vendas (a conversão de lead usa a primeira, "Reunião marcada"). */
-const SALES_PIPE_PHASES: PhaseDraft[] = SALES_TEMPLATE.map(({ name, color, isFinal, fields }) => ({ name, color, isFinal, fields }));
+const SALES_PIPE_PHASES: PhaseDraft[] = SALES_TEMPLATE.map(({ name, stageType, color, isFinal, fields }) => ({ name, stageType, color, isFinal, fields }));
 
 export default function SectorWorkspacePage() {
   const params = useParams();

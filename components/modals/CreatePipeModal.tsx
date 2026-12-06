@@ -18,6 +18,7 @@ import {
   Palette,
 } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
+import type { StageType } from '@/lib/stage-type';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
@@ -42,6 +43,7 @@ export interface PhaseDraftField {
 
 export interface PhaseDraft {
   fields?: PhaseDraftField[];
+  stageType?: StageType;
   name: string;
   color: string;
   isFinal: boolean;

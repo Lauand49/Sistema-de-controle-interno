@@ -84,6 +84,7 @@ export const POST = withAuth(async (request, { actor }) => {
         order: p.order !== undefined ? Number(p.order) : idx,
         color: p.color || '#7546e0',
         isFinal: Boolean(p.isFinal),
+        stageType: p.stageType ?? 'NAO_CLASSIFICADA',
         ...(Array.isArray(p.fields) && p.fields.length > 0
           ? {
               fields: {
