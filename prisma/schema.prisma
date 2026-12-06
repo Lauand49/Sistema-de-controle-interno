@@ -80,6 +80,27 @@ model User {
   pricingProposals  PricingProposal[]
   cardAttachments   CardAttachment[]
 
+  // ── Execução de projetos (spec execucao-projetos) ──
+  orgRoleHoldings          OrgRoleHolder[]             @relation("OrgRoleHolderUser")
+  orgRolesGranted          OrgRoleHolder[]             @relation("OrgRoleGrantedBy")
+  orgRolesRevoked          OrgRoleHolder[]             @relation("OrgRoleRevokedBy")
+  managerAssignments       UnitManagerAssignment[]     @relation("ManagerAssignmentUser")
+  managerAppointments      UnitManagerAssignment[]     @relation("ManagerAssignmentBy")
+  delegationsReceived      ManagerDelegation[]         @relation("ManagerDelegationDelegate")
+  delegationsGranted       ManagerDelegation[]         @relation("ManagerDelegationGrantedBy")
+  delegationsRevoked       ManagerDelegation[]         @relation("ManagerDelegationRevokedBy")
+  projectsCompleted        Project[]                   @relation("ProjectCompletedBy")
+  projectsCancelled        Project[]                   @relation("ProjectCancelledBy")
+  stagesStarted            ProjectStage[]              @relation("StageStartedBy")
+  stagesCompleted          ProjectStage[]              @relation("StageCompletedBy")
+  stageMemberships         ProjectStageMember[]
+  deadlinesSuggested       ProjectDeadlineSuggestion[] @relation("DeadlineSuggestedBy")
+  deadlinesDecided         ProjectDeadlineSuggestion[] @relation("DeadlineDecidedBy")
+  pendenciesStarted        ClientPendency[]            @relation("PendencyStartedBy")
+  pendenciesEnded          ClientPendency[]            @relation("PendencyEndedBy")
+  projectEvents            ProjectEvent[]
+  notifications            Notification[]
+
   @@index([departmentId])
   @@index([status])
 }
@@ -96,6 +117,13 @@ model Unit {
   pipes             Pipe[]
   tasks             Task[]
   auditLogs         AuditLog[]
+
+  // ── Execução de projetos (spec execucao-projetos) ──
+  reportsToRoleId   String?
+  reportsToRole     OrgRole?               @relation(fields: [reportsToRoleId], references: [id], onDelete: SetNull)
+  managerAssignment UnitManagerAssignment?
+  delegations       ManagerDelegation[]
+  projectStages     ProjectStage[]
 }
 
 model SectorMember {
@@ -197,6 +225,7 @@ model Card {
   activities CardActivity[]
   pricingProposal PricingProposal?
   attachment      CardAttachment?
+  projects        Project[]       @relation("CardProjects")
 
   @@index([phaseId])
   @@index([assigneeId])
@@ -663,4 +692,255 @@ model FinancialTransaction {
 enum EvaluationSource {
   IA
   REGRA
+}
+
+// ─────────────────────── Estrutura organizacional configurável ───────────────────────
+
+model OrgRole {
+  id                 String      @id @default(uuid())
+  code               String      @unique // PRESIDENCIA, VICE_PRESIDENCIA, DIRETORIA_PROJETOS, ...
+  name               String
+  reportsToId        String?
+  reportsTo          OrgRole?    @relation("OrgRoleReports", fields: [reportsToId], references: [id], onDelete: SetNull)
+  reports            OrgRole[]   @relation("OrgRoleReports")
+  /// Quando preenchido, os titulares são os usuários ATIVOS com esse globalRole (sem linhas em OrgRoleHolder).
+  globalRole         GlobalRole?
+  isProjectAuthority Boolean     @default(false) // marca o Papel_Diretoria_de_Projetos
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  units   Unit[]
+  holders OrgRoleHolder[]
+
+  @@index([reportsToId])
+}
+
+/// Titular de um Papel_de_Direcao cujo globalRole é nulo; revogação apenas por revokedAt.
+model OrgRoleHolder {
+  id          String    @id @default(uuid())
+  roleId      String
+  role        OrgRole   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation("OrgRoleHolderUser", fields: [userId], references: [id], onDelete: Cascade)
+  grantedById String
+  grantedBy   User      @relation("OrgRoleGrantedBy", fields: [grantedById], references: [id], onDelete: Restrict)
+  grantedAt   DateTime  @default(now())
+  revokedAt   DateTime?
+  revokedById String?
+  revokedBy   User?     @relation("OrgRoleRevokedBy", fields: [revokedById], references: [id], onDelete: SetNull)
+
+  @@index([roleId, userId])
+  @@index([userId])
+}
+
+/// Gerente OFICIAL de uma Unidade: unitId único; userId não é único (uma pessoa pode gerenciar várias unidades).
+model UnitManagerAssignment {
+  id            String   @id @default(uuid())
+  unitId        String   @unique
+  unit          Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User     @relation("ManagerAssignmentUser", fields: [userId], references: [id], onDelete: Restrict)
+  appointedById String?
+  appointedBy   User?    @relation("ManagerAssignmentBy", fields: [appointedById], references: [id], onDelete: SetNull)
+  appointedAt   DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId])
+}
+
+/// Delegacao_Temporaria: explícita, auditável e revogável; nunca apagada.
+model ManagerDelegation {
+  id          String    @id @default(uuid())
+  unitId      String
+  unit        Unit      @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  delegateId  String
+  delegate    User      @relation("ManagerDelegationDelegate", fields: [delegateId], references: [id], onDelete: Restrict)
+  grantedById String
+  grantedBy   User      @relation("ManagerDelegationGrantedBy", fields: [grantedById], references: [id], onDelete: Restrict)
+  reason      String?
+  grantedAt   DateTime  @default(now())
+  revokedAt   DateTime?
+  revokedById String?
+  revokedBy   User?     @relation("ManagerDelegationRevokedBy", fields: [revokedById], references: [id], onDelete: SetNull)
+
+  @@index([unitId])
+  @@index([delegateId])
+}
+
+// ─────────────────────────────── Execução de projetos ───────────────────────────────
+
+enum ProjectStatus {
+  AGUARDANDO_ALOCACAO
+  EM_ANDAMENTO
+  CONCLUIDO
+  CANCELADO
+}
+
+enum ProjectStageStatus {
+  PENDENTE
+  LIBERADA
+  INICIADA
+  CONCLUIDA
+}
+
+enum DeadlineSuggestionStatus {
+  PENDENTE
+  APROVADA
+  RECUSADA
+}
+
+model Project {
+  id                     String        @id @default(uuid())
+  cardId                 String
+  card                   Card          @relation("CardProjects", fields: [cardId], references: [id], onDelete: Restrict)
+  status                 ProjectStatus @default(AGUARDANDO_ALOCACAO)
+  generalDueDateOriginal DateTime
+  generalDueDateCurrent  DateTime
+  completedAt            DateTime?
+  completedById          String?
+  completedBy            User?         @relation("ProjectCompletedBy", fields: [completedById], references: [id], onDelete: SetNull)
+  completionNote         String?
+  completionLink         String?
+  completedValue         Decimal?      @db.Decimal(12, 2) // Valor_de_Projeto_Concluido congelado
+  cancelledAt            DateTime?
+  cancelledById          String?
+  cancelledBy            User?         @relation("ProjectCancelledBy", fields: [cancelledById], references: [id], onDelete: SetNull)
+  cancelReason           String?
+  cancelledByReversal    Boolean       @default(false)
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+
+  stages              ProjectStage[]
+  events              ProjectEvent[]
+  pendencies          ClientPendency[]
+  deadlineSuggestions ProjectDeadlineSuggestion[]
+  notifications       Notification[]
+
+  // Índice único parcial "Project_one_open_per_card" criado via SQL na migração.
+  @@index([cardId])
+  @@index([status])
+}
+
+model ProjectStage {
+  id                  String             @id @default(uuid())
+  projectId           String
+  project             Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  unitId              String
+  unit                Unit               @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  order               Int
+  status              ProjectStageStatus @default(PENDENTE)
+  releasedAt          DateTime?
+  plannedSize         Int
+  actualSize          Int?
+  dueDateOriginal     DateTime
+  dueDateCurrent      DateTime
+  deliverable         String?
+  startedAt           DateTime?
+  startedById         String?
+  startedBy           User?              @relation("StageStartedBy", fields: [startedById], references: [id], onDelete: SetNull)
+  completedAt         DateTime?
+  completedById       String?
+  completedBy         User?              @relation("StageCompletedBy", fields: [completedById], references: [id], onDelete: SetNull)
+  completionNote      String?
+  completionLink      String?
+  reopenedAt          DateTime?
+  reopenJustification String?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  team                ProjectStageMember[]
+  deadlineSuggestions ProjectDeadlineSuggestion[]
+  pendencies          ClientPendency[]
+
+  @@unique([projectId, unitId])
+  @@index([projectId, order])
+  @@index([unitId])
+}
+
+model ProjectStageMember {
+  id      String       @id @default(uuid())
+  stageId String
+  stage   ProjectStage @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  userId  String
+  user    User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  addedAt DateTime     @default(now())
+
+  @@unique([stageId, userId])
+}
+
+model ProjectDeadlineSuggestion {
+  id                  String                   @id @default(uuid())
+  projectId           String
+  project             Project                  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stageId             String? // null = prazo geral do Projeto
+  stage               ProjectStage?            @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  proposedDueDate     DateTime?
+  proposedDeliverable String?
+  reason              String
+  status              DeadlineSuggestionStatus @default(PENDENTE)
+  suggestedById       String
+  suggestedBy         User                     @relation("DeadlineSuggestedBy", fields: [suggestedById], references: [id], onDelete: Restrict)
+  decidedById         String?
+  decidedBy           User?                    @relation("DeadlineDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+  decisionReason      String?
+  decidedAt           DateTime?
+  createdAt           DateTime                 @default(now())
+
+  @@index([projectId])
+  @@index([stageId])
+}
+
+model ClientPendency {
+  id          String       @id @default(uuid())
+  projectId   String
+  project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stageId     String
+  stage       ProjectStage @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  reason      String
+  startedAt   DateTime     @default(now())
+  startedById String
+  startedBy   User         @relation("PendencyStartedBy", fields: [startedById], references: [id], onDelete: Restrict)
+  endedAt     DateTime?
+  endedById   String?
+  endedBy     User?        @relation("PendencyEndedBy", fields: [endedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime     @default(now())
+
+  @@index([projectId])
+  @@index([stageId])
+}
+
+/// Histórico imutável do Projeto.
+model ProjectEvent {
+  id                String   @id @default(uuid())
+  projectId         String
+  project           Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  type              String
+  description       String
+  metadata          Json?
+  actorId           String?
+  actorNameSnapshot String
+  createdAt         DateTime @default(now())
+  actor             User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([projectId, createdAt])
+  @@index([projectId, type])
+}
+
+model Notification {
+  id             String    @id @default(uuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type           String
+  title          String
+  body           String?
+  projectId      String?
+  project        Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  readAt         DateTime?
+  emailStatus    String    @default("PENDENTE") // PENDENTE, ENVIADO, FALHOU
+  emailAttempts  Int       @default(0)
+  emailLastError String?
+  createdAt      DateTime  @default(now())
+
+  @@index([userId, readAt])
+  @@index([emailStatus])
 }

@@ -4,8 +4,10 @@ import { withAuth, ApiError, assert, badRequest, notFound } from '@/lib/api';
 import { canEditLead, canEditUnit } from '@/lib/permissions';
 import { assertLeadAssigneeChange } from '@/lib/leads/guards';
 import { findSalesPipe } from '@/lib/units';
+import { withNegociosOrg } from '@/lib/leads/negocios-actor';
 
-export const POST = withAuth<{ id: string }>(async (request, { params, actor }) => {
+export const POST = withAuth<{ id: string }>(async (request, { params, actor: base }) => {
+  const actor = await withNegociosOrg(base);
   let body: any = {};
   try {
     body = await request.json();

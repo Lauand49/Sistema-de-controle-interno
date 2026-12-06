@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { withAuth, assert, badRequest, notFound } from '@/lib/api';
+import { withAuth, withUnitOrg, assert, badRequest, notFound } from '@/lib/api';
 import { canEditUnit } from '@/lib/permissions';
 import { isProposalPhaseName } from '@/lib/card-attachment';
 import { phaseKind } from '@/lib/funnel-gate';
@@ -29,7 +29,7 @@ export const POST = withAuth<{ id: string }>(async (_request, { params, actor })
     },
   });
   if (!card) throw notFound('Card não encontrado.');
-  assert(canEditUnit(actor, card.phase.pipe.unit.code), 'Você não participa da unidade deste funil.');
+  assert(canEditUnit(await withUnitOrg(actor, [card.phase.pipe.unit.code]), card.phase.pipe.unit.code), 'Você não participa da unidade deste funil.');
   if (!isProposalPhaseName(card.phase.name)) {
     throw badRequest('A leitura do PDF só está disponível enquanto o card está na fase Proposta.');
   }

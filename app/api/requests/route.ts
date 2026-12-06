@@ -1,14 +1,24 @@
 import { NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
-import { withAuth, badRequest } from '@/lib/api';
-import { canViewUnit, isDepartmentCode, isGlobal } from '@/lib/permissions';
+import { OrgUnavailableError } from '@/lib/org/errors';
+import { withAuth, withUnitOrg, badRequest, type Actor } from '@/lib/api';
+import { canViewUnit, isDepartmentCode, isGlobal, managerUnitCodes } from '@/lib/permissions';
 
 export const dynamic = 'force-dynamic';
 
 const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT'];
 
-export const GET = withAuth(async (request, { actor }) => {
+export const GET = withAuth(async (request, { actor: base }) => {
+  // A visibilidade considera os departamentos que a pessoa gerencia, cobre ou recebeu por delegação;
+  // para saber quais são, a carga é de TODAS as unidades. Presidência/Vice veem tudo e não consultam.
+  let actor: Actor = base;
+  if (!isGlobal(base)) {
+    const all = await prisma.unit.findMany({ select: { code: true } }).catch(() => {
+      throw new OrgUnavailableError(); // falha ao listar as unidades também fecha em 503
+    });
+    actor = await withUnitOrg(base, all.map((u) => u.code));
+  }
   const { searchParams } = new URL(request.url);
   const toDept = searchParams.get('toDept');
   const fromDept = searchParams.get('fromDept');
@@ -27,6 +37,10 @@ export const GET = withAuth(async (request, { actor }) => {
     if (actor.departmentCode) {
       or.push({ fromDept: actor.departmentCode }, { toDept: actor.departmentCode });
     }
+    const managedDepartments = [...managerUnitCodes(actor)].filter(isDepartmentCode);
+    if (managedDepartments.length > 0) {
+      or.push({ fromDept: { in: managedDepartments } }, { toDept: { in: managedDepartments } });
+    }
     and.push({ OR: or });
   }
 
@@ -44,7 +58,8 @@ export const GET = withAuth(async (request, { actor }) => {
   return NextResponse.json(requests);
 });
 
-export const POST = withAuth(async (request, { actor }) => {
+export const POST = withAuth(async (request, { actor: base }) => {
+  let actor: Actor = base;
   const body = await request.json();
   const { title, description, priority = 'MEDIUM', handlerId, dueDate, linkedCardId, createTargetCard = true } = body;
   const toDept = String(body.toDept || '').toUpperCase();
@@ -78,6 +93,8 @@ export const POST = withAuth(async (request, { actor }) => {
       where: { id: String(linkedCardId) },
       select: { phase: { select: { pipe: { select: { unit: { select: { code: true } } } } } } },
     });
+    // Hierarquia só da unidade do card vinculado (cobertura/delegação).
+    if (linked && !isGlobal(base)) actor = await withUnitOrg(base, [linked.phase.pipe.unit.code]);
     if (!linked || !canViewUnit(actor, linked.phase.pipe.unit.code)) {
       throw badRequest('Card vinculado inválido ou sem acesso.');
     }

@@ -5,6 +5,9 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, '.'),
+      // Módulos com `import 'server-only'` (ex.: lib/org/load.ts, usado por lib/users.ts) precisam
+      // ser importáveis nos testes; testes que já usam vi.mock('server-only') continuam valendo.
+      'server-only': path.resolve(__dirname, 'tests/setup/server-only-stub.ts'),
     },
   },
   // O tsconfig do Next usa `jsx: preserve`; nos testes de componentes o JSX é transformado aqui.

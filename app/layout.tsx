@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { ClientToaster } from '@/components/ui/ClientToaster';
 import { ProfileProvider } from '@/contexts/ProfileContext';
+import { AppShell } from '@/components/navigation/AppShell';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { THEME_INIT_SCRIPT } from '@/lib/theme';
 
@@ -24,7 +25,9 @@ export default function RootLayout({
       <body className="antialiased bg-surface text-fg min-h-screen overflow-x-hidden max-w-full w-full">
         <ThemeProvider>
           <ClientToaster />
-          <ProfileProvider>{children}</ProfileProvider>
+          <ProfileProvider>
+            <AppShell>{children}</AppShell>
+          </ProfileProvider>
         </ThemeProvider>
       </body>
     </html>

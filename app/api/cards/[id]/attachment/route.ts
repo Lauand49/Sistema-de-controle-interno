@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { withAuth, assert, badRequest, notFound, ApiError } from '@/lib/api';
+import { withAuth, withUnitOrg, assert, badRequest, notFound, ApiError } from '@/lib/api';
 import { canEditUnit, canViewUnit } from '@/lib/permissions';
 import {
   MAX_ATTACHMENT_BYTES,
@@ -38,7 +38,7 @@ const metaSelect = {
  */
 export const GET = withAuth<Params>(async (request, { params, actor }) => {
   const { unitCode } = await loadCard(params.id);
-  assert(canViewUnit(actor, unitCode), 'Você não tem acesso a este card.');
+  assert(canViewUnit(await withUnitOrg(actor, [unitCode]), unitCode), 'Você não tem acesso a este card.');
   const url = new URL(request.url);
 
   if (url.searchParams.get('meta') === '1') {
@@ -67,7 +67,7 @@ export const GET = withAuth<Params>(async (request, { params, actor }) => {
 /** POST (multipart, campo `file`): anexa ou SUBSTITUI o PDF da proposta. Só com o card na fase Proposta. */
 export const POST = withAuth<Params>(async (request, { params, actor }) => {
   const { unitCode, phaseName } = await loadCard(params.id);
-  assert(canEditUnit(actor, unitCode), 'Você não participa da unidade deste funil.');
+  assert(canEditUnit(await withUnitOrg(actor, [unitCode]), unitCode), 'Você não participa da unidade deste funil.');
   if (!isProposalPhaseName(phaseName)) {
     throw badRequest('O PDF da proposta só pode ser anexado enquanto o card está na fase Proposta.');
   }
@@ -121,7 +121,7 @@ export const POST = withAuth<Params>(async (request, { params, actor }) => {
 /** DELETE: remove o anexo (quem edita a unidade do card). */
 export const DELETE = withAuth<Params>(async (_req, { params, actor }) => {
   const { unitCode } = await loadCard(params.id);
-  assert(canEditUnit(actor, unitCode), 'Você não participa da unidade deste funil.');
+  assert(canEditUnit(await withUnitOrg(actor, [unitCode]), unitCode), 'Você não participa da unidade deste funil.');
   const existing = await prisma.cardAttachment.findUnique({ where: { cardId: params.id }, select: { fileName: true } });
   if (!existing) throw notFound('Este card não tem anexo.');
   await prisma.cardAttachment.delete({ where: { cardId: params.id } });

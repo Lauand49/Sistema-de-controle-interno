@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { withAuth, assert, badRequest, notFound } from '@/lib/api';
+import { withAuth, withUnitOrg, assert, badRequest, notFound, type Actor } from '@/lib/api';
 import {
   canDeleteRequest,
   canEditRequestContent,
   canHandleRequest,
   canViewRequest,
+  isGlobal,
 } from '@/lib/permissions';
 import { assertActiveUser } from '@/lib/units';
 
@@ -20,11 +21,18 @@ async function loadRequest(id: string) {
   return r;
 }
 
-export const PATCH = withAuth<Params>(async (request, { params, actor }) => {
+/** Hierarquia só dos departamentos de origem e destino (cobertura/delegação); Presidência/Vice não consultam. */
+async function actorForRequest(actor: Actor, r: { fromDept: string; toDept: string }) {
+  if (isGlobal(actor)) return actor;
+  return withUnitOrg(actor, [r.fromDept, r.toDept]);
+}
+
+export const PATCH = withAuth<Params>(async (request, { params, actor: base }) => {
   const body = await request.json();
   const { status, handlerId, priority, title, description, dueDate } = body;
 
   const existing = await loadRequest(params.id);
+  const actor = await actorForRequest(base, existing);
   assert(canViewRequest(actor, existing), 'Você não tem acesso a esta solicitação.');
 
   const touchesHandling = status !== undefined || handlerId !== undefined || priority !== undefined;
@@ -80,8 +88,9 @@ export const PATCH = withAuth<Params>(async (request, { params, actor }) => {
   return NextResponse.json(updated);
 });
 
-export const DELETE = withAuth<Params>(async (_req, { params, actor }) => {
+export const DELETE = withAuth<Params>(async (_req, { params, actor: base }) => {
   const existing = await loadRequest(params.id);
+  const actor = await actorForRequest(base, existing);
   assert(canDeleteRequest(actor, existing), 'Você não pode excluir esta solicitação.');
   await prisma.crossDeptRequest.delete({ where: { id: params.id } });
   return NextResponse.json({ success: true, message: 'Solicitação excluída com sucesso.' });

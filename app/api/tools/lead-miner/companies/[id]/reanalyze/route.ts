@@ -9,6 +9,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { withAuth, ApiError, notFound } from '@/lib/api';
 import { requireNegocios } from '@/lib/leads/route-helpers';
+import { withNegociosOrg } from '@/lib/leads/negocios-actor';
 import { getPipelineDeps } from '@/lib/leads/deps';
 import { reanalyzeCompany, MSG_REANALYSIS } from '@/lib/leads/reanalysis';
 import { loadCompanyDetail, type GoogleNotice } from '@/lib/leads/company-detail';
@@ -34,7 +35,8 @@ function noticeFrom(refresh: string | null): GoogleNotice {
 
 type Params = { id: string };
 
-export const POST = withAuth<Params>(async (_req, { params, actor }) => {
+export const POST = withAuth<Params>(async (_req, { params, actor: base }) => {
+  const actor = await withNegociosOrg(base);
   requireNegocios(actor);
 
   const deps = getPipelineDeps();

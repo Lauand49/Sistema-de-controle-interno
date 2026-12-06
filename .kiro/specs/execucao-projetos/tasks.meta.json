@@ -1,0 +1,1101 @@
+{
+  "pbtResults": {
+    "2.4 Escrever property test: Cadeia de cobertura é finita e sem ciclos": {
+      "status": "passed",
+      "lastRunTimestamp": 1796498201367
+    },
+    "2.3 Escrever property test: A autoridade de uma unidade é única, determinística e sem excesso": {
+      "status": "passed",
+      "lastRunTimestamp": 1796498205935
+    },
+    "5.7 Escrever property test: Transição de estado é um DAG": {
+      "status": "passed",
+      "lastRunTimestamp": 1796498272514
+    },
+    "5.3 Escrever property test: Prazo efetivo é monotônico e não conta pausas sobrepostas duas vezes": {
+      "status": "passed",
+      "lastRunTimestamp": 1796498274662
+    },
+    "5.4 Escrever property test: Pendência aberta nunca atrasa o que ela afeta": {
+      "status": "passed",
+      "lastRunTimestamp": 1796498280626
+    },
+    "5.17 Escrever property test: Reabertura de etapa mantém uma só etapa disponível e preserva a liberação": {
+      "status": "passed",
+      "lastRunTimestamp": 1796498785252
+    },
+    "5.12 Escrever property test: Iniciar exige equipe": {
+      "status": "passed",
+      "lastRunTimestamp": 1796498866558
+    },
+    "5.19 Escrever property test: Visibilidade é estritamente decrescente": {
+      "status": "passed",
+      "lastRunTimestamp": 1796498947906
+    },
+    "8.4 Escrever property test: Notificação não derruba a ação": {
+      "status": "passed",
+      "lastRunTimestamp": 1796499436211
+    }
+  },
+  "executionHistory": {
+    "1.1 Criar a branch da Etapa 9 e registrar a linha de base verde": [
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497525282
+      },
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497529905
+      }
+    ],
+    "1. Branch e linha de base": [
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497529945
+      }
+    ],
+    "2.1 Implementar `lib/org/types.ts` e `lib/org/graph.ts`": [
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497535443
+      },
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497665000
+      }
+    ],
+    "3.1 Atualizar `prisma/schema.prisma` (somente adições)": [
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497536728
+      },
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497665060
+      }
+    ],
+    "5.1 Implementar `lib/execucao/deadlines.ts`": [
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497537725
+      },
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497665783
+      }
+    ],
+    "5.5 Implementar `lib/execucao/status.ts`": [
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497538681
+      },
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497666307
+      }
+    ],
+    "2.2 Escrever testes unitários e geradores do grafo organizacional": [
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497699021
+      },
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497965234
+      }
+    ],
+    "2.5 `lib/permissions.ts`: dados organizacionais em `Person` e predicado único de gerência": [
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497699066
+      },
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497966183
+      }
+    ],
+    "3.2 Gerar e revisar a migração aditiva com a data real do dia": [
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497699127
+      },
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497967183
+      }
+    ],
+    "5.2 Escrever testes unitários de `deadlines.ts`": [
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497699627
+      },
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497968176
+      }
+    ],
+    "5.6 Escrever testes unitários de `status.ts`": [
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497700631
+      },
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497969183
+      }
+    ],
+    "5.8 Implementar `lib/execucao/project-engine.ts` (transições puras)": [
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497701267
+      },
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497970190
+      }
+    ],
+    "2.6 `lib/permissions.ts`: levar a cobertura a todas as funções de gerência existentes": [
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497995530
+      },
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498300663
+      },
+      {
+        "executionId": "091d5201-8dba-445e-a5d3-093347125618",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796501498377
+      },
+      {
+        "executionId": "091d5201-8dba-445e-a5d3-093347125618",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796501769273
+      },
+      {
+        "executionId": "1aa29e68-0f8f-463c-9a8e-11e47693b9d3",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796502692032
+      },
+      {
+        "executionId": "1aa29e68-0f8f-463c-9a8e-11e47693b9d3",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796503484380
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796504324338
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796504880377
+      }
+    ],
+    "3.3 Gerar o cliente Prisma e ajustar os tipos compartilhados": [
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497995685
+      },
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498301462
+      }
+    ],
+    "5.9 Escrever testes unitários de `project-engine.ts`": [
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497995732
+      },
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498305452
+      }
+    ],
+    "5.18 Definir os DTOs e as visões puras em `lib/execucao/types.ts` e `lib/execucao/views.ts`": [
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497995789
+      },
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498306184
+      },
+      {
+        "executionId": "091d5201-8dba-445e-a5d3-093347125618",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796501393226
+      },
+      {
+        "executionId": "091d5201-8dba-445e-a5d3-093347125618",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796501773909
+      }
+    ],
+    "2.3 Escrever property test: A autoridade de uma unidade é única, determinística e sem excesso": [
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497995852
+      },
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498298819
+      }
+    ],
+    "2.4 Escrever property test: Cadeia de cobertura é finita e sem ciclos": [
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497995898
+      },
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498299616
+      }
+    ],
+    "5.3 Escrever property test: Prazo efetivo é monotônico e não conta pausas sobrepostas duas vezes": [
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497996148
+      },
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498302556
+      }
+    ],
+    "5.4 Escrever property test: Pendência aberta nunca atrasa o que ela afeta": [
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497997449
+      },
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498303604
+      }
+    ],
+    "5.7 Escrever property test: Transição de estado é um DAG": [
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796497998174
+      },
+      {
+        "executionId": "6961251c-0bea-4511-9f06-6422a0a15153",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498304407
+      }
+    ],
+    "5.17 Escrever property test: Reabertura de etapa mantém uma só etapa disponível e preserva a liberação": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498686176
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498827256
+      }
+    ],
+    "2.7 `lib/permissions.ts`: funções novas de projeto e nova assinatura de nomeação": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498686226
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498828292
+      },
+      {
+        "executionId": "091d5201-8dba-445e-a5d3-093347125618",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796501022693
+      },
+      {
+        "executionId": "091d5201-8dba-445e-a5d3-093347125618",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796501770620
+      }
+    ],
+    "4.1 Implementar `lib/org/load.ts` e entregar `Person.org` em toda requisição autenticada": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498686802
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498829334
+      },
+      {
+        "executionId": "091d5201-8dba-445e-a5d3-093347125618",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796501392168
+      },
+      {
+        "executionId": "091d5201-8dba-445e-a5d3-093347125618",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796501771615
+      },
+      {
+        "executionId": "1aa29e68-0f8f-463c-9a8e-11e47693b9d3",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796502692096
+      },
+      {
+        "executionId": "1aa29e68-0f8f-463c-9a8e-11e47693b9d3",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796503485381
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796503981226
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796504875376
+      },
+      {
+        "executionId": "e199b9ba-8abe-4436-8eb8-d290c3064513",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796507311510
+      },
+      {
+        "executionId": "e199b9ba-8abe-4436-8eb8-d290c3064513",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796507355361
+      }
+    ],
+    "5.10 Escrever property test: Idempotência da criação": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498687861
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498830445
+      }
+    ],
+    "5.11 Escrever property test: No máximo uma etapa disponível por vez": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498688839
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498831193
+      }
+    ],
+    "5.12 Escrever property test: Iniciar exige equipe": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498832297
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498897025
+      }
+    ],
+    "5.13 Escrever property test: Prazo original nunca muda": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498833648
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498897745
+      }
+    ],
+    "5.14 Escrever property test: Equipe some na conclusão e no cancelamento": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498834700
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498899086
+      }
+    ],
+    "5.15 Escrever property test: Valor concluído soma uma vez": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498835663
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498900384
+      }
+    ],
+    "5.16 Escrever property test: Alteração de plano respeita o início": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498901493
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499077358
+      }
+    ],
+    "5.19 Escrever property test: Visibilidade é estritamente decrescente": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498902793
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499078147
+      }
+    ],
+    "6.1 Definir as portas de integração com a Spec do fluxo comercial": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498904129
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499079175
+      }
+    ],
+    "8.1 Implementar `lib/execucao/recipients.ts` (puro)": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498905186
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499080531
+      },
+      {
+        "executionId": "091d5201-8dba-445e-a5d3-093347125618",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796501022753
+      },
+      {
+        "executionId": "091d5201-8dba-445e-a5d3-093347125618",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796501777612
+      }
+    ],
+    "3.4 Escrever testes de integração da migração (`scitec_test`)": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796498906110
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499081551
+      },
+      {
+        "executionId": "1aa29e68-0f8f-463c-9a8e-11e47693b9d3",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796503489081
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796503981119
+      }
+    ],
+    "5. Regras puras de projeto e prazos": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499078182
+      }
+    ],
+    "3. Modelo de dados e migração": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499081584
+      }
+    ],
+    "2.8 Escrever testes unitários da matriz de permissões com cobertura e delegação": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499085358
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499242695
+      }
+    ],
+    "4.2 Implementar `lib/org/manager-service.ts` (único escritor de gerência)": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499086191
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499244012
+      },
+      {
+        "executionId": "091d5201-8dba-445e-a5d3-093347125618",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796501022801
+      },
+      {
+        "executionId": "091d5201-8dba-445e-a5d3-093347125618",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796501772913
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796504585030
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796504876739
+      }
+    ],
+    "6.2 Implementar `lib/execucao/repository.ts` (escrita)": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499087294
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499245062
+      },
+      {
+        "executionId": "091d5201-8dba-445e-a5d3-093347125618",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796501023863
+      },
+      {
+        "executionId": "091d5201-8dba-445e-a5d3-093347125618",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796501774915
+      },
+      {
+        "executionId": "1aa29e68-0f8f-463c-9a8e-11e47693b9d3",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796502692132
+      },
+      {
+        "executionId": "1aa29e68-0f8f-463c-9a8e-11e47693b9d3",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796503486737
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796503981265
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796504878006
+      }
+    ],
+    "8.2 Escrever testes unitários de `recipients.ts`": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499088594
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499246421
+      }
+    ],
+    "8.3 Implementar `lib/execucao/notify.ts`": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499089619
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499247260
+      },
+      {
+        "executionId": "091d5201-8dba-445e-a5d3-093347125618",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796501023385
+      },
+      {
+        "executionId": "091d5201-8dba-445e-a5d3-093347125618",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796501778125
+      }
+    ],
+    "2.9 Escrever property test: A cobertura chega a todas as funções de gerência": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499251099
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499682658
+      }
+    ],
+    "2.10 Escrever property test: A nomeação respeita a hierarquia": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499252052
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499683550
+      }
+    ],
+    "4.3 Religar as rotas existentes de gerência ao `manager-service`": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499253404
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499684652
+      }
+    ],
+    "4.4 Criar as rotas de papéis e de delegação": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499254451
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499685947
+      }
+    ],
+    "4.5 Escrever testes unitários do `manager-service` com banco simulado": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499255553
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499687054
+      }
+    ],
+    "6.3 Implementar a leitura do projeto em `repository.ts`": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499256856
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499688097
+      },
+      {
+        "executionId": "091d5201-8dba-445e-a5d3-093347125618",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796501493462
+      },
+      {
+        "executionId": "091d5201-8dba-445e-a5d3-093347125618",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796501776270
+      },
+      {
+        "executionId": "1aa29e68-0f8f-463c-9a8e-11e47693b9d3",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796503126996
+      },
+      {
+        "executionId": "1aa29e68-0f8f-463c-9a8e-11e47693b9d3",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796503488080
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796503981315
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796504879369
+      }
+    ],
+    "6.5 Escrever testes de integração do repositório (`scitec_test`)": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499257952
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499689155
+      },
+      {
+        "executionId": "1aa29e68-0f8f-463c-9a8e-11e47693b9d3",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796503490105
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796503981164
+      }
+    ],
+    "8.4 Escrever property test: Notificação não derruba a ação": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499259265
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499690250
+      }
+    ],
+    "8.5 Criar as rotas da Caixa de notificações": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499260306
+      },
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499691169
+      }
+    ],
+    "2. Estrutura organizacional e permissões (sem banco)": [
+      {
+        "executionId": "52570d8f-9579-45d4-a29b-dfe53a3b00ce",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796499683588
+      }
+    ],
+    "4.6 Escrever property test: Gerência oficial única, uma pessoa em várias unidades": [
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796504893059
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796505218571
+      }
+    ],
+    "4.7 Escrever property test: A delegação só tem efeito durante a vacância e termina na nomeação": [
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796504893521
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796505219858
+      }
+    ],
+    "4.8 Escrever property test: A delegação acrescenta e a revogação é restrita": [
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796504894866
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796505221551
+      }
+    ],
+    "4.9 Estender a matriz de acesso às rotas organizacionais": [
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796504896222
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796505222558
+      }
+    ],
+    "6.4 Implementar `lib/execucao/service.ts`": [
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796504897383
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796505223858
+      }
+    ],
+    "4.10 Escrever testes de integração do `manager-service` (`scitec_test`)": [
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796505225216
+      },
+      {
+        "executionId": "55fa55d5-1eff-4eb1-8c6a-1b4e2fa09db4",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796506265334
+      }
+    ],
+    "10.1 Implementar o painel de execução no servidor": [
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796505226550
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796505654585
+      }
+    ],
+    "9.5 Criar a Caixa de notificações na interface": [
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796505227857
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796505653016
+      }
+    ],
+    "9.6 Acrescentar vacância e delegação à tela `/team`": [
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796505228603
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796505653227
+      }
+    ],
+    "7.1 Criar as rotas de leitura de projeto": [
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796505655582
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796505960076
+      }
+    ],
+    "7.2 Criar as rotas de etapa": [
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796505656599
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796505961190
+      }
+    ],
+    "8.6 Ligar as notificações aos eventos do serviço": [
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796505657888
+      },
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796505962058
+      }
+    ],
+    "10.2 Escrever testes do painel de execução": [
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796505658803
+      },
+      {
+        "executionId": "55fa55d5-1eff-4eb1-8c6a-1b4e2fa09db4",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796506265379
+      }
+    ],
+    "8. Notificações": [
+      {
+        "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796505962103
+      }
+    ],
+    "7.3 Criar as rotas de plano, sugestões de prazo e pendências": [
+      {
+        "executionId": "55fa55d5-1eff-4eb1-8c6a-1b4e2fa09db4",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796506265410
+      },
+      {
+        "executionId": "55fa55d5-1eff-4eb1-8c6a-1b4e2fa09db4",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796506437530
+      },
+      {
+        "executionId": "bbd5068e-49b5-4d7f-b84e-2fe460343294",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796506557628
+      },
+      {
+        "executionId": "bbd5068e-49b5-4d7f-b84e-2fe460343294",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796506644238
+      }
+    ],
+    "9.1 Acrescentar o item \"Projetos\" à navegação lateral": [
+      {
+        "executionId": "55fa55d5-1eff-4eb1-8c6a-1b4e2fa09db4",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796506266243
+      },
+      {
+        "executionId": "55fa55d5-1eff-4eb1-8c6a-1b4e2fa09db4",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796506438613
+      }
+    ],
+    "9.2 Criar a lista `/projetos`": [
+      {
+        "executionId": "55fa55d5-1eff-4eb1-8c6a-1b4e2fa09db4",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796506267117
+      },
+      {
+        "executionId": "55fa55d5-1eff-4eb1-8c6a-1b4e2fa09db4",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796506439685
+      }
+    ],
+    "9.3 Criar a página `/projetos/[id]`": [
+      {
+        "executionId": "bbd5068e-49b5-4d7f-b84e-2fe460343294",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796506644473
+      },
+      {
+        "executionId": "bbd5068e-49b5-4d7f-b84e-2fe460343294",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796506869454
+      }
+    ],
+    "10.3 Exibir o painel de execução na interface": [
+      {
+        "executionId": "bbd5068e-49b5-4d7f-b84e-2fe460343294",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796506645567
+      },
+      {
+        "executionId": "bbd5068e-49b5-4d7f-b84e-2fe460343294",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796506870552
+      }
+    ],
+    "11.1 Atualizar a documentação do projeto": [
+      {
+        "executionId": "bbd5068e-49b5-4d7f-b84e-2fe460343294",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796506646520
+      },
+      {
+        "executionId": "bbd5068e-49b5-4d7f-b84e-2fe460343294",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796506871347
+      }
+    ]
+  }
+}

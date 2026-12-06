@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { updateCardSchema } from '@/lib/validations';
-import { withAuth, assert, notFound } from '@/lib/api';
+import { withAuth, withUnitOrg, assert, notFound } from '@/lib/api';
 import { canEditUnit, canViewUnit } from '@/lib/permissions';
 import { assertActiveUser } from '@/lib/units';
 import { cardFullInclude, upsertCardFieldValues } from '@/lib/cards';
@@ -19,7 +19,7 @@ async function loadCard(id: string) {
 
 export const GET = withAuth<Params>(async (_req, { params, actor }) => {
   const { unitCode } = await loadCard(params.id);
-  assert(canViewUnit(actor, unitCode));
+  assert(canViewUnit(await withUnitOrg(actor, [unitCode]), unitCode));
   const card = await prisma.card.findUnique({ where: { id: params.id }, include: cardFullInclude });
   return NextResponse.json(card);
 });
@@ -27,7 +27,7 @@ export const GET = withAuth<Params>(async (_req, { params, actor }) => {
 export const PATCH = withAuth<Params>(async (request, { params, actor }) => {
   const validated = updateCardSchema.parse(await request.json());
   const { unitCode, pipeId } = await loadCard(params.id);
-  assert(canEditUnit(actor, unitCode), 'Você não participa da unidade deste funil.');
+  assert(canEditUnit(await withUnitOrg(actor, [unitCode]), unitCode), 'Você não participa da unidade deste funil.');
   if (validated.assigneeId) await assertActiveUser(validated.assigneeId);
 
   await prisma.card.update({
@@ -57,7 +57,7 @@ export const PATCH = withAuth<Params>(async (request, { params, actor }) => {
 
 export const DELETE = withAuth<Params>(async (_req, { params, actor }) => {
   const { unitCode } = await loadCard(params.id);
-  assert(canEditUnit(actor, unitCode), 'Você não participa da unidade deste funil.');
+  assert(canEditUnit(await withUnitOrg(actor, [unitCode]), unitCode), 'Você não participa da unidade deste funil.');
   await prisma.card.delete({ where: { id: params.id } });
   return NextResponse.json({ success: true, message: 'Card excluído com sucesso.' });
 });

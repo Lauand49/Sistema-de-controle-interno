@@ -14,6 +14,7 @@ import { prisma } from '@/lib/prisma';
 import { withAuth } from '@/lib/api';
 import { audit } from '@/lib/audit';
 import { requireNegocios, parseBody } from '@/lib/leads/route-helpers';
+import { withNegociosOrg } from '@/lib/leads/negocios-actor';
 import { bulkIdsSchema } from '@/lib/leads/filters';
 import { buildTriageLead } from '@/lib/leads/triage';
 
@@ -22,7 +23,8 @@ export const dynamic = 'force-dynamic';
 
 const bodySchema = z.object({ ids: bulkIdsSchema });
 
-export const POST = withAuth(async (req, { actor }) => {
+export const POST = withAuth(async (req, { actor: base }) => {
+  const actor = await withNegociosOrg(base);
   requireNegocios(actor);
   const { ids } = await parseBody(bodySchema, req);
 

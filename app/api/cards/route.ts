@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { createCardSchema } from '@/lib/validations';
-import { withAuth, assert } from '@/lib/api';
+import { withAuth, withUnitOrg, assert } from '@/lib/api';
 import { canEditUnit } from '@/lib/permissions';
 import { assertActiveUser, phaseContext } from '@/lib/units';
 import { cardFullInclude, upsertCardFieldValues } from '@/lib/cards';
@@ -10,7 +10,7 @@ export const POST = withAuth(async (request, { actor }) => {
   const validated = createCardSchema.parse(await request.json());
 
   const { phase, unitCode } = await phaseContext(validated.phaseId);
-  assert(canEditUnit(actor, unitCode), 'Você não participa da unidade deste funil.');
+  assert(canEditUnit(await withUnitOrg(actor, [unitCode]), unitCode), 'Você não participa da unidade deste funil.');
   if (validated.assigneeId) await assertActiveUser(validated.assigneeId);
 
   const lastCard = await prisma.card.findFirst({

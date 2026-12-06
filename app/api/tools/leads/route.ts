@@ -4,10 +4,12 @@ import { prisma } from '@/lib/prisma';
 import { withAuth, assert, badRequest } from '@/lib/api';
 import { canUseNegociosTools } from '@/lib/permissions';
 import { parseLeadStatus } from '@/lib/leads/guards';
+import { withNegociosOrg } from '@/lib/leads/negocios-actor';
 
 const NO_ACCESS = 'As ferramentas de leads são exclusivas de Negócios e da Presidência.';
 
-export const GET = withAuth(async (request, { actor }) => {
+export const GET = withAuth(async (request, { actor: base }) => {
+  const actor = await withNegociosOrg(base);
   assert(canUseNegociosTools(actor), NO_ACCESS);
 
   const { searchParams } = new URL(request.url);
@@ -86,7 +88,8 @@ export const GET = withAuth(async (request, { actor }) => {
   return NextResponse.json({ leads: enrichedLeads, stats });
 });
 
-export const POST = withAuth(async (request, { actor }) => {
+export const POST = withAuth(async (request, { actor: base }) => {
+  const actor = await withNegociosOrg(base);
   assert(canUseNegociosTools(actor), NO_ACCESS);
 
   const { leads, batchId, defaultStatus } = await request.json();

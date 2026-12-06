@@ -10,6 +10,7 @@ import type { Prisma } from '@prisma/client';
 import { ApiError, withAuth } from '@/lib/api';
 import { prisma } from '@/lib/prisma';
 import { INVALID_BODY_MESSAGE, parseQuery, requireNegocios } from '@/lib/leads/route-helpers';
+import { withNegociosOrg } from '@/lib/leads/negocios-actor';
 import { createRun, toRunProgress } from '@/lib/leads/pipeline';
 import { getPipelineDeps } from '@/lib/leads/deps';
 import { RUNS_PAGE_SIZE } from '@/lib/leads/config';
@@ -19,7 +20,8 @@ import { normalizeText } from '@/lib/leads/text';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export const POST = withAuth(async (req, { actor }) => {
+export const POST = withAuth(async (req, { actor: base }) => {
+  const actor = await withNegociosOrg(base);
   requireNegocios(actor);
   let body: unknown;
   try {
@@ -32,7 +34,8 @@ export const POST = withAuth(async (req, { actor }) => {
   return NextResponse.json(progress, { status: 201 });
 });
 
-export const GET = withAuth(async (req, { actor }) => {
+export const GET = withAuth(async (req, { actor: base }) => {
+  const actor = await withNegociosOrg(base);
   requireNegocios(actor);
   const query = parseQuery(runsListSchema, req.url);
 

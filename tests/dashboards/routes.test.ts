@@ -24,7 +24,23 @@ vi.mock('@/auth', () => ({
 vi.mock('@/lib/users', () => ({
   findUserDTO: async (id: string) => state.actors.get(id) ?? null,
 }));
-vi.mock('@/lib/prisma', () => ({ prisma: {} }));
+// Hierarquia escopada (loadActorOrgForUnits): unidades e gerência oficial espelhando as colunas legadas.
+vi.mock('@/lib/prisma', () => {
+  const ALL = ['NEGOCIOS', 'ADMJURFIN', 'GENTE', 'MIDIAS', 'TEC_SOFTWARE', 'ENG_INOVACAO', 'DESIGN_CONCEPCAO', 'CIENCIA_CONSULTORIA', 'DADOS_INTELIGENCIA'];
+  const rows: Record<string, (args: any) => unknown> = {
+    'unit.findMany': ({ where }) =>
+      (where?.code?.in ?? ALL).map((code: string) => ({ id: `u-${code}`, code, reportsToRole: null })),
+    'unitManagerAssignment.findMany': ({ where }) => {
+      const wanted: string[] = where?.unit?.code?.in ?? [];
+      return (Array.from(state.actors.values()) as any[])
+        .filter((p) => p.departmentRole === 'GERENTE' && wanted.includes(p.departmentCode))
+        .map((p) => ({ userId: p.id, unit: { code: p.departmentCode }, user: { status: p.status } }));
+    },
+  };
+  const model = (name: string) =>
+    new Proxy({}, { get: (_t, method: string) => async (args: any) => rows[`${name}.${method}`]?.(args) ?? [] });
+  return { prisma: new Proxy({}, { get: (_t, name: string) => model(name) }) };
+});
 vi.mock('@/lib/dashboards/repository', () => ({
   prismaDashboardRepository: () => state.repo,
 }));

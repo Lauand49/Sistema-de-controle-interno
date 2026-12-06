@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { withAuth } from '@/lib/api';
 import { prisma } from '@/lib/prisma';
 import { requireNegocios, parseBody } from '@/lib/leads/route-helpers';
+import { withNegociosOrg } from '@/lib/leads/negocios-actor';
 import { evaluateIdsSchema } from '@/lib/leads/filters';
 import { getEvaluationDeps } from '@/lib/leads/deps';
 import { evaluateCompanyIds } from '@/lib/leads/evaluation-store';
@@ -22,7 +23,8 @@ export const maxDuration = 60;
 const BUDGET_MS = 50_000;
 const bodySchema = z.object({ ids: evaluateIdsSchema });
 
-export const POST = withAuth(async (req, { actor }) => {
+export const POST = withAuth(async (req, { actor: base }) => {
+  const actor = await withNegociosOrg(base);
   requireNegocios(actor);
   const { ids } = await parseBody(bodySchema, req);
   const deps = getEvaluationDeps();

@@ -7,6 +7,7 @@ import { NextResponse } from 'next/server';
 import { withAuth, forbidden, notFound } from '@/lib/api';
 import { prisma } from '@/lib/prisma';
 import { requireNegocios } from '@/lib/leads/route-helpers';
+import { withNegociosOrg } from '@/lib/leads/negocios-actor';
 import { BATCH_BUDGET_MS } from '@/lib/leads/config';
 import { runBatch, MSG_PIPELINE } from '@/lib/leads/pipeline';
 import { getEvaluationDeps, getPipelineDeps } from '@/lib/leads/deps';
@@ -18,7 +19,8 @@ export const maxDuration = 60;
 
 const NOT_AUTHOR_MESSAGE = 'Apenas o autor da mineração pode executá-la.';
 
-export const POST = withAuth<{ id: string }>(async (_req, { params, actor }) => {
+export const POST = withAuth<{ id: string }>(async (_req, { params, actor: base }) => {
+  const actor = await withNegociosOrg(base);
   requireNegocios(actor);
   const t0 = Date.now();
   const run = await prisma.miningRun.findUnique({

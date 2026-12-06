@@ -213,6 +213,7 @@ describe('rota de lote: dispara ao concluir', () => {
   async function callBatch() {
     vi.resetModules();
     vi.doMock('server-only', () => ({}));
+    vi.doMock('@/lib/leads/negocios-actor', () => ({ NEGOCIOS_UNIT: 'NEGOCIOS', withNegociosOrg: async (a: unknown) => a }));
     vi.doMock('@/auth', () => ({ auth: async () => ({ user: { id: 'u1' } }) }));
     vi.doMock('@/lib/users', () => ({
       findUserDTO: async (id: string) => ({

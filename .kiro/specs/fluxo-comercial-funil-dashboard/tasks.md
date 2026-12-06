@@ -40,26 +40,26 @@ Convenções:
     - _Requirements: 1.3, 4.7, 5.9, 7.8_
 
 - [ ] 2. Módulos puros e configuração
-  - [ ] 2.1 Implementar `lib/stage-type.ts` (puro e isomórfico)
+  - [x] 2.1 Implementar `lib/stage-type.ts` (puro e isomórfico)
     - `STAGE_TYPES`, `StageType`, `UNIQUE_STAGE_TYPES`, `suggestStageType(phaseName)` (só para a ação de classificação; nunca chamada pela Movimentação) e `validatePipeStageTypes(phases)` (unicidade por tipo único e GANHO/PERDIDO obrigatoriamente `isFinal`), conforme o design; reaproveitar `normalizePhaseName` de `lib/validations.ts` sem alterá-lo
     - Mensagens de erro em português
     - _Requirements: 1.1, 1.2, 1.5, 1.6, 1.7, 16.3, 16.4_
-  - [ ] 2.2 Criar a configuração comercial por dados em `lib/commercial/config.ts`
+  - [x] 2.2 Criar a configuração comercial por dados em `lib/commercial/config.ts`
     - Código da unidade de vendas (hoje `NEGOCIOS`), rótulos neutros por `StageType` (ex.: "Reunião de diagnóstico" para RD), tipos padrão do funil inicial da SciTec, nomes dos campos de agendamento da reunião marcada (`meeting_date`, `meeting_time`, F-4), do registro do diagnóstico (`diagnostic_conclusions`) e dos valores, tipos de reunião (`RD`, `RP`), rótulos de reunião ("Marcada", "Realizada", "Ocultar reunião"), formatos aceitos do Documento_do_Diagnostico (D-42, D-57), limite de 20 versões novas do PDF da proposta (D-47, D-59) e limite de justificativa (1.000 caracteres), no padrão de `lib/navigation/config.ts`; nenhum "RD", "RP", "Diagnóstico" ou "Proposta" fixo em componente ou regra
     - Reuniões RD e RP não usam campos de `CardFieldValue`: são registros `CardMeeting` (D-41; resolve o bloqueio B-1); a "Reunião marcada" é o agendamento da primeira reunião RD (D-55)
     - _Requirements: 1.10, 4.9, 6.12, 17.1, 17.2, 17.3, 17.6_
-  - [ ] 2.3 Definir tipos e DTOs em `lib/commercial/types.ts`
+  - [x] 2.3 Definir tipos e DTOs em `lib/commercial/types.ts`
     - `CommercialEventType` (`RP_CONCLUDED`, `PLAN_CONFIRMED`, `CLOSED_WON`, `LOST`, `VALUE_ADJUSTED`, `REOPENED`, `CANCELLED`, `MEETING_HIDDEN`), `CommercialEventDTO` (com `meeting` opcional), `HiddenMeetingSnapshotDTO`, `ValueHistoryDTO`, `ProjectPlanDTO`, `MeetingDTO` (com `document` sem binário), `CardCommercialDTO` (histórico comercial, `ValueHistoryDTO`, plano, marca de cancelado, marca `legacyWon` e versões novas do PDF; anexos legados não entram no DTO, D-59), `PlanDraftSuggestionDTO` (unidades existentes com `evidence`, sem prazo e sem tamanho de equipe, D-43), `CardGateFacts` (fatos do Card lidos do banco para o gate: valores de campos, existência de ao menos uma versão nova do PDF da proposta, plano confirmado, valor original congelado, valor final, `createdDirectlyInRp`, lista de `meetings` não ocultas com `type`, `scheduledAt`, `heldAt` e `hasDocument`, estado de ganho vigente e `legacyWon`) e funções puras `serializeEventMetadata`/`parseEventMetadata` (JSON)
     - Sem Prisma, sem Node, sem `server-only`; DTOs sem conteúdo binário e sem valores de campos de terceiros
     - _Requirements: 4.9, 8.13, 14.1, 14.4, 14.8, 18.2, 18.6_
-  - [ ] 2.4 Implementar `lib/commercial/money.ts` (puro)
+  - [x] 2.4 Implementar `lib/commercial/money.ts` (puro)
     - Conversão texto → decimal só para o formato inequívoco `"1234.56"` (ponto decimal, sinal opcional; qualquer outra entrada devolve "sem conversão segura"), usada para valores novos informados por pessoas e **nunca** para converter valores textuais existentes (D-50), formatação para exibição em reais, validação "número maior que zero com duas casas", diferença absoluta e percentual entre valor original e final (aritmética decimal sem `float`)
     - _Requirements: 3.9, 10.2, 10.3, 10.4, 10.5, 10.14, 16.10_
-  - [ ] 2.5 Implementar `lib/commercial/validators.ts` (puro)
+  - [x] 2.5 Implementar `lib/commercial/validators.ts` (puro)
     - Justificativa (texto vazio ou só de espaços recusado; máximo de 1.000 caracteres), data `AAAA-MM-DD` existente no calendário, horário `HH:MM`, e validação de campos `CURRENCY`/`DATE`
     - Mensagens em português; sem dependência de rede
     - _Requirements: 3.9, 3.10, 4.5, 10.8, 12.2, 14.7_
-  - [ ] 2.6 Implementar `lib/commercial/meetings.ts` (puro)
+  - [x] 2.6 Implementar `lib/commercial/meetings.ts` (puro)
     - Funções puras sobre `CardMeeting` (D-41): converter data e hora locais (America/Sao_Paulo) em instante e voltar (round-trip), validar data e horário com `validators.ts`, `hasHeldMeeting(meetings, type)` (só conta reunião não oculta com `heldAt`; reunião só marcada não atende), `hasScheduledMeeting(meetings, type)` (só conta reunião não oculta com `scheduledAt`; usada na saída de REUNIAO_MARCADA, D-55), `hasDiagnosticDocument(meetings)` (alguma reunião RD não oculta com `hasDocument`, D-57), `meetingWindow(stageType, createdDirectlyInRp, type, { scheduled, held })` (aceita ou recusa com a Etapa aceita no texto, conforme a tabela do design: agendar em Etapa aberta anterior ou igual à do tipo, realizada só na Etapa do tipo, RD também na RP criada direto; o resultado nunca altera a Etapa do Card, D-56) e `decideHideMeeting(meeting, cardHasClosing, justification)` (devolve os marcadores de ocultação e os dados do `MEETING_HIDDEN`, sem tocar nos campos originais; recusa sem fechamento ou com justificativa vazia ou acima de 1.000 caracteres; idempotente se já oculta, D-58)
     - Resolve o bloqueio B-1; os campos `meeting_date`/`meeting_time` continuam no funil padrão e não são lidos pelo gate das Etapas classificadas (D-55; ver lacuna L-6)
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.9, 4.10, 4.12, 4.13, 4.15, 4.16, 4.17, 5.3_

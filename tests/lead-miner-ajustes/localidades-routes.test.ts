@@ -10,6 +10,8 @@ const cities = { list: vi.fn() };
 const bairros = { list: vi.fn() };
 
 vi.mock('server-only', () => ({}));
+// A hierarquia (cobertura/delegação) é coberta em tests/access/coverage-existing-areas-lead-miner.test.ts.
+vi.mock('@/lib/leads/negocios-actor', () => ({ NEGOCIOS_UNIT: 'NEGOCIOS', withNegociosOrg: async (a: unknown) => a }));
 vi.mock('@/auth', () => ({ auth: async () => (currentUserId ? { user: { id: currentUserId } } : null) }));
 vi.mock('@/lib/users', () => ({ findUserDTO: async (id: string) => (actor ? { ...actor, id } : null) }));
 vi.mock('@/lib/prisma', () => ({ prisma: {} }));

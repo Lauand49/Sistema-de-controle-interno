@@ -55,7 +55,7 @@ export const ManageMemberModal: React.FC<Props> = ({ actor, target, onClose, onC
   const isSelf = actor.id === target.id;
   const hasGlobal = target.globalRole !== null;
   const showDepartment = canChangeDepartment(actor) && !hasGlobal && target.status === 'ATIVO';
-  const showDeptManager = canManageManagers(actor) && !hasGlobal && !!target.departmentCode;
+  const showDeptManager = !!target.departmentCode && canManageManagers(actor, target.departmentCode) && !hasGlobal;
   const showVice = canManageVice(actor) && !isSelf && target.globalRole !== 'PRESIDENTE';
   const manageableSectors = SECTORS.filter((s) => canManageSectorMembers(actor, s.code));
   const showDeactivate = canDeactivate(actor, target) && target.status === 'ATIVO';
@@ -165,7 +165,7 @@ export const ManageMemberModal: React.FC<Props> = ({ actor, target, onClose, onC
                         {link ? (
                           <button
                             type="button"
-                            disabled={busy || (link.role === 'GERENTE' && !canManageManagers(actor))}
+                            disabled={busy || (link.role === 'GERENTE' && !canManageManagers(actor, s.code))}
                             className={btnGhost}
                             onClick={() => {
                               if (!window.confirm(`Remover ${target.name} de ${s.name}?`)) return;
@@ -184,7 +184,7 @@ export const ManageMemberModal: React.FC<Props> = ({ actor, target, onClose, onC
                             Adicionar
                           </button>
                         )}
-                        {canManageManagers(actor) && !hasGlobal && link?.role !== 'GERENTE' && (
+                        {canManageManagers(actor, s.code) && !hasGlobal && link?.role !== 'GERENTE' && (
                           <button
                             type="button"
                             disabled={busy}
@@ -196,7 +196,7 @@ export const ManageMemberModal: React.FC<Props> = ({ actor, target, onClose, onC
                             Tornar gerente
                           </button>
                         )}
-                        {canManageManagers(actor) && link?.role === 'GERENTE' && (
+                        {canManageManagers(actor, s.code) && link?.role === 'GERENTE' && (
                           <button
                             type="button"
                             disabled={busy}

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { moveCardSchema } from '@/lib/validations';
 import { computeTransition, transitionMessage } from '@/lib/funnel-gate';
-import { withAuth, assert, badRequest, notFound } from '@/lib/api';
+import { withAuth, withUnitOrg, assert, badRequest, notFound } from '@/lib/api';
 import { canEditUnit } from '@/lib/permissions';
 import { cardFullInclude, upsertCardFieldValues } from '@/lib/cards';
 
@@ -22,7 +22,7 @@ export const PATCH = withAuth<{ id: string }>(async (request, { params, actor })
     },
   });
   if (!card) throw notFound('Card não encontrado.');
-  assert(canEditUnit(actor, card.phase.pipe.unit.code), 'Você não participa da unidade deste funil.');
+  assert(canEditUnit(await withUnitOrg(actor, [card.phase.pipe.unit.code]), card.phase.pipe.unit.code), 'Você não participa da unidade deste funil.');
 
   const targetPhase = await prisma.phase.findUnique({
     where: { id: validated.targetPhaseId },

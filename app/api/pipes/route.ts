@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
-import { withAuth, assert, badRequest } from '@/lib/api';
-import { canEditUnit, canViewUnit, visibleUnitCodes } from '@/lib/permissions';
+import { withAuth, withUnitOrg, assert, badRequest } from '@/lib/api';
+import { canEditUnit, canViewUnit, isGlobal, managerUnitCodes, visibleUnitCodes } from '@/lib/permissions';
 import { getUnitByCode, serializePipe } from '@/lib/units';
 
 export const dynamic = 'force-dynamic';
@@ -30,10 +30,22 @@ export const GET = withAuth(async (request, { actor }) => {
 
   const where: Prisma.PipeWhereInput = {};
   if (department && department !== 'ALL' && department !== 'GLOBAL') {
-    assert(canViewUnit(actor, department), 'Você não tem acesso aos funis desta unidade.');
+    assert(
+      canViewUnit(await withUnitOrg(actor, [department]), department),
+      'Você não tem acesso aos funis desta unidade.',
+    );
     where.unit = { code: department };
   } else {
-    const visible = visibleUnitCodes(actor);
+    // Lista de todas as unidades visíveis: cobertura e delegação podem tornar visível qualquer unidade
+    // vaga, então ESTA ação (e só ela) avalia todas. Presidência/Vice já veem tudo e não precisam de org.
+    let evaluated = actor;
+    if (!isGlobal(actor)) {
+      const all = await prisma.unit.findMany({ select: { code: true } });
+      evaluated = await withUnitOrg(actor, all.map((u) => u.code));
+    }
+    const member = visibleUnitCodes(evaluated);
+    // Unidades vagas cobertas/delegadas (e a gerência oficial) também são visíveis (canViewUnit).
+    const visible = member && Array.from(new Set([...member, ...managerUnitCodes(evaluated)]));
     if (visible) where.unit = { code: { in: visible } };
   }
 
@@ -56,7 +68,7 @@ export const POST = withAuth(async (request, { actor }) => {
   }
 
   const unit = await getUnitByCode(department);
-  assert(canEditUnit(actor, unit.code), 'Você só pode criar funis nas unidades das quais participa.');
+  assert(canEditUnit(await withUnitOrg(actor, [unit.code]), unit.code), 'Você só pode criar funis nas unidades das quais participa.');
 
   const defaultPhases = [
     { name: 'Entrada / Backlog', order: 0, color: '#4a7bc8', isFinal: false },

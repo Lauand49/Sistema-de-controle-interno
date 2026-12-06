@@ -7,13 +7,15 @@ import { NextResponse } from 'next/server';
 import { notFound, withAuth } from '@/lib/api';
 import { prisma } from '@/lib/prisma';
 import { requireNegocios } from '@/lib/leads/route-helpers';
+import { withNegociosOrg } from '@/lib/leads/negocios-actor';
 import { getRunProgress, MSG_PIPELINE } from '@/lib/leads/pipeline';
 import { contatoWhere } from '@/lib/leads/contact';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export const GET = withAuth<{ id: string }>(async (_req, { params, actor }) => {
+export const GET = withAuth<{ id: string }>(async (_req, { params, actor: base }) => {
+  const actor = await withNegociosOrg(base);
   requireNegocios(actor);
   const run = await prisma.miningRun.findUnique({
     where: { id: params.id },

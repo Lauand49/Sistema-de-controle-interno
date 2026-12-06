@@ -2,12 +2,14 @@ import { NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
-import { withAuth, assert, type Actor } from '@/lib/api';
+import { OrgUnavailableError } from '@/lib/org/errors';
+import { withAuth, withUnitOrg, assert, type Actor } from '@/lib/api';
 import {
   canEditUnit,
   canViewUnit,
-  isDepartmentManager,
+  isDepartmentCode,
   isGlobal,
+  managerUnitCodes,
   visibleUnitCodes,
 } from '@/lib/permissions';
 import { assertActiveUser, getUnitByCode, serializeTask } from '@/lib/units';
@@ -38,13 +40,24 @@ function visibilityFilter(actor: Actor) {
   const units = visibleUnitCodes(actor) || [];
   if (units.length > 0) or.push({ unit: { code: { in: units } } });
   // Gerente de Departamento acompanha o progresso de todos do seu departamento
-  if (isDepartmentManager(actor) && actor.departmentCode) {
-    or.push({ assignee: { department: { code: actor.departmentCode } } });
+  // (e dos departamentos que cobre; sem hierarquia carregada, só o próprio).
+  const managedDepartments = [...managerUnitCodes(actor)].filter(isDepartmentCode);
+  if (managedDepartments.length > 0) {
+    or.push({ assignee: { department: { code: { in: managedDepartments } } } });
   }
   return { OR: or } satisfies Prisma.TaskWhereInput;
 }
 
-export const GET = withAuth(async (request, { actor }) => {
+export const GET = withAuth(async (request, { actor: base }) => {
+  // A listagem avalia a visibilidade de todas as unidades (inclui vagas cobertas/delegadas), então
+  // aqui a carga é de todas elas. Presidência/Vice já veem tudo e não consultam a hierarquia.
+  let actor: Actor = base;
+  if (!isGlobal(base)) {
+    const all = await prisma.unit.findMany({ select: { code: true } }).catch(() => {
+      throw new OrgUnavailableError(); // falha ao listar as unidades também fecha em 503
+    });
+    actor = await withUnitOrg(base, all.map((u) => u.code));
+  }
   const { searchParams } = new URL(request.url);
   const assigneeId = searchParams.get('assigneeId');
   const status = searchParams.get('status');
@@ -82,18 +95,19 @@ export const GET = withAuth(async (request, { actor }) => {
   return NextResponse.json(tasks.map(serializeTask));
 });
 
-export const POST = withAuth(async (request, { actor }) => {
+export const POST = withAuth(async (request, { actor: base }) => {
   const validated = createTaskSchema.parse(await request.json());
 
   const code = validated.department?.toUpperCase();
   let unitId: string | null = null;
   if (code && code !== 'GLOBAL') {
     const unit = await getUnitByCode(code);
+    const actor = isGlobal(base) ? base : await withUnitOrg(base, [unit.code]);
     assert(canEditUnit(actor, unit.code), 'Você só pode criar tarefas nas unidades das quais participa.');
     unitId = unit.id;
   }
   // Tarefa geral sem responsável ficaria invisível: atribui ao próprio autor.
-  const assigneeId = validated.assigneeId || (unitId ? null : actor.id);
+  const assigneeId = validated.assigneeId || (unitId ? null : base.id);
   if (assigneeId) await assertActiveUser(assigneeId);
 
   const task = await prisma.task.create({

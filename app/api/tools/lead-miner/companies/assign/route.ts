@@ -15,6 +15,7 @@ import { audit } from '@/lib/audit';
 import { canAssignLeads, canBeLeadAssignee, canChangeLeadAssignee } from '@/lib/permissions';
 import { requireNegocios, parseBody } from '@/lib/leads/route-helpers';
 import { bulkIdsSchema } from '@/lib/leads/filters';
+import { withNegociosOrg } from '@/lib/leads/negocios-actor';
 import { findUserDTO } from '@/lib/users';
 
 export const runtime = 'nodejs';
@@ -31,7 +32,8 @@ const bodySchema = z.object({
     .min(1, INVALID_ASSIGNEE),
 });
 
-export const POST = withAuth(async (req, { actor }) => {
+export const POST = withAuth(async (req, { actor: base }) => {
+  const actor = await withNegociosOrg(base);
   requireNegocios(actor);
   assert(canAssignLeads(actor), 'Você não tem permissão para atribuir leads.');
   const { ids, assigneeId } = await parseBody(bodySchema, req);

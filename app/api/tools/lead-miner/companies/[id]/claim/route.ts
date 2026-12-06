@@ -12,13 +12,15 @@ import { withAuth, ApiError, forbidden, notFound } from '@/lib/api';
 import { audit } from '@/lib/audit';
 import { canChangeLeadAssignee } from '@/lib/permissions';
 import { requireNegocios } from '@/lib/leads/route-helpers';
+import { withNegociosOrg } from '@/lib/leads/negocios-actor';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 type Params = { id: string };
 
-export const POST = withAuth<Params>(async (_req, { params, actor }) => {
+export const POST = withAuth<Params>(async (_req, { params, actor: base }) => {
+  const actor = await withNegociosOrg(base);
   requireNegocios(actor);
 
   const company = await prisma.company.findUnique({

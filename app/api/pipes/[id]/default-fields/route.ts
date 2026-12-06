@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { withAuth, assert, badRequest, notFound } from '@/lib/api';
+import { withAuth, withUnitOrg, assert, badRequest, notFound } from '@/lib/api';
 import { canEditUnit } from '@/lib/permissions';
 import { missingTemplateFields } from '@/lib/funnel-template';
 
@@ -18,7 +18,7 @@ export const POST = withAuth<{ id: string }>(async (_req, { params, actor }) => 
     },
   });
   if (!pipe) throw notFound('Funil não encontrado.');
-  assert(canEditUnit(actor, pipe.unit.code), 'Você não participa da unidade deste funil.');
+  assert(canEditUnit(await withUnitOrg(actor, [pipe.unit.code]), pipe.unit.code), 'Você não participa da unidade deste funil.');
   if (pipe.unit.code !== 'NEGOCIOS') throw badRequest('Os campos padrão existem apenas para o funil de vendas de Negócios.');
 
   const missing = missingTemplateFields(pipe.phases);

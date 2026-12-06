@@ -1,3 +1,4 @@
+import type { PersonOrg } from '@/lib/org/types';
 import type { DepartmentCode, Person, PersonType } from '@/lib/permissions';
 
 export type FieldType = 'TEXT' | 'NUMBER' | 'CURRENCY' | 'DATE' | 'SELECT' | 'TEXTAREA';
@@ -14,6 +15,8 @@ export interface User extends Person {
   avatar?: string | null;
   cargo?: string | null;
   personType: PersonType;
+  /** Dados organizacionais da própria pessoa, calculados no servidor (nunca vêm do cliente). */
+  org?: PersonOrg;
   /** Título legível: "Gerente de Negócios", "Presidente"... */
   title: string;
   lastLoginAt?: string | null;

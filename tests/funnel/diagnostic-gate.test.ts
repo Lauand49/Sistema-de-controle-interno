@@ -59,6 +59,12 @@ const world = vi.hoisted(() => ({
   attachment: false,
 }));
 vi.mock('server-only', () => ({}));
+// A hierarquia (withUnitOrg) tem cobertura própria em tests/access/coverage-existing-areas-cards.test.ts;
+// aqui o helper é repassado sem consultar tabelas organizacionais, que este Prisma simulado não tem.
+vi.mock('@/lib/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api')>()),
+  withUnitOrg: async (actor: unknown) => actor,
+}));
 vi.mock('@/auth', () => ({ auth: async () => ({ user: { id: 'u1' } }) }));
 vi.mock('@/lib/users', () => ({
   findUserDTO: async () => ({

@@ -14,6 +14,7 @@ import { NextResponse } from 'next/server';
 import { withAuth, ApiError, notFound } from '@/lib/api';
 import { prisma } from '@/lib/prisma';
 import { requireNegocios } from '@/lib/leads/route-helpers';
+import { withNegociosOrg } from '@/lib/leads/negocios-actor';
 import { getEvaluationDeps } from '@/lib/leads/deps';
 import { evaluateRunAuto, RunNotFinishedError } from '@/lib/leads/evaluation-store';
 import { MSG_PIPELINE } from '@/lib/leads/pipeline';
@@ -25,7 +26,8 @@ export const maxDuration = 60;
 /** Deixa margem para gravar e responder antes do limite da função. */
 const BUDGET_MS = 50_000;
 
-export const POST = withAuth<{ id: string }>(async (_req, { params, actor }) => {
+export const POST = withAuth<{ id: string }>(async (_req, { params, actor: base }) => {
+  const actor = await withNegociosOrg(base);
   requireNegocios(actor);
   const deps = getEvaluationDeps();
   try {

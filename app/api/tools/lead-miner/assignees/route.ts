@@ -8,12 +8,14 @@ import { prisma } from '@/lib/prisma';
 import { withAuth, assert } from '@/lib/api';
 import { canAssignLeads, canBeLeadAssignee } from '@/lib/permissions';
 import { requireNegocios } from '@/lib/leads/route-helpers';
+import { withNegociosOrg } from '@/lib/leads/negocios-actor';
 import { toUserDTO, userHierarchyInclude } from '@/lib/users';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export const GET = withAuth(async (_req, { actor }) => {
+export const GET = withAuth(async (_req, { actor: base }) => {
+  const actor = await withNegociosOrg(base);
   requireNegocios(actor);
   assert(canAssignLeads(actor), 'Você não tem permissão para atribuir leads.');
 
