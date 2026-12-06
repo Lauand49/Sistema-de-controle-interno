@@ -122,6 +122,7 @@ export const POST = withAuth(async (request, { actor: base }) => {
           title: `[Solicitação] ${title}`,
           description: `${description}\n\nOrigem: ${fromDept} | Solicitante: ${actor.name}`,
           phaseId: firstPhase.id,
+          createdDirectlyInRp: firstPhase.stageType === 'RP',
           assigneeId: handlerId || null,
           order: lastCard ? lastCard.order + 1 : 0,
           activities: {

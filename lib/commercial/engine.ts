@@ -51,6 +51,20 @@ export type CommercialDecisionErrorCode =
 export type CommercialDecision<T> = { ok: true; value: T } | { ok: false; code: CommercialDecisionErrorCode; message: string };
 const reject = <T = never>(code: CommercialDecisionErrorCode, message: string): CommercialDecision<T> => ({ ok: false, code, message });
 
+function latestEvent(events: CommercialSnapshot['events'], type: CommercialEventType) {
+  return events.filter((item) => item.type === type).reduce<(typeof events)[number] | null>(
+    (latest, item) => !latest || item.occurredAt > latest.occurredAt ? item : latest,
+    null,
+  );
+}
+
+function hasCurrentClosing(events: CommercialSnapshot['events']): boolean {
+  const closed = latestEvent(events, 'CLOSED_WON');
+  const reopened = latestEvent(events, 'REOPENED');
+  const cancelled = latestEvent(events, 'CANCELLED');
+  return !!closed && (!reopened || closed.occurredAt > reopened.occurredAt) && (!cancelled || closed.occurredAt > cancelled.occurredAt);
+}
+
 export interface MoveDecisionInput {
   snapshot: CommercialSnapshot;
   target: { id: string; order: number; stageType: StageType; isFinal: boolean };
@@ -58,6 +72,7 @@ export interface MoveDecisionInput {
   now: Date;
   originalProposalValue?: string | null;
   finalNegotiatedValue?: string | null;
+  justification?: string | null;
   lossReason?: string | null;
 }
 
@@ -95,6 +110,9 @@ export function decideCommercialMove(input: MoveDecisionInput): CommercialDecisi
   if (snapshot.stageType === 'GANHO' && snapshot.cancelledAt && target.stageType !== 'GANHO') {
     return reject('CARD_CANCELLED', 'Reabra o Card cancelado antes de movimentá-lo.');
   }
+  if (snapshot.stageType === 'GANHO' && target.stageType !== 'GANHO') {
+    return reject('CARD_CANCELLED', 'Use a ação de reabertura para retirar o Card de Ganho.');
+  }
 
   const emitted: CommercialEventDraft[] = [];
   let original = snapshot.originalProposalValue;
@@ -109,11 +127,17 @@ export function decideCommercialMove(input: MoveDecisionInput): CommercialDecisi
     const candidate = input.finalNegotiatedValue ?? snapshot.finalNegotiatedValue;
     if (!candidate || !isPositiveMoney(candidate)) return reject('FINAL_VALUE_REQUIRED', 'Informe um valor final negociado maior que zero.');
     final = candidate;
-    if (!snapshot.events.some((item) => item.type === 'CLOSED_WON' && item.occurredAt > (snapshot.events.filter((e) => e.type === 'REOPENED').at(-1)?.occurredAt ?? new Date(0)))) {
-      emitted.push(event(input, 'CLOSED_WON', { valueAfter: candidate }));
+    if (original && final !== original) {
+      const reason = input.justification?.trim();
+      if (!reason || reason.length > 1_000) return reject('JUSTIFICATION_REQUIRED', 'Explique por que o valor final negociado difere do valor original da proposta.');
+    }
+    if (!hasCurrentClosing(snapshot.events)) {
+      emitted.push(event(input, 'CLOSED_WON', { valueBefore: original, valueAfter: candidate, justification: original !== candidate ? input.justification : null }));
     }
   }
-  if (!movingBack && target.stageType === 'PERDIDO' && !snapshot.events.some((item) => item.type === 'LOST')) {
+  const latestLost = latestEvent(snapshot.events, 'LOST');
+  const latestReopen = latestEvent(snapshot.events, 'REOPENED');
+  if (!movingBack && target.stageType === 'PERDIDO' && (!latestLost || (latestReopen && latestReopen.occurredAt > latestLost.occurredAt))) {
     const reason = input.lossReason?.trim();
     if (!reason) return reject('LOSS_REASON_REQUIRED', 'Informe o motivo da perda.');
     emitted.push(event(input, 'LOST', { justification: reason }));
@@ -170,6 +194,9 @@ export function decideCommercialReversal(input: {
   if (!reason || reason.length > 1_000) return reject('JUSTIFICATION_REQUIRED', 'Informe uma justificativa de até 1.000 caracteres.');
   if (snapshot.projectStatus === 'EM_ANDAMENTO' || snapshot.projectStatus === 'CONCLUIDO') {
     return reject('PROJECT_NOT_REVERSIBLE', 'O Projeto já começou ou foi concluído e não pode ser revertido pelo fluxo comercial.');
+  }
+  if (input.action === 'REOPEN' && !snapshot.cancelledAt && !hasCurrentClosing(snapshot.events)) {
+    return reject('CARD_NOT_WON', 'O Card não tem um fechamento comercial vigente.');
   }
   if (input.action === 'CANCEL' && snapshot.cancelledAt) {
     return { ok: true, value: { changed: false, nextPhaseId: snapshot.phaseId, cancelProject: false, resetPlanToDraft: false, clearCancelledAt: false, cancelledAt: snapshot.cancelledAt, event: null } };

@@ -1,10 +1,10 @@
 'use client';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Download, ExternalLink, FileText, Paperclip, RefreshCw, Sparkles, Trash2, Upload } from 'lucide-react';
+import { Download, ExternalLink, FileText, Paperclip, RefreshCw, Sparkles, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/Display';
-import type { ProposalExtractResponse, ProposalSuggestionItem } from '@/lib/proposal-extraction';
+import type { PlanUnitSuggestion, ProposalExtractResponse, ProposalSuggestionItem } from '@/lib/proposal-extraction';
 
 interface AttachmentMeta {
   id: string;
@@ -13,6 +13,7 @@ interface AttachmentMeta {
   createdAt: string;
   uploadedBy?: { id: string; name: string } | null;
 }
+interface AttachmentVersion extends AttachmentMeta { version: number }
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
@@ -36,15 +37,16 @@ export const CardAttachmentSection: React.FC<{
    * Ativa a leitura do PDF por IA: após anexar (ou ao clicar em "Preencher com IA") as sugestões vão para o pai,
    * que as coloca no formulário SEM salvar. Sem esta propriedade a seção só gerencia o arquivo.
    */
-  onSuggestions?: (items: ProposalSuggestionItem[], validityHint: string | null) => void;
+  onSuggestions?: (items: ProposalSuggestionItem[], validityHint: string | null, planSuggestions: PlanUnitSuggestion[]) => void;
 }> = ({ cardId, canEdit, inProposalPhase, onLoaded, onSuggestions }) => {
-  const base = `/api/cards/${cardId}/attachment`;
+  const base = `/api/cards/${cardId}/attachment/PROPOSTA`;
   const [state, setState] = useState<'loading' | 'error' | 'ready'>('loading');
   const [attachment, setAttachment] = useState<AttachmentMeta | null>(null);
+  const [versions, setVersions] = useState<AttachmentVersion[]>([]);
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const [ai, setAi] = useState<
-    { state: 'idle' } | { state: 'running' } | { state: 'ok'; found: number; total: number } | { state: 'unavailable'; message: string }
+    { state: 'idle' } | { state: 'running' } | { state: 'ok'; found: number; total: number; planCount: number } | { state: 'unavailable'; message: string }
   >({ state: 'idle' });
 
   /** Pede a leitura do PDF já salvo. Só sugere: o preenchimento é do pai e a confirmação é da pessoa. */
@@ -52,12 +54,13 @@ export const CardAttachmentSection: React.FC<{
     if (!onSuggestions) return;
     setAi({ state: 'running' });
     try {
-      const res = await fetch(`${base}/extract`, { method: 'POST' });
+      const res = await fetch(`${base.replace('/PROPOSTA', '')}/extract`, { method: 'POST' });
       const data = (await res.json().catch(() => ({}))) as Partial<ProposalExtractResponse> & { error?: string };
       if (!res.ok) throw new Error();
       if (data.status === 'ok' && Array.isArray(data.suggestions)) {
-        onSuggestions(data.suggestions, data.validityHint ?? null);
-        setAi({ state: 'ok', found: data.suggestions.filter((s) => s.value !== null).length, total: data.suggestions.length });
+        const planSuggestions = Array.isArray(data.planSuggestions) ? data.planSuggestions : [];
+        onSuggestions(data.suggestions, data.validityHint ?? null, planSuggestions);
+        setAi({ state: 'ok', found: data.suggestions.filter((s) => s.value !== null).length, total: data.suggestions.length, planCount: planSuggestions.length });
       } else {
         setAi({
           state: 'unavailable',
@@ -78,6 +81,7 @@ export const CardAttachmentSection: React.FC<{
       if (!res.ok) throw new Error();
       const data = await res.json();
       setAttachment(data.attachment ?? null);
+      setVersions(Array.isArray(data.versions) ? data.versions : []);
       onLoaded?.(Boolean(data.attachment));
       setState('ready');
     } catch {
@@ -107,6 +111,7 @@ export const CardAttachmentSection: React.FC<{
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Não foi possível anexar o PDF.');
       setAttachment(data.attachment);
+      await load();
       onLoaded?.(true);
       toast.success('PDF da proposta anexado.');
       if (onSuggestions) void analyze();
@@ -115,23 +120,6 @@ export const CardAttachmentSection: React.FC<{
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = '';
-    }
-  };
-
-  const remove = async () => {
-    if (!attachment || !confirm(`Remover o PDF "${attachment.fileName}" da proposta?`)) return;
-    setBusy(true);
-    try {
-      const res = await fetch(base, { method: 'DELETE' });
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Não foi possível remover o PDF.');
-      setAttachment(null);
-      setAi({ state: 'idle' });
-      onLoaded?.(false);
-      toast.success('PDF removido.');
-    } catch (err: any) {
-      toast.error(err.message || 'Não foi possível remover o PDF.');
-    } finally {
-      setBusy(false);
     }
   };
 
@@ -151,7 +139,7 @@ export const CardAttachmentSection: React.FC<{
           {ai.state === 'ok' &&
             (ai.found === 0
               ? 'A IA não encontrou os dados da proposta no PDF. Preencha os campos manualmente.'
-              : `A IA sugeriu ${ai.found} de ${ai.total} campos. Revise e edite o que for preciso: nada foi salvo ainda.`)}
+              : `A IA sugeriu ${ai.found} de ${ai.total} campos${ai.planCount ? ` e ${ai.planCount} unidade(s) para o plano` : ''}. Revise antes de salvar: nada foi salvo ainda.`)}
           {ai.state === 'unavailable' && ai.message}
         </span>
       </div>
@@ -238,14 +226,18 @@ export const CardAttachmentSection: React.FC<{
               </Button>
             )}
             <Button variant="secondary" size="sm" icon={RefreshCw} loading={busy} onClick={() => inputRef.current?.click()}>
-              Substituir
-            </Button>
-            <Button variant="danger" size="sm" icon={Trash2} disabled={busy} onClick={() => void remove()}>
-              Remover
+              Anexar nova versão
             </Button>
           </>
         )}
       </div>
+      {versions.length > 1 && <div className="space-y-1 border-t border-border pt-3" aria-label="Versões anteriores da proposta">
+        <p className="text-xs font-medium text-fg-muted">Histórico de versões</p>
+        <ul className="space-y-1">{versions.filter((version) => version.id !== attachment.id).map((version) => <li key={version.id} className="flex flex-wrap items-center justify-between gap-2 text-xs text-fg-muted">
+          <span>Versão {version.version} · {version.fileName} · {new Date(version.createdAt).toLocaleDateString('pt-BR')}</span>
+          <span className="flex gap-2"><a className="underline text-primary-soft" href={`${base}?version=${version.version}`} target="_blank" rel="noreferrer">Abrir</a><a className="underline text-primary-soft" href={`${base}?version=${version.version}&download=1`}>Baixar</a></span>
+        </li>)}</ul>
+      </div>}
     </div>
   );
 };

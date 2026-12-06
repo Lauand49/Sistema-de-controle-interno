@@ -62,6 +62,7 @@ export const POST = withAuth<{ id: string }>(async (request, { params, actor: ba
       title: `Projeto - ${lead.companyName}`,
       description: `Lead importado da planilha. Plano: ${lead.actionPlan}${lead.notes ? ` | Obs: ${lead.notes}` : ''}`,
       phaseId: firstPhase.id,
+      createdDirectlyInRp: firstPhase.stageType === 'RP',
       assigneeId,
       order: lastCard ? lastCard.order + 1 : 0,
       values: { create: valueCreates },

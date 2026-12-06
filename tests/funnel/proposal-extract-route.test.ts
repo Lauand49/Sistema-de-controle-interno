@@ -6,6 +6,7 @@ const world = vi.hoisted(() => ({
   phaseName: 'Proposta',
   hasPdf: true,
   ai: { mode: 'ok' as 'ok' | 'nokey' | 'error' | 'quota' },
+  units: [{ code: 'DESIGN', name: 'Design e Concepção' }],
   writes: [] as string[],
   reserved: 0,
 }));
@@ -28,19 +29,17 @@ vi.mock('@/lib/prisma', () => {
     card: {
       findUnique: async ({ where }: any) =>
         where.id === 'c1'
-          ? { id: 'c1', phase: { name: world.phaseName, pipeId: 'p1', pipe: { unit: { code: 'NEGOCIOS' } } } }
+          ? { id: 'c1', phase: { name: world.phaseName, stageType: world.phaseName === 'Diagnóstico' ? 'RD' : 'RP', pipeId: 'p1', pipe: { unit: { code: 'NEGOCIOS' } } } }
           : null,
     },
-    cardAttachment: {
-      findUnique: async () => (world.hasPdf ? { data: Buffer.from('%PDF-1.7 x') } : null),
-      upsert: async () => { world.writes.push('attachment'); },
-    },
+    cardDocumentAttachment: { findFirst: async () => (world.hasPdf ? { data: Buffer.from('%PDF-1.7 x') } : null) },
+    unit: { findMany: async () => world.units },
     cardFieldValue: { upsert: async () => { world.writes.push('value'); } },
     phase: {
       findMany: async () => [
         { name: 'Diagnóstico', fields: [{ id: 'd1', name: 'client_need' }] },
         // funil antigo: "presentation_date" é o equivalente da data de envio; sem campo de observações
-        { name: 'Proposta', fields: [{ id: 'f-valor', name: 'proposal_value' }, { id: 'f-escopo', name: 'proposal_scope' }, { id: 'f-envio', name: 'presentation_date' }] },
+        { name: 'Proposta', stageType: 'RP', fields: [{ id: 'f-valor', name: 'proposal_value' }, { id: 'f-escopo', name: 'proposal_scope' }, { id: 'f-envio', name: 'presentation_date' }] },
       ],
     },
   };
@@ -55,7 +54,7 @@ vi.mock('@/lib/leads/deps', () => ({
             generate: async () => '',
             generateFromPdf: async () => {
               if (world.ai.mode === 'error') throw new Error('HTTP 500 chave=SEGREDO');
-              return JSON.stringify({ valorProposto: 4200, escopo: 'App mobile', validadeData: null, validadeTexto: '15 dias', dataEnvio: null, observacoes: null });
+              return JSON.stringify({ valorProposto: 4200, escopo: 'App mobile', validadeData: null, validadeTexto: '15 dias', dataEnvio: null, observacoes: null, unidadesPlano: [{ nome: 'Design', ordem: 1, evidencia: 'A etapa de design da página começa primeiro.' }, { nome: 'Unidade inexistente', ordem: 2, evidencia: 'A etapa da unidade inexistente.' }] });
             },
           },
     usage: { reserve: async () => { world.reserved++; return world.ai.mode !== 'quota'; }, count: async () => 0 },
@@ -75,6 +74,7 @@ beforeEach(() => {
   world.phaseName = 'Proposta';
   world.hasPdf = true;
   world.ai.mode = 'ok';
+  world.units = [{ code: 'DESIGN', name: 'Design e Concepção' }];
   world.writes = [];
   world.reserved = 0;
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -91,6 +91,7 @@ describe('POST /api/cards/[id]/attachment/extract', () => {
     expect(byKey.envio).toMatchObject({ fieldId: 'f-envio', value: null, status: 'NOT_FOUND' }); // não explícita: em branco
     expect(byKey.validade).toBeUndefined(); // o funil não tem esse campo
     expect(r.body.validityHint).toBe('15 dias');
+    expect(r.body.planSuggestions).toEqual([{ unitCode: 'DESIGN', unitName: 'Design e Concepção', order: 1, evidence: 'A etapa de design da página começa primeiro.' }]);
     expect(world.writes).toEqual([]);
     expect(world.reserved).toBe(1);
   });

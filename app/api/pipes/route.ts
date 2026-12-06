@@ -4,6 +4,8 @@ import { prisma } from '@/lib/prisma';
 import { withAuth, withUnitOrg, assert, badRequest } from '@/lib/api';
 import { canEditUnit, canViewUnit, isGlobal, managerUnitCodes, visibleUnitCodes } from '@/lib/permissions';
 import { getUnitByCode, serializePipe } from '@/lib/units';
+import { validatePipeStageTypes } from '@/lib/stage-type';
+import { COMMERCIAL_CONFIG } from '@/lib/commercial/config';
 
 export const dynamic = 'force-dynamic';
 
@@ -103,6 +105,12 @@ export const POST = withAuth(async (request, { actor }) => {
           : {}),
       }))
       : defaultPhases;
+
+  if (unit.code !== COMMERCIAL_CONFIG.salesUnitCode && phasesToCreate.some((phase: { stageType?: string }) => phase.stageType && !['OUTRA', 'NAO_CLASSIFICADA'].includes(phase.stageType))) {
+    throw badRequest('Etapas comerciais só podem ser configuradas no funil da unidade de vendas.');
+  }
+  const stageTypeValidation = validatePipeStageTypes(phasesToCreate.map((phase: { id?: string; stageType?: any; isFinal: boolean }, index: number) => ({ id: phase.id ?? String(index), stageType: phase.stageType ?? 'NAO_CLASSIFICADA', isFinal: phase.isFinal })));
+  if (!stageTypeValidation.ok) throw badRequest(stageTypeValidation.error);
 
   const createdPipe = await prisma.pipe.create({
     data: {

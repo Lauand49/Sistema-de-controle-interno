@@ -12,7 +12,8 @@ const justification = z.string().trim().min(1, 'A justificativa é obrigatória.
 export const moveCardSchema = z.object({
   targetPhaseId: nonBlank('Informe a etapa de destino.'),
   dryRun: z.boolean().optional(),
-  values: z.record(z.unknown()).optional(),
+  fieldValues: z.record(z.unknown()).optional(),
+  newOrder: z.number().int().optional(),
   lossReason: z.string().trim().optional(),
   originalProposalValue: positiveMoney.optional(),
   finalNegotiatedValue: positiveMoney.optional(),

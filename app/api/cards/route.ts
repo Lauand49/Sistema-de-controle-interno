@@ -23,6 +23,7 @@ export const POST = withAuth(async (request, { actor }) => {
       title: validated.title,
       description: validated.description,
       phaseId: phase.id,
+      createdDirectlyInRp: phase.stageType === 'RP',
       assigneeId: validated.assigneeId || null,
       order: lastCard ? lastCard.order + 1 : 0,
       activities: {

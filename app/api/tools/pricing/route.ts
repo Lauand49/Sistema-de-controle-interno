@@ -86,6 +86,7 @@ export const POST = withAuth(async (request, { actor }) => {
       if (pipe && pipe.phases.length > 0) {
         // Prefer "Proposta" phase, otherwise first phase
         const targetPhase =
+          pipe.phases.find((p) => p.stageType === 'RP') ||
           pipe.phases.find((p) => p.name.toLowerCase().includes('proposta')) ||
           pipe.phases[0];
 
@@ -130,6 +131,7 @@ export const POST = withAuth(async (request, { actor }) => {
               title: `[Proposta] ${input.projeto.nome_projeto} - ${input.projeto.cliente}`,
               description: breakdownLines.join('\n'),
               phaseId: targetPhase.id,
+              createdDirectlyInRp: targetPhase.stageType === 'RP',
               assigneeId: assigneeId || null,
               order: newOrder,
               values: { create: valueCreates },

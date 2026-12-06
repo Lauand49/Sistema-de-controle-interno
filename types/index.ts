@@ -94,6 +94,10 @@ export interface Card {
   activities: CardActivity[];
   createdAt: string;
   updatedAt: string;
+  createdDirectlyInRp?: boolean;
+  originalProposalValue?: string | null;
+  finalNegotiatedValue?: string | null;
+  cancelledAt?: string | null;
 }
 
 export interface Phase {
@@ -102,6 +106,7 @@ export interface Phase {
   order: number;
   pipeId: string;
   isFinal: boolean;
+  stageType?: import('@/lib/stage-type').StageType;
   color?: string | null;
   fields: Field[];
   cards: Card[];

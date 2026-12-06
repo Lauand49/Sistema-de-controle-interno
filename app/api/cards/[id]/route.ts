@@ -56,8 +56,10 @@ export const PATCH = withAuth<Params>(async (request, { params, actor }) => {
 });
 
 export const DELETE = withAuth<Params>(async (_req, { params, actor }) => {
-  const { unitCode } = await loadCard(params.id);
+  const { card, unitCode } = await loadCard(params.id);
   assert(canEditUnit(await withUnitOrg(actor, [unitCode]), unitCode), 'Você não participa da unidade deste funil.');
+  const closing = await prisma.commercialEvent.findFirst({ where: { cardId: card.id, type: 'CLOSED_WON' }, select: { id: true } });
+  if (closing) return NextResponse.json({ error: 'Este Card tem histórico de Fechamento. Reabra ou cancele o processo pela ação comercial para preservar o histórico.' }, { status: 409 });
   await prisma.card.delete({ where: { id: params.id } });
   return NextResponse.json({ success: true, message: 'Card excluído com sucesso.' });
 });

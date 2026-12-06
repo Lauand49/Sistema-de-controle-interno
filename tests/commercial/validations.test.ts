@@ -12,7 +12,7 @@ import {
 
 describe('commercial request schemas', () => {
   it('accepts move requests and rejects user supplied actor identifiers', () => {
-    expect(moveCardSchema.safeParse({ targetPhaseId: 'phase-1', dryRun: true, values: { notes: 'ok' } }).success).toBe(true);
+    expect(moveCardSchema.safeParse({ targetPhaseId: 'phase-1', dryRun: true, fieldValues: { notes: 'ok' } }).success).toBe(true);
     expect(moveCardSchema.safeParse({ targetPhaseId: 'phase-1', userId: 'spoofed' }).success).toBe(false);
     expect(moveCardSchema.safeParse({ targetPhaseId: ' ' }).success).toBe(false);
   });

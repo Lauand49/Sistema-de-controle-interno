@@ -15,6 +15,25 @@ export function isPositiveMoney(value: string): boolean {
   return cents !== null && cents > 0n;
 }
 
+/** Normaliza entradas inequívocas em reais para o formato decimal canônico usado no banco. */
+export function normalizeMoneyInput(raw: string): string | null {
+  let value = raw.trim().replace(/^R\$\s*/i, '').replace(/\s/g, '');
+  if (!value) return null;
+  if (value.includes(',')) {
+    if (!/^\d{1,3}(?:\.\d{3})*,\d{1,2}$/.test(value) && !/^\d+,\d{1,2}$/.test(value)) return null;
+    const [whole, fraction] = value.replace(/\./g, '').split(',');
+    value = `${whole}.${fraction.padEnd(2, '0')}`;
+  } else if (/^\d+$/.test(value)) {
+    value = `${value}.00`;
+  } else if (/^\d{1,3}(?:\.\d{3})+$/.test(value)) {
+    value = `${value.replace(/\./g, '')}.00`;
+  } else if (/^\d+\.\d{1,2}$/.test(value)) {
+    const [whole, fraction] = value.split('.');
+    value = `${whole}.${fraction.padEnd(2, '0')}`;
+  }
+  return parseCanonicalMoney(value) === null ? null : value;
+}
+
 export function formatMoneyBRL(cents: bigint): string {
   const negative = cents < 0n;
   const absolute = negative ? -cents : cents;

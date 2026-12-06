@@ -38,6 +38,8 @@ import {
 } from './metrics';
 import { dueDayKey, type MetricContext } from './period';
 import type { MemberCardGroupDTO, OverdueTaskDTO, PersonBrief, UnitType } from './types';
+import type { CommercialCurrentCardFact, CommercialEventFact } from './commercial-metrics';
+import { COMMERCIAL_CONFIG } from '@/lib/commercial/config';
 
 // ---------------------------------------------------------------------------
 // Interface
@@ -108,6 +110,7 @@ export interface DashboardRepository {
   memberLeadRows(targetId: string): Promise<CountRow[]>;
   usersBrief(ids: string[]): Promise<PersonBrief[]>;
   activePeople(): Promise<PersonWithProfile[]>;
+  commercialFacts?(): Promise<{ events: CommercialEventFact[]; cards: CommercialCurrentCardFact[] }>;
 }
 
 // ---------------------------------------------------------------------------
@@ -274,6 +277,7 @@ export function prismaDashboardRepository(db: PrismaClient): DashboardRepository
     async cardRowsByPhase(phaseIds, assigneeId) {
       if (phaseIds.length === 0) return [];
       const where: Prisma.CardWhereInput = { phaseId: { in: phaseIds } };
+      where.OR = [{ phase: { stageType: { not: 'GANHO' } } }, { cancelledAt: null }];
       if (assigneeId !== undefined) where.assigneeId = assigneeId;
       const rows = await db.card.groupBy({ by: ['phaseId'], where, _count: { _all: true } });
       return toRows(rows, 'phaseId');
@@ -398,6 +402,24 @@ export function prismaDashboardRepository(db: PrismaClient): DashboardRepository
     async activePeople() {
       const users = await db.user.findMany({ where: { status: 'ATIVO' }, select: personSelect });
       return users.map(toPerson);
+    },
+
+    async commercialFacts() {
+      const code = COMMERCIAL_CONFIG.salesUnitCode;
+      const [events, cards] = await Promise.all([
+        db.commercialEvent.findMany({
+          where: { card: { phase: { pipe: { unit: { code } } } } },
+          select: { cardId: true, type: true, occurredAt: true },
+        }),
+        db.card.findMany({
+          where: { phase: { pipe: { unit: { code } } } },
+          select: { id: true, cancelledAt: true, phase: { select: { stageType: true } } },
+        }),
+      ]);
+      return {
+        events: events.map((event) => ({ cardId: event.cardId, type: event.type, occurredAt: event.occurredAt })),
+        cards: cards.map((card) => ({ id: card.id, stageType: card.phase.stageType, cancelledAt: card.cancelledAt })),
+      };
     },
   };
 }
