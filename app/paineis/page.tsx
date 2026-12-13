@@ -1,15 +1,22 @@
 'use client';
 import { ButtonLink } from '@/components/ui/Button';
-import React from 'react';
+import React, { Suspense } from 'react';
 import Link from 'next/link';
-import { Building2, ChevronRight, Layers, LayoutDashboard, UserRound, Users } from 'lucide-react';
+import { Building2, ChevronRight, Crown, Layers, LayoutDashboard, UserRound, Users } from 'lucide-react';
 import { DashboardShell } from '@/components/dashboards/DashboardShell';
-import { DashboardStates } from '@/components/dashboards/DashboardStates';
+import { DashboardError, DashboardStates } from '@/components/dashboards/DashboardStates';
 import { DashboardSection, FOCUS_RING, SectionEmpty } from '@/components/dashboards/DashboardSection';
 import { MemberSearchList } from '@/components/dashboards/MemberSearchList';
 import { useDashboard } from '@/components/dashboards/useDashboard';
+import { PeriodSelector, usePeriodo } from '@/components/dashboards/PeriodSelector';
+import { CommercialSummary } from '@/components/dashboards/CommercialSummary';
+import { ExecutionDashboardSection } from '@/components/execucao/ExecutionDashboardSection';
+import { LoadingState } from '@/components/ui/Display';
+import { useProfile } from '@/contexts/ProfileContext';
+import { canViewUnitDashboard, isGlobal } from '@/lib/permissions';
+import { COMMERCIAL_CONFIG } from '@/lib/commercial/config';
 import { dashboardPages, dashboardUrls } from '@/lib/dashboards/client-api';
-import type { HubDTO, UnitRef } from '@/lib/dashboards/types';
+import type { HubDTO, UnitDashboardDTO, UnitRef } from '@/lib/dashboards/types';
 
 /**
  * Tela_Hub: lista os painéis que o usuário da sessão pode abrir (Req. 9.1–9.3).
@@ -17,6 +24,9 @@ import type { HubDTO, UnitRef } from '@/lib/dashboards/types';
  */
 export default function PaineisHubPage() {
   const { state, reload } = useDashboard<HubDTO>(dashboardUrls.hub());
+  const { currentProfile } = useProfile();
+  // A interface só orienta: cada API decide a permissão de novo no servidor.
+  const showPresidency = isGlobal(currentProfile);
 
   return (
     <DashboardShell
@@ -36,6 +46,11 @@ export default function PaineisHubPage() {
       <DashboardStates state={state} onRetry={reload}>
         {(data) => (
           <div className="space-y-6">
+            {showPresidency ? (
+              <Suspense fallback={<LoadingState label="Carregando visão da Presidência…" />}>
+                <PresidencyView showCommercial={canViewUnitDashboard(currentProfile, COMMERCIAL_CONFIG.salesUnitCode)} />
+              </Suspense>
+            ) : null}
             <UnitSection
               title="Departamentos"
               icon={Building2}
@@ -95,4 +110,36 @@ function UnitSection({
       )}
     </DashboardSection>
   );
+}
+
+/**
+ * Visão da Presidência (R4.3): reúne os indicadores comerciais da unidade de vendas e a execução de projetos, com o
+ * mesmo seletor de período. Usa as mesmas APIs dos painéis (`/api/dashboards/units/[code]` e `/api/dashboards/execucao`).
+ */
+function PresidencyView({ showCommercial }: { showCommercial: boolean }) {
+  const headingId = React.useId();
+  return (
+    <div role="region" aria-labelledby={headingId} className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id={headingId} className="flex items-center gap-2 text-lg font-semibold text-fg">
+          <Crown className="h-5 w-5 text-primary-soft" aria-hidden="true" />
+          Visão da Presidência
+        </h2>
+        <PeriodSelector />
+      </div>
+      {showCommercial ? <PresidencyCommercial /> : null}
+      <ExecutionDashboardSection showPeriodSelector={false} />
+    </div>
+  );
+}
+
+function PresidencyCommercial() {
+  const { periodo, ready } = usePeriodo();
+  const code = COMMERCIAL_CONFIG.salesUnitCode;
+  const { state, reload } = useDashboard<UnitDashboardDTO>(ready ? dashboardUrls.unit(code, periodo) : null);
+  if (state.status === 'loading') return <LoadingState label="Carregando indicadores comerciais…" />;
+  if (state.status !== 'ok') {
+    return <DashboardError message="Não foi possível carregar os indicadores comerciais." onRetry={reload} />;
+  }
+  return <CommercialSummary metrics={state.data.commercial} periodo={state.data.period.key} />;
 }
