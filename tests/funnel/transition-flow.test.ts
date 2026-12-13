@@ -3,11 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SALES_TEMPLATE, missingTemplateFields } from '@/lib/funnel-template';
 import { computeTransition, phaseKind, type FlowPhase } from '@/lib/funnel-gate';
 
+// Tarefa 3.11: o funil continua SEM classificação (NAO_CLASSIFICADA): os casos abaixo são a prova de compatibilidade
+// (R1.3) de que o gate por nome segue igual. O funil classificado e a criação direta na RP vêm mais abaixo.
 const PHASES: FlowPhase[] = SALES_TEMPLATE.map((t, i) => ({
   id: `p${i}`,
   name: t.name,
   order: i,
   isFinal: t.isFinal,
+  stageType: 'NAO_CLASSIFICADA' as const,
   fields: t.fields.map((f, j) => ({ id: `${t.kind}.${f.name}`, name: f.name, label: f.label, type: f.type, options: null, required: f.required })),
 }));
 const [REU, DIAG, PROP, GANHO, PERD] = PHASES;
@@ -101,6 +104,92 @@ describe('computeTransition', () => {
   it('classifica os nomes das etapas', () => {
     expect(PHASES.map((p) => phaseKind(p.name))).toEqual(['reuniao', 'diagnostico', 'proposta', 'ganho', 'perdido']);
   });
+
+  it('sem campo stageType (chamador antigo) o resultado é o mesmo de NAO_CLASSIFICADA', () => {
+    const untyped = PHASES.map(({ stageType: _ignored, ...rest }) => rest);
+    for (const from of PHASES.keys()) {
+      for (const to of PHASES.keys()) {
+        const values = { ...fill(PROP), ...fill(GANHO) };
+        const typed = computeTransition({ phases: PHASES, source: PHASES[from], target: PHASES[to], values, hasAttachment: false });
+        const old = computeTransition({ phases: untyped, source: untyped[from], target: untyped[to], values, hasAttachment: false });
+        expect(old).toEqual(typed);
+      }
+    }
+  });
+
+  it('NAO_CLASSIFICADA não usa os fatos comerciais (reunião, plano, valor original): só o modelo antigo', () => {
+    const withFacts = computeTransition({
+      phases: PHASES, source: PROP, target: GANHO, values: { ...fill(PROP), ...fill(GANHO) }, hasAttachment: true,
+      facts: { fieldValues: {}, hasProposalPdf: false, confirmedPlan: false, originalProposalValue: null, finalNegotiatedValue: null, createdDirectlyInRp: true, meetings: [], gainCurrent: false, legacyWon: false },
+    });
+    expect(withFacts.ready).toBe(true);
+    expect(withFacts.missingFields).toEqual([]);
+    expect(withFacts.attachment).toEqual({ required: true, present: true });
+  });
+});
+
+// ───────────── funil classificado: o mesmo modelo, agora por Tipo_de_Etapa ─────────────
+describe('computeTransition em funil classificado, incluindo Card criado direto na RP', () => {
+  const CLASSIFIED: FlowPhase[] = PHASES.map((p, i) => ({ ...p, stageType: SALES_TEMPLATE[i].stageType }));
+  const [cReu, cDiag, cProp, cGanho] = CLASSIFIED;
+  const when = '2026-12-01T13:00:00.000Z';
+  const meeting = (type: 'RD' | 'RP', heldAt: string | null = when, hasDocument = false) => ({ type, scheduledAt: when, heldAt, hasDocument });
+  const facts = (over: Record<string, unknown> = {}) => ({
+    fieldValues: {}, hasProposalPdf: true, confirmedPlan: true, originalProposalValue: '1000.00', finalNegotiatedValue: '900.00',
+    createdDirectlyInRp: false, meetings: [meeting('RP')], gainCurrent: false, legacyWon: false, ...over,
+  });
+  const run = (s: FlowPhase, t: FlowPhase, values: Record<string, string>, f: ReturnType<typeof facts>) =>
+    computeTransition({ phases: CLASSIFIED, source: s, target: t, values, hasAttachment: false, facts: f });
+  const closingValues = { ...fill(CLASSIFIED[2]), ...fill(CLASSIFIED[3]) };
+  const diagnosisField = 'diagnostico.diagnostic_conclusions';
+
+  it('o modelo classificado usa os mesmos campos obrigatórios, mas as exigências comerciais vêm dos fatos', () => {
+    expect(CLASSIFIED.map((p) => p.stageType)).toEqual(['REUNIAO_MARCADA', 'RD', 'RP', 'GANHO', 'PERDIDO']);
+    const regular = run(cProp, cGanho, closingValues, facts()); // Card que passou pela RD: nada a mais
+    expect(regular.missingFields).toEqual([]);
+    expect(regular.ready).toBe(true);
+    // sem PDF nos fatos o gate recusa, mesmo com todos os campos preenchidos
+    expect(run(cProp, cGanho, closingValues, facts({ hasProposalPdf: false })).missingFields.map((f) => f.name)).toEqual(['proposal-pdf']);
+  });
+
+  it('Card criado direto na RP: diagnóstico e reunião RD realizada passam a ser exigidos na saída da RP', () => {
+    const direct = facts({ createdDirectlyInRp: true });
+    const blocked = run(cProp, cGanho, closingValues, direct);
+    expect(blocked.missingFields.map((f) => f.name)).toEqual(['rd-held']);
+    expect(blocked.diagnostic).toMatchObject({ applies: true, satisfied: false, phase: { id: cDiag.id } });
+    expect(blocked.ready).toBe(false);
+    expect(blocked.diagnostic.progressFields.map((f) => f.name)).toContain('diagnostic_conclusions');
+
+    const withMeetingOnly = run(cProp, cGanho, closingValues, facts({ createdDirectlyInRp: true, meetings: [meeting('RP'), meeting('RD')] }));
+    expect(withMeetingOnly.missingFields).toEqual([]);
+    expect(withMeetingOnly.diagnostic.satisfied).toBe(false);
+    expect(withMeetingOnly.ready).toBe(false);
+
+    const done = run(cProp, cGanho, { ...closingValues, [diagnosisField]: 'Conclusão do diagnóstico' }, facts({ createdDirectlyInRp: true, meetings: [meeting('RP'), meeting('RD')] }));
+    expect(done.ready).toBe(true);
+  });
+
+  it('o documento do diagnóstico de reunião RD substitui o texto na saída da RP do Card criado direto', () => {
+    const done = run(cProp, cGanho, closingValues, facts({ createdDirectlyInRp: true, meetings: [meeting('RP'), meeting('RD', when, true)] }));
+    expect(done.diagnostic).toMatchObject({ applies: true, satisfied: true });
+    expect(done.ready).toBe(true);
+  });
+
+  it('Card que passou pela RD: a exigência de diagnóstico está na saída da RD, não na da RP', () => {
+    const withoutConclusion = { ...fill(cDiag), [diagnosisField]: '' };
+    const rdExit = run(cDiag, cProp, withoutConclusion, facts({ meetings: [meeting('RD')] }));
+    expect(rdExit.diagnostic).toMatchObject({ applies: true, satisfied: false });
+    expect(rdExit.ready).toBe(false); // faltam as conclusões (o campo é obrigatório e o diagnóstico está vazio)
+    expect(run(cDiag, cProp, { ...fill(cDiag), [diagnosisField]: 'ok' }, facts({ meetings: [meeting('RD')] })).ready).toBe(true);
+    expect(run(cProp, cGanho, closingValues, facts({ meetings: [meeting('RP')], fieldValues: {} })).diagnostic.applies).toBe(false);
+  });
+
+  it('Reunião marcada → Diagnóstico usa a reunião registrada, não mais meeting_date/meeting_time', () => {
+    const r = run(cReu, cDiag, { ...fill(cReu), 'reuniao.meeting_date': '', 'reuniao.meeting_time': '' }, facts({ meetings: [meeting('RD', null)] }));
+    expect(r.fields.map((f) => f.name)).not.toContain('meeting_date');
+    expect(r.fields.map((f) => f.name)).not.toContain('meeting_time');
+    expect(r.missingFields.map((f) => f.name)).toEqual([]);
+  });
 });
 
 // ───────────── rota: simulação (dryRun) e bloqueio real ─────────────
@@ -120,7 +209,7 @@ vi.mock('@/lib/prisma', () => {
   const byId = (id: string) => world.phases.find((p) => p.id === id) ?? null;
   const prisma: any = {
     card: {
-      findUnique: async () => ({ id: 'c1', title: 't', order: 0, phaseId: world.phaseId, phase: { ...byId(world.phaseId), pipeId: 'pipe1', pipe: { unit: { code: 'NEGOCIOS' } } }, values: world.values, meetings: [], documentAttachments: world.attachment ? [{ id: 'doc1' }] : [], projectPlan: null, commercialEvents: [], projects: [], activities: [] }),
+      findUnique: async () => ({ id: 'c1', title: 't', order: 0, phaseId: world.phaseId, phase: { ...byId(world.phaseId), pipeId: 'pipe1', pipe: { unit: { code: 'NEGOCIOS' } } }, values: world.values, meetings: [], documentAttachments: world.attachment ? [{ id: 'doc1', version: 1 }] : [], projectPlan: null, commercialEvents: [], projects: [], activities: [] }),
       update: async ({ data }: any) => { world.writes.push(`update:${data.phaseId}`); return {}; },
     },
     phase: { findUnique: async ({ where }: any) => ({ ...byId(where.id), pipeId: 'pipe1' }), findMany: async () => world.phases.map((phase) => ({ ...phase, pipeId: 'pipe1' })) },

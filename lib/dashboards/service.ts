@@ -226,7 +226,7 @@ export async function getUnitDashboard(
   const ctx = buildMetricContext(now, periodo);
   const isDepartment = unit.type === 'DEPARTAMENTO';
 
-  const [taskRows, overdue, pipes, members, requests, sectorManager, leads, commercialFacts] = await Promise.all([
+  const [taskRows, overdue, pipes, members, requests, sectorManager, leads, commercialRows] = await Promise.all([
     repo.unitTaskRows(unit.id, ctx),
     repo.overdueTasks({ unitId: unit.id }, ctx, OVERDUE_LIST_LIMIT),
     repo.unitPipes(unit.id).then(async (list): Promise<PipeCountDTO[]> => {
@@ -238,7 +238,7 @@ export async function getUnitDashboard(
     isDepartment ? repo.requestRows(code, ctx) : Promise.resolve(null),
     isDepartment ? Promise.resolve(null) : repo.sectorManager(unit.id),
     code === 'NEGOCIOS' ? buildUnitLeads(repo, ctx) : Promise.resolve(null),
-    code === COMMERCIAL_CONFIG.salesUnitCode && repo.commercialFacts ? repo.commercialFacts() : Promise.resolve(null),
+    code === COMMERCIAL_CONFIG.salesUnitCode && repo.commercialAggregates ? repo.commercialAggregates() : Promise.resolve(null),
   ]);
 
   const activeMembers = (members as readonly PersonWithProfile[]).filter((m) => m.status === 'ATIVO');
@@ -253,7 +253,7 @@ export async function getUnitDashboard(
     return { user: toBrief(m), open: s.open, overdue: s.overdue, doneInPeriod: s.doneInPeriod };
   });
 
-  const commercial = commercialFacts ? calculateCommercialMetrics({ ...commercialFacts, period: ctx.window }) : undefined;
+  const commercial = commercialRows ? calculateCommercialMetrics({ rows: commercialRows, period: ctx.window }) : undefined;
   return {
     unit: { code: unit.code, name: unit.name, type: unit.type },
     referenceDate: ctx.todayKey,

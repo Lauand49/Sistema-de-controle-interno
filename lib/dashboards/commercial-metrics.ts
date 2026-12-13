@@ -1,64 +1,109 @@
 import { inWindow, type PeriodWindow } from './period';
 
-export interface CommercialEventFact {
+/**
+ * Indicadores comerciais do painel de Negócios (Req. 15). Puro: recebe linhas já agregadas pelo banco
+ * (`commercial-repository.ts`) e aplica o período. Nunca lê valores monetários nem campos de Cards.
+ *
+ * Elegibilidade (Req. 15.14, D-26, D-45): só entra linha de um Card que tem o Evento_Comercial
+ * correspondente. Card sem evento (dados de teste) e Card_Legado_em_Ganho (em GANHO sem `CLOSED_WON`)
+ * não geram linha e, portanto, nunca contam.
+ */
+
+/** `CLOSED_WON` de um Card que está em Ganho_Vigente agora (em GANHO, não cancelado). */
+export interface CommercialClosingRow {
   cardId: string;
-  type: string;
   occurredAt: Date;
 }
 
-export interface CommercialCurrentCardFact {
-  id: string;
-  stageType: string;
-  cancelledAt: Date | null;
+/** `LOST` de um Card que está em PERDIDO agora. */
+export interface CommercialLossRow {
+  cardId: string;
+  occurredAt: Date;
 }
 
-export interface CommercialMetrics {
-  wins: number;
-  reopened: number;
-  cancelled: number;
-  lost: number;
-  proposalsCompleted: number;
+/** `RP_CONCLUDED`. `toStageType` é o tipo da Etapa de destino (null quando não se sabe). */
+export interface CommercialProposalRow {
+  cardId: string;
+  occurredAt: Date;
+  toStageType?: string | null;
+}
+
+/** Reaberturas e Cancelamentos agrupados por tipo e data; `count` é o tamanho do grupo (padrão 1). */
+export interface CommercialReversalRow {
+  type: 'REOPENED' | 'CANCELLED';
+  occurredAt: Date;
+  count?: number;
+}
+
+export interface CommercialAggregateRows {
+  closings: readonly CommercialClosingRow[];
+  losses: readonly CommercialLossRow[];
+  proposals: readonly CommercialProposalRow[];
+  reversals: readonly CommercialReversalRow[];
+  /** Cards em Etapa RP agora (foto atual, sem período). */
   proposalsOpenNow: number;
 }
 
-/** Indicadores comerciais usam eventos imutáveis e a etapa atual; nunca leem valores monetários. */
-export function calculateCommercialMetrics(input: {
-  events: readonly CommercialEventFact[];
-  cards: readonly CommercialCurrentCardFact[];
-  period: PeriodWindow;
-}): CommercialMetrics {
-  const byCard = new Map<string, CommercialEventFact[]>();
-  for (const event of input.events) {
-    const events = byCard.get(event.cardId) ?? [];
-    events.push(event);
-    byCard.set(event.cardId, events);
+export interface CommercialMetrics {
+  /** Ganho_Vigente com Primeiro_Fechamento no período, uma vez por Card. */
+  wins: number;
+  /** Reaberturas na data do evento (tipo separado de cancelamentos). */
+  reopened: number;
+  /** Cancelamentos comerciais na data do evento. */
+  cancelled: number;
+  /** Em PERDIDO agora, com o evento de perda mais recente no período. */
+  lost: number;
+  /** Primeira conclusão da RP no período, exceto saída para PERDIDO. */
+  proposalsCompleted: number;
+  /** Foto atual: Cards na RP agora. */
+  proposalsOpenNow: number;
+}
+
+/** Nome usado no design (`CommercialCounts`). */
+export type CommercialCounts = CommercialMetrics;
+
+const LOST_STAGE_TYPE = 'PERDIDO';
+
+/** Conta Cards cuja data escolhida (a mais antiga ou a mais recente) cai no período. */
+function countCardsByPick(
+  rows: readonly { cardId: string; occurredAt: Date }[],
+  pick: 'earliest' | 'latest',
+  period: PeriodWindow,
+): number {
+  const chosen = new Map<string, number>();
+  for (const row of rows) {
+    const t = row.occurredAt.getTime();
+    const current = chosen.get(row.cardId);
+    if (current === undefined || (pick === 'earliest' ? t < current : t > current)) chosen.set(row.cardId, t);
   }
-  const current = new Map(input.cards.map((card) => [card.id, card]));
-  const wins = [...current.values()].filter((card) => {
-    if (card.stageType !== 'GANHO' || card.cancelledAt) return false;
-    const closes = (byCard.get(card.id) ?? []).filter((event) => event.type === 'CLOSED_WON').sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime());
-    return closes.length > 0 && inWindow(closes[0].occurredAt, input.period);
-  }).length;
-  const lost = [...current.values()].filter((card) => {
-    if (card.stageType !== 'PERDIDO') return false;
-    const losses = (byCard.get(card.id) ?? []).filter((event) => event.type === 'LOST').sort((a, b) => b.occurredAt.getTime() - a.occurredAt.getTime());
-    return losses.length > 0 && inWindow(losses[0].occurredAt, input.period);
-  }).length;
-  const firstPerCard = (type: string) => {
-    let count = 0;
-    for (const events of byCard.values()) {
-      const first = events.filter((event) => event.type === type).sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime())[0];
-      if (first && inWindow(first.occurredAt, input.period)) count++;
-    }
-    return count;
-  };
-  const inPeriod = (type: string) => input.events.filter((event) => event.type === type && inWindow(event.occurredAt, input.period)).length;
+  let count = 0;
+  for (const t of chosen.values()) if (inWindow(new Date(t), period)) count++;
+  return count;
+}
+
+export function calculateCommercialMetrics(input: { rows: CommercialAggregateRows; period: PeriodWindow }): CommercialMetrics {
+  const { rows, period } = input;
+  let reopened = 0;
+  let cancelled = 0;
+  for (const row of rows.reversals) {
+    if (!inWindow(row.occurredAt, period)) continue;
+    const n = row.count ?? 1;
+    if (row.type === 'REOPENED') reopened += n;
+    else if (row.type === 'CANCELLED') cancelled += n;
+  }
   return {
-    wins,
-    reopened: inPeriod('REOPENED'),
-    cancelled: inPeriod('CANCELLED'),
-    lost,
-    proposalsCompleted: firstPerCard('RP_CONCLUDED'),
-    proposalsOpenNow: [...current.values()].filter((card) => card.stageType === 'RP').length,
+    // Fechar de novo depois de reabrir não duplica: vale o fechamento mais antigo do Card.
+    wins: countCardsByPick(rows.closings, 'earliest', period),
+    reopened,
+    cancelled,
+    // Perdido de novo depois de reabrir: vale a perda mais recente.
+    lost: countCardsByPick(rows.losses, 'latest', period),
+    // A saída da RP para PERDIDO não é proposta concluída.
+    proposalsCompleted: countCardsByPick(
+      rows.proposals.filter((row) => row.toStageType !== LOST_STAGE_TYPE),
+      'earliest',
+      period,
+    ),
+    proposalsOpenNow: rows.proposalsOpenNow,
   };
 }

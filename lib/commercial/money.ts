@@ -56,5 +56,6 @@ export function percentageChangeBasisPoints(original: string, current: string): 
   if (before === null || after === null || before === 0n) return null;
   const delta = after - before;
   const absoluteDelta = delta < 0n ? -delta : delta;
-  return (absoluteDelta * 10_000n + before / 2n) / before;
+  const base = before < 0n ? -before : before;
+  return (absoluteDelta * 10_000n + base / 2n) / base;
 }

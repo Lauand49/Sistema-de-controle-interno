@@ -1,15 +1,19 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { withAuth, withUnitOrg, assert, notFound, badRequest, ApiError } from '@/lib/api';
-import { canEditUnit, canViewUnit } from '@/lib/permissions';
+import { canAttachCardDocument, canViewUnit } from '@/lib/permissions';
 import { COMMERCIAL_CONFIG } from '@/lib/commercial/config';
 import { canAttachProposal, contentDisposition, detectAttachmentType, attachmentSizeAllowed, sanitizePdfFileName } from '@/lib/card-attachment';
+import { isGainCurrent } from '@/lib/commercial/gain';
 import { loadCommercialCard } from '@/lib/commercial/repository';
+import { canDeleteProposalVersion, nextAttachmentVersion } from '@/lib/commercial/engine';
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 type Params = { id: string; purpose: string };
 
 export const GET = withAuth<Params>(async (request, { params, actor }) => {
-  if (params.purpose !== 'PROPOSTA') throw notFound('Finalidade de anexo desconhecida.');
+  if (params.purpose !== 'PROPOSTA') throw new ApiError(400, 'Finalidade de anexo desconhecida. Só o PDF da proposta (PROPOSTA) usa esta rota; o documento do diagnóstico é anexado à reunião.', { code: 'UNKNOWN_ATTACHMENT_PURPOSE' });
   const card = await loadCommercialCard(prisma, params.id);
   const code = card.phase.pipe.unit.code;
   assert(canViewUnit(await withUnitOrg(actor, [code]), code), 'Você não tem acesso a este Card.');
@@ -27,28 +31,27 @@ export const GET = withAuth<Params>(async (request, { params, actor }) => {
   return new NextResponse(new Uint8Array(selected.data), { headers: { 'Content-Type': selected.mimeType, 'Content-Length': String(selected.sizeBytes), 'Content-Disposition': contentDisposition(selected.fileName, url.searchParams.get('download') === '1'), 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox", 'Cache-Control': 'private, no-store' } });
 });
 export const POST = withAuth<Params>(async (request, { params, actor }) => {
-  if (params.purpose !== 'PROPOSTA') throw notFound('Finalidade de anexo desconhecida.');
+  if (params.purpose !== 'PROPOSTA') throw new ApiError(400, 'Finalidade de anexo desconhecida. Só o PDF da proposta (PROPOSTA) usa esta rota; o documento do diagnóstico é anexado à reunião.', { code: 'UNKNOWN_ATTACHMENT_PURPOSE' });
   const card = await loadCommercialCard(prisma, params.id);
   const code = card.phase.pipe.unit.code;
-  assert(canEditUnit(await withUnitOrg(actor, [code]), code), 'Você não pode alterar este Card.');
-  const gainCurrent = card.phase.stageType === 'GANHO' && !card.cancelledAt && card.commercialEvents.some((event) => event.type === 'CLOSED_WON');
+  assert(canAttachCardDocument(await withUnitOrg(actor, [code]), code), 'Você não pode alterar este Card.');
+  const gainCurrent = isGainCurrent({ stageType: card.phase.stageType, cancelledAt: card.cancelledAt, eventTypes: card.commercialEvents.map((event) => event.type) });
   if (!canAttachProposal(card.phase.stageType, card.phase.name, gainCurrent)) throw badRequest('O PDF da proposta só pode ser anexado enquanto a RP está aberta ou há um ganho vigente.');
-  if (Number(request.headers.get('content-length') ?? 0) > COMMERCIAL_CONFIG.attachments.maxFileBytes + 64 * 1024) throw new ApiError(413, 'Arquivo muito grande. O limite é de 10 MB.');
+  if (Number(request.headers.get('content-length') ?? 0) > COMMERCIAL_CONFIG.attachments.maxFileBytes + 64 * 1024) throw new ApiError(413, 'Arquivo muito grande. O limite é de 10 MB.', { code: 'FILE_TOO_LARGE' });
   let form: FormData;
   try { form = await request.formData(); } catch { throw badRequest('Envie um formulário multipart com o campo "file".'); }
   const file = form.get('file');
   if (!(file instanceof File)) throw badRequest('Selecione um arquivo PDF.');
   const bytes = new Uint8Array(await file.arrayBuffer());
   const detected = detectAttachmentType(bytes);
-  if (!attachmentSizeAllowed(bytes)) throw new ApiError(413, 'Arquivo vazio ou maior que 10 MB.');
-  if (!detected || detected.mimeType !== 'application/pdf') throw new ApiError(415, 'O arquivo precisa ser um PDF válido.');
+  if (!attachmentSizeAllowed(bytes)) throw new ApiError(413, 'Arquivo vazio ou maior que 10 MB.', { code: 'FILE_TOO_LARGE' });
+  if (!detected || detected.mimeType !== 'application/pdf') throw new ApiError(415, 'O arquivo precisa ser um PDF válido.', { code: 'UNSUPPORTED_FILE_TYPE' });
   const saved = await prisma.$transaction(async (tx) => {
-    const [count, latest] = await Promise.all([
-      tx.cardDocumentAttachment.count({ where: { cardId: card.id, purpose: 'PROPOSTA' } }),
-      tx.cardDocumentAttachment.findFirst({ where: { cardId: card.id, purpose: 'PROPOSTA' }, orderBy: { version: 'desc' }, select: { version: true } }),
-    ]);
-    if (count >= COMMERCIAL_CONFIG.attachments.maxProposalVersions) throw new ApiError(409, 'O Card já atingiu o limite de 20 versões do PDF da proposta.');
-    const created = await tx.cardDocumentAttachment.create({ data: { cardId: card.id, purpose: 'PROPOSTA', version: (latest?.version ?? 0) + 1, fileName: sanitizePdfFileName(file.name), mimeType: detected.mimeType, sizeBytes: bytes.byteLength, data: Buffer.from(bytes), uploadedById: actor.id } });
+    // R6.7, R6.12, D-47: numeração e limite vêm da função pura; só `CardDocumentAttachment` entra (o legado nunca é lido).
+    const rows = await tx.cardDocumentAttachment.findMany({ where: { cardId: card.id, purpose: 'PROPOSTA' }, select: { version: true } });
+    const next = nextAttachmentVersion(rows);
+    if (!next.ok) throw new ApiError(422, next.message, { code: next.code });
+    const created = await tx.cardDocumentAttachment.create({ data: { cardId: card.id, purpose: 'PROPOSTA', version: next.version, fileName: sanitizePdfFileName(file.name), mimeType: detected.mimeType, sizeBytes: bytes.byteLength, data: Buffer.from(bytes), uploadedById: actor.id } });
     await tx.cardActivity.create({ data: { cardId: card.id, userId: actor.id, type: 'COMMENT', description: `Versão ${created.version} do PDF da proposta anexada: ${created.fileName}.`, metadata: JSON.stringify({ purpose: 'PROPOSTA', version: created.version, fileName: created.fileName, sizeBytes: bytes.byteLength }) } });
     return created;
   });
@@ -56,9 +59,11 @@ export const POST = withAuth<Params>(async (request, { params, actor }) => {
 });
 
 export const DELETE = withAuth<Params>(async (_request, { params, actor }) => {
-  if (params.purpose !== 'PROPOSTA') throw notFound('Finalidade de anexo desconhecida.');
+  if (params.purpose !== 'PROPOSTA') throw new ApiError(400, 'Finalidade de anexo desconhecida. Só o PDF da proposta (PROPOSTA) usa esta rota; o documento do diagnóstico é anexado à reunião.', { code: 'UNKNOWN_ATTACHMENT_PURPOSE' });
   const card = await loadCommercialCard(prisma, params.id);
   const code = card.phase.pipe.unit.code;
-  assert(canEditUnit(await withUnitOrg(actor, [code]), code), 'Você não pode alterar este Card.');
-  throw new ApiError(409, 'Versões da proposta são preservadas no histórico. Anexe uma nova versão para corrigir o PDF.');
+  assert(canAttachCardDocument(await withUnitOrg(actor, [code]), code), 'Você não pode alterar este Card.');
+  // R6.7, R6.9: nenhuma versão é excluída; a mensagem varia com o ganho vigente.
+  const decision = canDeleteProposalVersion({ stageType: card.phase.stageType, cancelledAt: card.cancelledAt, eventTypes: card.commercialEvents.map((event) => event.type) });
+  throw new ApiError(409, decision.message, { code: decision.code });
 });

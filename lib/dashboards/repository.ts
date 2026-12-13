@@ -38,8 +38,8 @@ import {
 } from './metrics';
 import { dueDayKey, type MetricContext } from './period';
 import type { MemberCardGroupDTO, OverdueTaskDTO, PersonBrief, UnitType } from './types';
-import type { CommercialCurrentCardFact, CommercialEventFact } from './commercial-metrics';
-import { COMMERCIAL_CONFIG } from '@/lib/commercial/config';
+import type { CommercialAggregateRows } from './commercial-metrics';
+import { loadCommercialAggregates } from './commercial-repository';
 
 // ---------------------------------------------------------------------------
 // Interface
@@ -110,7 +110,8 @@ export interface DashboardRepository {
   memberLeadRows(targetId: string): Promise<CountRow[]>;
   usersBrief(ids: string[]): Promise<PersonBrief[]>;
   activePeople(): Promise<PersonWithProfile[]>;
-  commercialFacts?(): Promise<{ events: CommercialEventFact[]; cards: CommercialCurrentCardFact[] }>;
+  /** Linhas agregadas dos indicadores comerciais da unidade de vendas (Req. 15). */
+  commercialAggregates?(): Promise<CommercialAggregateRows>;
 }
 
 // ---------------------------------------------------------------------------
@@ -286,10 +287,14 @@ export function prismaDashboardRepository(db: PrismaClient): DashboardRepository
     async memberCardPhases(targetId, scope) {
       const codes = scopeUnitCodes(scope);
       if (codes !== null && codes.length === 0) return [];
-      const where: Prisma.CardWhereInput =
+      const base: Prisma.CardWhereInput =
         codes === null
           ? { assigneeId: targetId }
           : { assigneeId: targetId, phase: { pipe: { unit: { code: { in: codes } } } } };
+      // Card cancelado fica em GANHO mas não conta na Etapa de GANHO (D-35, Req. 15.7).
+      const where: Prisma.CardWhereInput = {
+        AND: [base, { OR: [{ phase: { stageType: { not: 'GANHO' } } }, { cancelledAt: null }] }],
+      };
       const rows = await db.card.groupBy({ by: ['phaseId'], where, _count: { _all: true } });
       if (rows.length === 0) return [];
 
@@ -404,22 +409,8 @@ export function prismaDashboardRepository(db: PrismaClient): DashboardRepository
       return users.map(toPerson);
     },
 
-    async commercialFacts() {
-      const code = COMMERCIAL_CONFIG.salesUnitCode;
-      const [events, cards] = await Promise.all([
-        db.commercialEvent.findMany({
-          where: { card: { phase: { pipe: { unit: { code } } } } },
-          select: { cardId: true, type: true, occurredAt: true },
-        }),
-        db.card.findMany({
-          where: { phase: { pipe: { unit: { code } } } },
-          select: { id: true, cancelledAt: true, phase: { select: { stageType: true } } },
-        }),
-      ]);
-      return {
-        events: events.map((event) => ({ cardId: event.cardId, type: event.type, occurredAt: event.occurredAt })),
-        cards: cards.map((card) => ({ id: card.id, stageType: card.phase.stageType, cancelledAt: card.cancelledAt })),
-      };
+    commercialAggregates() {
+      return loadCommercialAggregates(db);
     },
   };
 }

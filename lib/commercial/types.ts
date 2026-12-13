@@ -59,6 +59,8 @@ export interface ProjectPlanDTO {
 
 export interface MeetingDTO {
   id: string;
+  /** D-71: reunião de uma negociação já encerrada (antes do último Fechamento ou Reabertura); só pode ser ocultada. */
+  roundEnded?: boolean;
   type: MeetingType;
   scheduledAt: string | null;
   heldAt: string | null;
@@ -78,7 +80,11 @@ export interface CardCommercialDTO {
   plan: ProjectPlanDTO | null;
   cancelled: boolean;
   legacyWon: boolean;
+  /** Ganho vigente (CLOSED_WON, não cancelado, ainda em Etapa de ganho); calculado no servidor. */
+  wonActive: boolean;
   proposalVersions: { version: number; fileName: string; uploadedAt: string }[];
+  /** `finalPrice` (2 casas) da precificação vinculada ao Card; null se não houver (R8.10, só informativo). */
+  pricingFinalPrice: string | null;
 }
 
 export interface PlanDraftSuggestionDTO {

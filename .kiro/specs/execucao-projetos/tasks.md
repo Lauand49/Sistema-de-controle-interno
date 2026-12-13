@@ -254,7 +254,7 @@ Convenções:
   - [x] 7.3 Criar as rotas de plano, sugestões de prazo e pendências
     - `PATCH /api/projects/[id]/plan`; `POST` de sugestão de prazo por etapa e geral; `PATCH` para aprovar/recusar; `POST` e `PATCH .../end` de pendência do cliente (`canHandleClientPendency`)
     - _Requirements: 2.6, 2.7, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.10, 3.12, 3.14_
-  - [ ] 7.4 Criar as rotas de conclusão e cancelamento do projeto
+  - [x] 7.4 Criar as rotas de conclusão e cancelamento do projeto
     - `POST /api/projects/[id]/complete` e `/cancel` (somente `isProjectDirector`; 422 quando há etapa pendente ou o projeto já está concluído)
     - _Requirements: 6.1, 6.2, 6.3, 6.5, 6.6, 6.7_
   - [ ] 7.5 Estender a matriz de acesso às rotas de projeto

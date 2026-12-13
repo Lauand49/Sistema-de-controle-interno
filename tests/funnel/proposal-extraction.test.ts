@@ -4,6 +4,7 @@ import {
   applyProposalSuggestions,
   buildProposalPrompt,
   extractProposalFromPdf,
+  matchPlanUnits,
   moneyToStored,
   parseProposalResponse,
   strictIsoDate,
@@ -169,5 +170,41 @@ describe('applyProposalSuggestions', () => {
     expect(r.hints.f2.text).toMatch(/Data de envio não está explícita/);
     expect(r.hints.f3.text).toMatch(/30 dias/);
     expect(r.hints.f4.text).toMatch(/baixa segurança/);
+  });
+});
+
+/**
+ * 7.14 (R8.5, R8.9, R8.13, R8.14): um único bloco de integração do caminho completo (extractProposalFromPdf →
+ * matchPlanUnits). Os casos unitários de matchPlanUnits e do esquema de `unidadesPlano` ficam em
+ * `tests/commercial/proposal-plan-suggestion.test.ts` (não repetidos aqui).
+ */
+describe('sugestão de plano: do PDF à lista de unidades existentes', () => {
+  const UNIDADES = [
+    { code: 'DADOS', name: 'Dados e Inteligência' },
+    { code: 'DESIGN', name: 'Design e Concepção' },
+  ];
+  const extrair = (bruta: string) => extractProposalFromPdf(PDF, { client: { generate: vi.fn(), generateFromPdf: async () => bruta }, usage: gate(), limit: 10, now });
+  it('sugere só unidades existentes, sem prazo nem tamanho de equipe; o resto fica em branco', async () => {
+    const r = await extrair(ok({
+      valorProposto: null,
+      incertos: ['escopo'],
+      escopo: 'trecho duvidoso',
+      unidadesPlano: [
+        { nome: 'Design', ordem: 1, evidencia: 'Design inicia.', prazo: '2027-06-30', pessoas: 4 },
+        { nome: 'Setor Fantasma', ordem: 2, evidencia: 'Fantasma entrega.' },
+        { nome: 'ado', ordem: 3, evidencia: 'pedaço de palavra' },
+      ],
+    }));
+    expect(r.status).toBe('ok');
+    if (r.status !== 'ok') return;
+    expect(r.extraction.suggestions.valor).toEqual({ value: null, status: 'NOT_FOUND' });
+    expect(r.extraction.suggestions.escopo.status).toBe('REVIEW');
+    const sugeridas = matchPlanUnits(r.extraction.planUnits, UNIDADES);
+    expect(sugeridas).toEqual([{ unitCode: 'DESIGN', unitName: 'Design e Concepção', order: 1, evidence: 'Design inicia.' }]);
+    expect(JSON.stringify(sugeridas)).not.toMatch(/prazo|pessoas|dueDate|plannedSize|2027/);
+  });
+  it('resposta com unidade fora do esquema é recusada como um todo (indisponível, sem sugestão parcial)', async () => {
+    const r = await extrair(ok({ valorProposto: 100, unidadesPlano: [{ nome: 'Design', ordem: 1 }] }));
+    expect(r).toMatchObject({ status: 'unavailable', reason: 'ERRO' });
   });
 });

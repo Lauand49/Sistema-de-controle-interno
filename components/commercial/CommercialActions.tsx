@@ -1,71 +1,53 @@
 'use client';
-
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { RotateCcw, Ban, History, PencilLine } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { Input, Select, Textarea } from '@/components/ui/Input';
-import { Modal } from '@/components/ui/Modal';
 import type { Phase } from '@/types';
-import { normalizeMoneyInput } from '@/lib/commercial/money';
+import { PricingDivergenceNotice } from '@/components/commercial/PricingDivergenceNotice';
+import { ValueComparison } from '@/components/commercial/ValueComparison';
+import { CommercialHistory } from '@/components/commercial/CommercialHistory';
+import { ReversalModals } from '@/components/commercial/ReversalModals';
+import { ValueAdjustmentModal } from '@/components/commercial/ValueAdjustmentModal';
+import { CommercialDataBoundary, useCommercialData } from '@/components/commercial/commercial-data';
 
-type EventRow = { id: string; type: string; occurredAt: string; actorName: string; fromPhase: string | null; toPhase: string | null; valueBefore: string | null; valueAfter: string | null; justification: string | null };
-type CommercialData = { events: EventRow[]; valueHistory: { original: { value: string } | null; current: string | null; entries: EventRow[] }; cancelled: boolean; legacyWon: boolean };
+interface CommercialActionsProps { cardId: string; phases: Phase[]; stageType?: string; canEdit: boolean; onChanged: () => void }
 
-const money = (value: string | null) => value === null ? '—' : new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value));
-const eventName: Record<string, string> = { RP_CONCLUDED: 'Proposta concluída', CLOSED_WON: 'Fechamento comercial', REOPENED: 'Reabertura', CANCELLED: 'Cancelamento comercial', LOST: 'Perda', VALUE_ADJUSTED: 'Valor ajustado', PLAN_CONFIRMED: 'Plano confirmado', MEETING_HIDDEN: 'Reunião ocultada' };
+/**
+ * Histórico comercial e ações de fechamento (Ajustar valor, Reabrir, Cancelar). Lê os dados do recurso compartilhado
+ * do Card (uma consulta por Card) e o recarrega depois de cada ação. Enquanto os dados não chegam não oferece ação alguma.
+ */
+export function CommercialActions(props: CommercialActionsProps) {
+  return <CommercialDataBoundary cardId={props.cardId}><CommercialActionsContent {...props} /></CommercialDataBoundary>;
+}
 
-export function CommercialActions({ cardId, phases, stageType, canEdit, onChanged }: { cardId: string; phases: Phase[]; stageType?: string; canEdit: boolean; onChanged: () => void }) {
-  const [data, setData] = useState<CommercialData | null>(null);
-  const [dialog, setDialog] = useState<'reopen' | 'cancel' | 'adjust' | null>(null);
-  const [targetPhaseId, setTargetPhaseId] = useState('');
-  const [justification, setJustification] = useState('');
-  const [newValue, setNewValue] = useState('');
-  const [error, setError] = useState('');
-  const [saving, setSaving] = useState(false);
-  const load = async () => {
-    const response = await fetch(`/api/cards/${cardId}/commercial`, { cache: 'no-store' });
-    if (response.ok) setData(await response.json());
-  };
-  useEffect(() => { void load(); }, [cardId]);
-  const hasClose = data?.events.some((event) => event.type === 'CLOSED_WON');
-  const targets = phases.filter((phase) => !phase.isFinal && phase.stageType !== 'GANHO' && phase.stageType !== 'PERDIDO');
-  const submit = async () => {
-    setSaving(true); setError('');
-    try {
-      const path = dialog === 'reopen' ? 'reopen' : dialog === 'cancel' ? 'cancel' : 'value-adjustment';
-      const normalizedValue = dialog === 'adjust' ? normalizeMoneyInput(newValue) : null;
-      if (dialog === 'adjust' && (!normalizedValue || Number(normalizedValue) <= 0)) throw new Error('Informe um valor em reais válido, como 1.234,56.');
-      const body = dialog === 'reopen' ? { targetPhaseId, justification } : dialog === 'adjust' ? { value: normalizedValue, justification } : { justification };
-      const response = await fetch(`/api/cards/${cardId}/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error ?? result.message ?? 'Não foi possível salvar a ação comercial.');
-      setDialog(null); setJustification(''); setNewValue(''); await load(); onChanged();
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Não foi possível salvar a ação comercial.'); }
-    finally { setSaving(false); }
-  };
-  const open = (next: typeof dialog) => { setError(''); setJustification(''); setDialog(next); };
-  if (!data || (!data.events.length && stageType !== 'GANHO')) return null;
+function CommercialActionsContent({ cardId, phases, stageType, canEdit, onChanged }: CommercialActionsProps) {
+  const { status, data, error, refetch } = useCommercialData();
+  const [dialog, setDialog] = useState<'reopen' | 'cancel' | null>(null);
+  const [adjusting, setAdjusting] = useState(false);
+  if (status === 'loading') return <p role="status" className="border-t border-border pt-5 text-xs text-fg-muted">Carregando histórico comercial…</p>;
+  if (!data) return (
+    <section className="space-y-2 border-t border-border pt-5" aria-label="Histórico comercial">
+      <p role="alert" className="text-sm text-danger-soft">{error ?? 'Não foi possível carregar o histórico comercial do Card.'}</p>
+      <Button size="sm" variant="secondary" onClick={() => void refetch()}>Tentar novamente</Button>
+    </section>
+  );
+  const hasClose = data.events.some((event) => event.type === 'CLOSED_WON');
+  if (!data.events.length && stageType !== 'GANHO') return null;
+  // Só o ganho vigente (fechamento registrado, em GANHO) oferece ações; Card legado em Ganho e Card fora de GANHO só mostram o histórico.
+  const canAct = canEdit && hasClose && stageType === 'GANHO' && !data.legacyWon;
+  const done = async () => { setDialog(null); setAdjusting(false); await refetch(); onChanged(); };
   return <section className="space-y-3 border-t border-border pt-5" aria-label="Histórico comercial">
-    <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-fg-muted"><History className="h-4 w-4" aria-hidden="true"/>Histórico comercial</h3>{data.cancelled && <span className="rounded-full bg-warning-subtle px-2 py-1 text-xs text-warning-soft">Cancelado</span>}</div>
-    {data.valueHistory.original && <p className="text-xs text-fg-muted">Valor original da proposta: <strong className="text-fg">{money(data.valueHistory.original.value)}</strong> · valor final atual: <strong className="text-fg">{money(data.valueHistory.current)}</strong></p>}
-    <ol className="max-h-56 space-y-2 overflow-y-auto">{data.events.map((event) => <li key={event.id} className="rounded-control border border-border bg-surface-sunken/30 p-3 text-xs">
-      <div className="flex flex-wrap justify-between gap-2"><strong className="text-fg">{eventName[event.type] ?? event.type}</strong><time className="text-fg-muted">{new Date(event.occurredAt).toLocaleString('pt-BR')}</time></div>
-      <p className="mt-1 text-fg-muted">{event.actorName}{event.fromPhase || event.toPhase ? ` · ${event.fromPhase ?? '—'} → ${event.toPhase ?? '—'}` : ''}</p>
-      {(event.valueBefore || event.valueAfter) && <p className="mt-1 text-fg-muted">{money(event.valueBefore)} → {money(event.valueAfter)}</p>}
-      {event.justification && <p className="mt-1 text-fg-muted">Justificativa: {event.justification}</p>}
-    </li>)}</ol>
-    {canEdit && hasClose && stageType === 'GANHO' && <div className="flex flex-wrap gap-2">
-      {!data.cancelled && <Button size="sm" variant="secondary" icon={PencilLine} onClick={() => open('adjust')}>Ajustar valor</Button>}
-      <Button size="sm" variant="secondary" icon={RotateCcw} onClick={() => open('reopen')}>{data.cancelled ? 'Reabrir cancelamento' : 'Reabrir'}</Button>
-      {!data.cancelled && <Button size="sm" variant="danger-ghost" icon={Ban} onClick={() => open('cancel')}>Cancelar fechamento</Button>}
+    <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-fg-muted"><History className="h-4 w-4" aria-hidden="true" />Histórico comercial</h3></div>
+    {error && <p role="alert" className="text-xs text-danger-soft">{error} Os dados exibidos podem estar desatualizados. <button type="button" className="font-medium underline" onClick={() => void refetch()}>Tentar novamente</button></p>}
+    {data.valueHistory.original && <ValueComparison original={data.valueHistory.original.value} final={data.valueHistory.current} />}
+    {data.valueHistory.original && <PricingDivergenceNotice confirmedValue={data.valueHistory.original.value} pricingFinalPrice={data.pricingFinalPrice} />}
+    <CommercialHistory events={data.events} cancelled={data.cancelled} legacyWon={data.legacyWon} />
+    {canAct && <div className="flex flex-wrap gap-2">
+      {!data.cancelled && <Button size="sm" variant="secondary" icon={PencilLine} onClick={() => setAdjusting(true)}>Ajustar valor</Button>}
+      <Button size="sm" variant="secondary" icon={RotateCcw} onClick={() => setDialog('reopen')}>{data.cancelled ? 'Reabrir cancelamento' : 'Reabrir'}</Button>
+      {!data.cancelled && <Button size="sm" variant="danger-ghost" icon={Ban} onClick={() => setDialog('cancel')}>Cancelar fechamento</Button>}
     </div>}
-    {dialog && <Modal title={dialog === 'reopen' ? 'Reabrir o Card' : dialog === 'cancel' ? 'Cancelar fechamento comercial' : 'Ajustar valor negociado'} onClose={() => !saving && setDialog(null)} closeOnBackdrop={false} footer={<><Button variant="ghost" onClick={() => setDialog(null)} disabled={saving}>Voltar</Button><Button variant={dialog === 'cancel' ? 'danger' : 'primary'} loading={saving} onClick={() => void submit()}>{dialog === 'reopen' ? 'Reabrir Card' : dialog === 'cancel' ? 'Confirmar cancelamento' : 'Salvar ajuste'}</Button></>}>
-      <div className="space-y-4">
-        {dialog === 'reopen' && <label className="block space-y-1 text-sm text-fg">Etapa para reabrir<Select value={targetPhaseId} onChange={(event) => setTargetPhaseId(event.target.value)}><option value="">Selecione</option>{targets.map((phase) => <option key={phase.id} value={phase.id}>{phase.name}</option>)}</Select></label>}
-        {dialog === 'adjust' && <label className="block space-y-1 text-sm text-fg">Novo valor em reais (ex.: 1.234,56)<Input inputMode="decimal" value={newValue} onChange={(event) => setNewValue(event.target.value)} placeholder="R$ 0,00"/></label>}
-        <label className="block space-y-1 text-sm text-fg">Justificativa obrigatória<Textarea value={justification} onChange={(event) => setJustification(event.target.value)} maxLength={1000} /></label>
-        {error && <p role="alert" className="rounded-control border border-danger/40 bg-danger-subtle p-3 text-sm text-danger-soft">{error}{error.includes('execução') ? ' Cancele a execução na tela do projeto.' : ''}</p>}
-      </div>
-    </Modal>}
+    {adjusting && <ValueAdjustmentModal cardId={cardId} onClose={() => setAdjusting(false)} onSaved={done} />}
+    {dialog && <ReversalModals mode={dialog} cardId={cardId} phases={phases} stageType={stageType} unitCode={data.unitCode} canClassify={data.canClassify} onClose={() => setDialog(null)} onDone={done} />}
   </section>;
 }

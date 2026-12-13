@@ -13,6 +13,7 @@
 import { z } from 'zod';
 import { monthKey, type UsageGate } from './leads/usage';
 import type { GeminiClient, SetTimer } from './leads/ai';
+import { detectSuggestionConflict, type SuggestionConflict } from './commercial/value-divergence';
 
 /** Chaves lógicas das sugestões e os nomes de campo (e equivalentes) do funil que as recebem. */
 export const PROPOSAL_SUGGESTION_FIELDS = {
@@ -257,10 +258,41 @@ export interface PlanUnitSuggestion {
   order: number;
   evidence: string;
 }
+const normalizeUnitText = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g, ' ').trim();
+
+/**
+ * Rascunho do Plano_do_Projeto sugerido pela IA (D-43, Req. 8.13/8.16): associa cada nome extraído do PDF a uma Unidade
+ * EXISTENTE e descarta o que não tem correspondência única. A lista de unidades fica no servidor e nunca vai à IA.
+ * Só unidade, ordem e evidência saem daqui: a IA não sugere prazo nem quantidade de pessoas.
+ * Correspondência: nome ou código idêntico, ou nome de unidade que contenha o nome citado como palavras inteiras
+ * (ex.: "Design" para "Design e Concepção"). Nome curto (< 3 letras), ambíguo ou repetido fica sem sugestão.
+ */
+export function matchPlanUnits(
+  candidates: readonly { name: string; order: number; evidence: string }[],
+  units: readonly { code: string; name: string }[],
+): PlanUnitSuggestion[] {
+  const seenUnitCodes = new Set<string>();
+  return candidates.flatMap((candidate) => {
+    const candidateName = normalizeUnitText(candidate.name);
+    if (candidateName.length < 3) return [];
+    const matches = units.filter((unit) => {
+      const name = normalizeUnitText(unit.name);
+      const code = normalizeUnitText(unit.code);
+      return name === candidateName || code === candidateName || (name.length > candidateName.length && ` ${name} `.includes(` ${candidateName} `));
+    });
+    if (matches.length !== 1 || seenUnitCodes.has(matches[0].code)) return [];
+    seenUnitCodes.add(matches[0].code);
+    return [{ unitCode: matches[0].code, unitName: matches[0].name, order: candidate.order, evidence: candidate.evidence }];
+  }).sort((a, b) => a.order - b.order);
+}
+
 export type ProposalExtractResponse =
-  | { status: 'ok'; suggestions: ProposalSuggestionItem[]; validityHint: string | null; planSuggestions: PlanUnitSuggestion[] }
+  | { status: 'ok'; suggestions: ProposalSuggestionItem[]; validityHint: string | null; planSuggestions: PlanUnitSuggestion[]; /** D-72: id da extração que comprova a origem das unidades sugeridas; null se não foi possível registrar. */ suggestionRef?: string | null }
   | { status: 'unavailable'; reason: string; message: string };
 
+/** Valor da proposta já digitado que difere do sugerido pelo PDF; fica pendente até a pessoa escolher. */
+export type ProposalValueConflict = SuggestionConflict & { fieldId: string };
+export const PROPOSAL_VALUE_SUGGESTION_HINT = 'Sugestão da IA a partir do PDF: confira antes de confirmar.';
 export type SuggestionHints = Record<string, { tone: 'review' | 'blank'; text: string }>;
 
 /**
@@ -271,12 +303,21 @@ export function applyProposalSuggestions(
   current: Record<string, string>,
   items: ProposalSuggestionItem[],
   validityHint: string | null = null,
-): { values: Record<string, string>; hints: SuggestionHints; found: number; total: number } {
+): { values: Record<string, string>; hints: SuggestionHints; found: number; total: number; valueConflict: ProposalValueConflict | null } {
   const values = { ...current };
   const hints: SuggestionHints = {};
   let found = 0;
+  let valueConflict: ProposalValueConflict | null = null;
   for (const it of items) {
     if (it.value !== null) {
+      // R8.10: valor já digitado e diferente do sugerido não é substituído; a pessoa escolhe.
+      if (it.key === 'valor') {
+        const conflict = detectSuggestionConflict(current[it.fieldId], it.value);
+        if (conflict) {
+          valueConflict = { fieldId: it.fieldId, ...conflict };
+          continue;
+        }
+      }
       values[it.fieldId] = it.value;
       found += 1;
       hints[it.fieldId] =
@@ -294,5 +335,5 @@ export function applyProposalSuggestions(
       };
     }
   }
-  return { values, hints, found, total: items.length };
+  return { values, hints, found, total: items.length, valueConflict };
 }

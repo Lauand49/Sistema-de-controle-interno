@@ -3,6 +3,7 @@
 import React from 'react';
 import { Field } from '@/types';
 import { AlertCircle, Sparkles } from 'lucide-react';
+import { MONEY_INPUT_HINT } from '@/lib/ui/format';
 import { CurrencyInput } from './CurrencyInput';
 import { DateInput, Input, Select, Textarea } from './Input';
 
@@ -65,7 +66,16 @@ export const DynamicField: React.FC<DynamicFieldProps> = ({
         <Input {...common} type="number" value={value || ''} onChange={(e) => onChange(e.target.value)} placeholder="0" />
       )}
       {field.type === 'CURRENCY' && (
-        <CurrencyInput {...common} value={value || ''} onChange={onChange} />
+        <>
+          <CurrencyInput
+            {...common}
+            warnAmbiguous
+            aria-describedby={[isMissing ? missingId : null, `${inputId}-hint`].filter(Boolean).join(' ')}
+            value={value || ''}
+            onChange={onChange}
+          />
+          <p id={`${inputId}-hint`} className="text-xs text-fg-muted">{MONEY_INPUT_HINT}</p>
+        </>
       )}
       {field.type === 'DATE' && <DateInput {...common} value={value || ''} onChange={(e) => onChange(e.target.value)} />}
       {field.type === 'SELECT' && (

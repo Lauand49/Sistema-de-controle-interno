@@ -1,6 +1,6 @@
 /** Regras puras de formato, finalidade e compatibilidade dos anexos de Cards. */
 
-import type { StageType } from '@/lib/stage-type';
+import { STAGE_NOT_CLASSIFIED_RP, type StageType } from '@/lib/stage-type';
 
 /** Limite do arquivo. Fica no banco (BYTEA), então mantemos modesto. */
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
@@ -20,11 +20,11 @@ export function detectAttachmentType(bytes: Uint8Array): DetectedAttachmentType 
     return { mimeType: 'image/jpeg', extension: '.jpg' };
   }
   if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 &&
-      bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a) {
+    bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a) {
     return { mimeType: 'image/png', extension: '.png' };
   }
   if (bytes.length >= 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
-      bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) {
+    bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) {
     return { mimeType: 'image/webp', extension: '.webp' };
   }
   return null;
@@ -43,6 +43,23 @@ export function canAttachProposal(stageType: StageType | undefined, phaseName: s
   if (gainCurrent) return true;
   if (!stageType || stageType === 'NAO_CLASSIFICADA') return isProposalPhaseName(phaseName);
   return stageType === 'RP';
+}
+
+export type ProposalExtractionDecision =
+  | { ok: true }
+  | { ok: false; code: typeof STAGE_NOT_CLASSIFIED_RP; status: 422 }
+  | { ok: false; code: 'STAGE_NOT_RP'; status: 400 };
+
+/**
+ * D-70 (R8.2, R8.15): a leitura do PDF por IA só vale em Etapa classificada como RP. Decide só pelo tipo, nunca pelo nome.
+ * Etapa sem classificação (`NAO_CLASSIFICADA`, `null` ou `undefined`), mesmo chamada "Proposta", recebe 422
+ * `STAGE_NOT_CLASSIFIED_RP`; outra Etapa classificada recebe 400. A rota aplica esta decisão antes de reservar cota e de
+ * gravar atividade. É exceção explícita a R1.3 e R7.8 (o anexo, ao contrário, segue `canAttachProposal`).
+ */
+export function canExtractProposal(stageType: string | null | undefined): ProposalExtractionDecision {
+  if (stageType === 'RP') return { ok: true };
+  if (!stageType || stageType === 'NAO_CLASSIFICADA') return { ok: false, code: STAGE_NOT_CLASSIFIED_RP, status: 422 };
+  return { ok: false, code: 'STAGE_NOT_RP', status: 400 };
 }
 
 export function canAttachDiagnosticDocument(input: {

@@ -1,0 +1,1157 @@
+{
+  "pbtResults": {
+    "8.3 Escrever property test: Contagens do painel não se sobrepõem": {
+      "status": "passed",
+      "lastRunTimestamp": 1796901271339
+    }
+  },
+  "executionHistory": {
+    "7.9 Ajustar `app/api/cards/[id]/route.ts` (PATCH e DELETE)": [
+      {
+        "executionId": "08992cc2-179e-4a2a-bcfd-8a9cf84a7a4e",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796560338749
+      },
+      {
+        "executionId": "d4adc74c-910e-4094-a1ea-0b1be3fe8aa8",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796562232053
+      },
+      {
+        "executionId": "b949f947-691c-4aa7-8d80-b516180e8a0f",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796563920530
+      },
+      {
+        "executionId": "d56755e2-5747-4106-bd43-67b7a63081bf",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796565176844
+      }
+    ],
+    "7.11 Ajustar a precificação `app/api/tools/pricing/route.ts`": [
+      {
+        "executionId": "08992cc2-179e-4a2a-bcfd-8a9cf84a7a4e",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796560339307
+      },
+      {
+        "executionId": "b949f947-691c-4aa7-8d80-b516180e8a0f",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796563920379
+      },
+      {
+        "executionId": "b949f947-691c-4aa7-8d80-b516180e8a0f",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796564170556
+      },
+      {
+        "executionId": "d56755e2-5747-4106-bd43-67b7a63081bf",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796564903223
+      },
+      {
+        "executionId": "5b2e91ac-59c6-495f-9c3b-5553796a877c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796565673395
+      },
+      {
+        "executionId": "38bd4fc2-2a7b-496c-8cc1-45fcee6ddec8",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796566123254
+      },
+      {
+        "executionId": "38bd4fc2-2a7b-496c-8cc1-45fcee6ddec8",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796566399753
+      }
+    ],
+    "7.12 Ajustar a criação de Card em `app/api/cards/route.ts` e verificar a conversão de lead": [
+      {
+        "executionId": "08992cc2-179e-4a2a-bcfd-8a9cf84a7a4e",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796560340346
+      },
+      {
+        "executionId": "d4adc74c-910e-4094-a1ea-0b1be3fe8aa8",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796562232105
+      },
+      {
+        "executionId": "d4adc74c-910e-4094-a1ea-0b1be3fe8aa8",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796562232172
+      },
+      {
+        "executionId": "c5604a1b-2857-45d5-91ca-54fc23a50036",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796562801475
+      },
+      {
+        "executionId": "b949f947-691c-4aa7-8d80-b516180e8a0f",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796564170933
+      },
+      {
+        "executionId": "38bd4fc2-2a7b-496c-8cc1-45fcee6ddec8",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796566123310
+      },
+      {
+        "executionId": "a375c682-61c4-489e-ace0-d8f3080d2be1",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796566572660
+      }
+    ],
+    "3.1 Reescrever `lib/funnel-gate.ts` por Tipo_de_Etapa": [
+      {
+        "executionId": "b949f947-691c-4aa7-8d80-b516180e8a0f",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796563920466
+      },
+      {
+        "executionId": "d56755e2-5747-4106-bd43-67b7a63081bf",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796564902191
+      },
+      {
+        "executionId": "d56755e2-5747-4106-bd43-67b7a63081bf",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796565175782
+      },
+      {
+        "executionId": "5b2e91ac-59c6-495f-9c3b-5553796a877c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796565673488
+      },
+      {
+        "executionId": "38bd4fc2-2a7b-496c-8cc1-45fcee6ddec8",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796566123204
+      },
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905065494
+      },
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905322843
+      },
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905549785
+      }
+    ],
+    "12.1 Rodar as verificações automáticas": [
+      {
+        "executionId": "27baa4e7-6078-4072-971d-cb2cb7f0403d",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796564701037
+      },
+      {
+        "executionId": "d56755e2-5747-4106-bd43-67b7a63081bf",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796564902151
+      },
+      {
+        "executionId": "d56755e2-5747-4106-bd43-67b7a63081bf",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796565117795
+      },
+      {
+        "executionId": "5b2e91ac-59c6-495f-9c3b-5553796a877c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796565673446
+      },
+      {
+        "executionId": "38bd4fc2-2a7b-496c-8cc1-45fcee6ddec8",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796566355293
+      },
+      {
+        "executionId": "a375c682-61c4-489e-ace0-d8f3080d2be1",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796566572721
+      },
+      {
+        "executionId": "a375c682-61c4-489e-ace0-d8f3080d2be1",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796567059227
+      },
+      {
+        "executionId": "fe8510da-be1b-4d43-9d1d-6352b042562c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796567442784
+      },
+      {
+        "executionId": "fe8510da-be1b-4d43-9d1d-6352b042562c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796569559079
+      },
+      {
+        "executionId": "7f3ae0e9-b4fb-44a2-9ce8-b0097b141ac5",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796900756085
+      }
+    ],
+    "9.3 Criar `components/commercial/ValueComparison.tsx` e `ValueAdjustmentModal.tsx`": [
+      {
+        "executionId": "38bd4fc2-2a7b-496c-8cc1-45fcee6ddec8",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796566401077
+      }
+    ],
+    "9.4 Criar `components/commercial/ReversalModals.tsx`": [
+      {
+        "executionId": "a375c682-61c4-489e-ace0-d8f3080d2be1",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796566572773
+      },
+      {
+        "executionId": "a375c682-61c4-489e-ace0-d8f3080d2be1",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796567202374
+      }
+    ],
+    "11.2 Atualizar `docs/HANDOFF.md`": [
+      {
+        "executionId": "a375c682-61c4-489e-ace0-d8f3080d2be1",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796566572841
+      },
+      {
+        "executionId": "fe8510da-be1b-4d43-9d1d-6352b042562c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796567442737
+      },
+      {
+        "executionId": "fe8510da-be1b-4d43-9d1d-6352b042562c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796569688774
+      },
+      {
+        "executionId": "7f3ae0e9-b4fb-44a2-9ce8-b0097b141ac5",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796900756051
+      },
+      {
+        "executionId": "ae2941ad-df79-450a-a801-3c89858b2957",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796902616284
+      },
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796903663465
+      },
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905633579
+      },
+      {
+        "executionId": "f96eb1ca-05dd-4185-b96c-7b10b5d7fe54",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796909891257
+      },
+      {
+        "executionId": "f96eb1ca-05dd-4185-b96c-7b10b5d7fe54",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796910859847
+      }
+    ],
+    "9.2 Criar `components/commercial/ProjectPlanEditor.tsx`": [
+      {
+        "executionId": "a375c682-61c4-489e-ace0-d8f3080d2be1",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796566683741
+      },
+      {
+        "executionId": "a375c682-61c4-489e-ace0-d8f3080d2be1",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796567201277
+      }
+    ],
+    "9.1 Acrescentar dica e formatação de valores em `lib/ui/format.ts`": [
+      {
+        "executionId": "a375c682-61c4-489e-ace0-d8f3080d2be1",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796566683877
+      },
+      {
+        "executionId": "a375c682-61c4-489e-ace0-d8f3080d2be1",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796567201156
+      }
+    ],
+    "9.5 Criar `components/commercial/CommercialHistory.tsx`": [
+      {
+        "executionId": "a375c682-61c4-489e-ace0-d8f3080d2be1",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796567203791
+      }
+    ],
+    "9.6 Criar `components/commercial/StageTypeClassifier.tsx`": [
+      {
+        "executionId": "a375c682-61c4-489e-ace0-d8f3080d2be1",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796567205024
+      }
+    ],
+    "9.7 Reescrever `components/modals/CardAttachmentSection.tsx` em dois blocos": [
+      {
+        "executionId": "a375c682-61c4-489e-ace0-d8f3080d2be1",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796567206375
+      }
+    ],
+    "9.10 Atualizar `components/kanban/KanbanBoard.tsx` e `KanbanCard.tsx`": [
+      {
+        "executionId": "a375c682-61c4-489e-ace0-d8f3080d2be1",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796567207719
+      }
+    ],
+    "9.11 Ligar o classificador de etapas à página do funil": [
+      {
+        "executionId": "a375c682-61c4-489e-ace0-d8f3080d2be1",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796567208727
+      }
+    ],
+    "9.13 Atualizar `tests/ui/card-attachment.test.tsx`": [
+      {
+        "executionId": "a375c682-61c4-489e-ace0-d8f3080d2be1",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796567210025
+      }
+    ],
+    "9.16 Escrever testes do Kanban em GANHO": [
+      {
+        "executionId": "a375c682-61c4-489e-ace0-d8f3080d2be1",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796567211444
+      }
+    ],
+    "9.17 Criar `components/commercial/CardMeetings.tsx`": [
+      {
+        "executionId": "a375c682-61c4-489e-ace0-d8f3080d2be1",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796567212728
+      }
+    ],
+    "9.18 Escrever testes do componente `CardMeetings`": [
+      {
+        "executionId": "a375c682-61c4-489e-ace0-d8f3080d2be1",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796567213623
+      }
+    ],
+    "5.1 `lib/permissions.ts`: funções das ações comerciais": [
+      {
+        "executionId": "fe8510da-be1b-4d43-9d1d-6352b042562c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796567442840
+      },
+      {
+        "executionId": "fe8510da-be1b-4d43-9d1d-6352b042562c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796569601518
+      }
+    ],
+    "7.15 Escrever testes de ACESSO das rotas de Card": [
+      {
+        "executionId": "fe8510da-be1b-4d43-9d1d-6352b042562c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796567663549
+      },
+      {
+        "executionId": "fe8510da-be1b-4d43-9d1d-6352b042562c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796569603836
+      }
+    ],
+    "9.9 Atualizar `components/modals/CardDetailModal.tsx`": [
+      {
+        "executionId": "fe8510da-be1b-4d43-9d1d-6352b042562c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796567664427
+      },
+      {
+        "executionId": "7f3ae0e9-b4fb-44a2-9ce8-b0097b141ac5",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796900756008
+      },
+      {
+        "executionId": "ae2941ad-df79-450a-a801-3c89858b2957",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796902582063
+      }
+    ],
+    "5.2 Escrever testes unitários das permissões comerciais": [
+      {
+        "executionId": "fe8510da-be1b-4d43-9d1d-6352b042562c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796569602535
+      }
+    ],
+    "5. Permissões": [
+      {
+        "executionId": "fe8510da-be1b-4d43-9d1d-6352b042562c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796569602560
+      }
+    ],
+    "7.16 Escrever testes de ACESSO das rotas de anexo e extração": [
+      {
+        "executionId": "fe8510da-be1b-4d43-9d1d-6352b042562c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796569605201
+      }
+    ],
+    "7.17 Escrever testes de ACESSO da rota do plano": [
+      {
+        "executionId": "fe8510da-be1b-4d43-9d1d-6352b042562c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796569606343
+      }
+    ],
+    "7.18 Escrever testes de ACESSO das rotas de valor e reversão": [
+      {
+        "executionId": "fe8510da-be1b-4d43-9d1d-6352b042562c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796569607589
+      }
+    ],
+    "7.19 Escrever testes de ACESSO da rota de classificação de etapa": [
+      {
+        "executionId": "fe8510da-be1b-4d43-9d1d-6352b042562c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796569608988
+      }
+    ],
+    "7.20 Escrever testes de ROTAS (erros) de Movimentação e Card": [
+      {
+        "executionId": "fe8510da-be1b-4d43-9d1d-6352b042562c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796569610018
+      }
+    ],
+    "7.21 Escrever testes de ROTAS (erros) de anexo e extração": [
+      {
+        "executionId": "fe8510da-be1b-4d43-9d1d-6352b042562c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796569611348
+      }
+    ],
+    "7.22 Escrever testes de ROTAS (erros) de plano, valor e reversão": [
+      {
+        "executionId": "fe8510da-be1b-4d43-9d1d-6352b042562c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796569612632
+      }
+    ],
+    "7.23 Escrever testes das rotas de criação de Card": [
+      {
+        "executionId": "fe8510da-be1b-4d43-9d1d-6352b042562c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796569613807
+      }
+    ],
+    "7.25 Escrever testes de ACESSO e de erros das rotas de reunião": [
+      {
+        "executionId": "fe8510da-be1b-4d43-9d1d-6352b042562c",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796569614869
+      }
+    ],
+    "1.1 Criar a branch e registrar a linha de base verde": [
+      {
+        "executionId": "7f3ae0e9-b4fb-44a2-9ce8-b0097b141ac5",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796900756125
+      }
+    ],
+    "7.27 Criar `app/api/cards/[id]/meetings/[meetingId]/document/route.ts`": [
+      {
+        "executionId": "7f3ae0e9-b4fb-44a2-9ce8-b0097b141ac5",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796900909050
+      }
+    ],
+    "8.1 Implementar `lib/dashboards/commercial-metrics.ts` (puro)": [
+      {
+        "executionId": "7f3ae0e9-b4fb-44a2-9ce8-b0097b141ac5",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796900918362
+      }
+    ],
+    "8. Painel de Negócios": [
+      {
+        "executionId": "7f3ae0e9-b4fb-44a2-9ce8-b0097b141ac5",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796901310795
+      }
+    ],
+    "7.1 Reescrever `app/api/cards/[id]/move/route.ts`": [
+      {
+        "executionId": "ae2941ad-df79-450a-a801-3c89858b2957",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796901601967
+      },
+      {
+        "executionId": "ae2941ad-df79-450a-a801-3c89858b2957",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796902755733
+      }
+    ],
+    "9.8 Estender `components/modals/PhaseTransitionModal.tsx`": [
+      {
+        "executionId": "ae2941ad-df79-450a-a801-3c89858b2957",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796901613272
+      },
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796903663415
+      },
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905109527
+      },
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905551085
+      }
+    ],
+    "7.2 Criar `app/api/cards/[id]/attachment/[purpose]/route.ts`": [
+      {
+        "executionId": "ae2941ad-df79-450a-a801-3c89858b2957",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796902577397
+      }
+    ],
+    "7.6 Criar `app/api/cards/[id]/value-adjustment/route.ts`": [
+      {
+        "executionId": "ae2941ad-df79-450a-a801-3c89858b2957",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796902578720
+      }
+    ],
+    "7.7 Criar `app/api/cards/[id]/reopen/route.ts` e `app/api/cards/[id]/cancel/route.ts`": [
+      {
+        "executionId": "ae2941ad-df79-450a-a801-3c89858b2957",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796902579718
+      }
+    ],
+    "7.26 Criar `app/api/cards/[id]/meetings/[meetingId]/hide/route.ts`": [
+      {
+        "executionId": "ae2941ad-df79-450a-a801-3c89858b2957",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796902581059
+      }
+    ],
+    "9.12 Escrever testes dos componentes novos": [
+      {
+        "executionId": "ae2941ad-df79-450a-a801-3c89858b2957",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796902583359
+      }
+    ],
+    "9.14 Atualizar `tests/ui/phase-transition-modal.test.tsx`": [
+      {
+        "executionId": "ae2941ad-df79-450a-a801-3c89858b2957",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796902584710
+      }
+    ],
+    "9.15 Atualizar `tests/ui/card-detail-modal.test.tsx`": [
+      {
+        "executionId": "ae2941ad-df79-450a-a801-3c89858b2957",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796902585404
+      }
+    ],
+    "7.10 Criar a rota de classificação de etapa e validar `isFinal` nas rotas de funil": [
+      {
+        "executionId": "ae2941ad-df79-450a-a801-3c89858b2957",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796902599162
+      },
+      {
+        "executionId": "ae2941ad-df79-450a-a801-3c89858b2957",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796902758094
+      }
+    ],
+    "7.3 Estender `lib/proposal-extraction.ts` com o rascunho de plano": [
+      {
+        "executionId": "ae2941ad-df79-450a-a801-3c89858b2957",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796902756734
+      }
+    ],
+    "1.2 Preservar o oráculo do comportamento atual do gate": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796903663503
+      },
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905054211
+      }
+    ],
+    "3.2 Estender `lib/card-attachment.ts` para finalidade e versão": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796903674730
+      },
+      {
+        "executionId": "f96eb1ca-05dd-4185-b96c-7b10b5d7fe54",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796909891205
+      },
+      {
+        "executionId": "f96eb1ca-05dd-4185-b96c-7b10b5d7fe54",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796909921481
+      }
+    ],
+    "7.24 Criar as rotas de reunião `app/api/cards/[id]/meetings/route.ts` e `app/api/cards/[id]/meetings/[meetingId]/route.ts`": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796903691079
+      },
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905095627
+      }
+    ],
+    "7.4 Ajustar `app/api/cards/[id]/attachment/extract/route.ts`": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796903708729
+      },
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905092843
+      }
+    ],
+    "1. Branch e linha de base": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905054263
+      }
+    ],
+    "2.8 Escrever testes unitários de `lib/stage-type.ts`": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905055205
+      }
+    ],
+    "2.9 Escrever property test: Unicidade por tipo": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905056513
+      }
+    ],
+    "2.10 Escrever testes unitários de `money.ts`": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905057528
+      }
+    ],
+    "2.11 Escrever property test: Conversão de valor textual é só do inequívoco": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905058851
+      }
+    ],
+    "2.12 Escrever testes unitários de `validators.ts`": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905060201
+      }
+    ],
+    "2.13 Escrever testes de round-trip do `metadata` do Evento_Comercial": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905061506
+      }
+    ],
+    "2.14 Escrever testes unitários de `meetings.ts`": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905062851
+      }
+    ],
+    "2.15 Escrever property test: Agendar ou registrar reunião nunca muda a Etapa e respeita a janela": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905064226
+      }
+    ],
+    "3.5 Escrever testes unitários do gate por Tipo_de_Etapa": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905066847
+      }
+    ],
+    "3.6 Escrever property test: Compatibilidade de `NAO_CLASSIFICADA`": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905068196
+      }
+    ],
+    "3.8 Escrever property test: RD e RP nunca são puláveis": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905069544
+      }
+    ],
+    "3.9 Escrever property test: Diagnóstico exigido uma vez, no lugar certo": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905070845
+      }
+    ],
+    "3.11 Atualizar os testes existentes do gate": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905072193
+      }
+    ],
+    "3.12 Atualizar `tests/funnel/diagnostic-gate.test.ts`": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905073203
+      }
+    ],
+    "3.13 Escrever testes de `card-attachment.ts` por finalidade": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905074550
+      }
+    ],
+    "3.14 Escrever testes unitários de `engine.ts`": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905075851
+      }
+    ],
+    "3.15 Escrever property test: Valor original é congelado uma única vez": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905076842
+      }
+    ],
+    "3.16 Escrever property test: Nenhuma exclusão de PDF com ganho vigente": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905078489
+      }
+    ],
+    "3.17 Escrever property test: Idempotência da Movimentação": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905079494
+      }
+    ],
+    "3.18 Escrever property test: Concorrência otimista nunca perde uma escrita silenciosamente": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905081213
+      }
+    ],
+    "3.19 Escrever property test: Reversão exige o estado certo do Projeto": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905082494
+      }
+    ],
+    "3.20 Escrever property test: Ajuste de valor nunca altera o valor original": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905083843
+      }
+    ],
+    "3.21 Escrever property test: Anexar versões do PDF nunca mexe em valores": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905085194
+      }
+    ],
+    "3.23 Escrever property test: Reversão devolve o plano a rascunho sem perder conteúdo": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905086845
+      }
+    ],
+    "3.24 Escrever property test: Formato do diagnóstico é decidido pela assinatura do conteúdo": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905088489
+      }
+    ],
+    "3.25 Escrever property test: Limite de 20 versões do PDF da proposta": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905090184
+      }
+    ],
+    "3.26 Escrever property test: Card legado em Ganho nunca é revertido nem contado": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905091495
+      }
+    ],
+    "7.5 Criar `app/api/cards/[id]/project-plan/route.ts`": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905094194
+      }
+    ],
+    "9. Interface": [
+      {
+        "executionId": "5295a8ad-bd08-4f5c-887b-449723c0ce3b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796905551143
+      }
+    ],
+    "3.4 Implementar `lib/commercial/engine.ts` (decisões puras)": [
+      {
+        "executionId": "f96eb1ca-05dd-4185-b96c-7b10b5d7fe54",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796909891294
+      },
+      {
+        "executionId": "f96eb1ca-05dd-4185-b96c-7b10b5d7fe54",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796910811553
+      }
+    ],
+    "6.2 Implementar `lib/commercial/repo-documents.ts`": [
+      {
+        "executionId": "f96eb1ca-05dd-4185-b96c-7b10b5d7fe54",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796909906513
+      }
+    ],
+    "6.7 Implementar `lib/commercial/repo-move.ts` (Movimentação transacional)": [
+      {
+        "executionId": "f96eb1ca-05dd-4185-b96c-7b10b5d7fe54",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796910139293
+      }
+    ],
+    "6.14 Escrever property test: Autor comercial é gravado com a capacidade real": [
+      {
+        "executionId": "f96eb1ca-05dd-4185-b96c-7b10b5d7fe54",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796910697916
+      },
+      {
+        "executionId": "f96eb1ca-05dd-4185-b96c-7b10b5d7fe54",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796910820257
+      }
+    ],
+    "3.7 Escrever property test: `stageType` nunca é lido por nome fora da compatibilidade": [
+      {
+        "executionId": "f96eb1ca-05dd-4185-b96c-7b10b5d7fe54",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796910812894
+      }
+    ],
+    "3.10 Escrever property test: PDF obrigatório é satisfeito por qualquer versão vigente": [
+      {
+        "executionId": "f96eb1ca-05dd-4185-b96c-7b10b5d7fe54",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796910814555
+      }
+    ],
+    "3.22 Escrever property test: O histórico do valor negociado é completo e ordenado": [
+      {
+        "executionId": "f96eb1ca-05dd-4185-b96c-7b10b5d7fe54",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796910816246
+      }
+    ],
+    "6.5 Implementar as portas reais da execução em `lib/commercial/execucao-ports.ts`": [
+      {
+        "executionId": "f96eb1ca-05dd-4185-b96c-7b10b5d7fe54",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796910817585
+      }
+    ],
+    "6.11 Escrever testes de contrato das portas reais": [
+      {
+        "executionId": "f96eb1ca-05dd-4185-b96c-7b10b5d7fe54",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796910818897
+      }
+    ],
+    "7.8 Criar `app/api/cards/[id]/commercial/route.ts` (leitura do histórico e dos valores)": [
+      {
+        "executionId": "f96eb1ca-05dd-4185-b96c-7b10b5d7fe54",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796910821901
+      }
+    ],
+    "7.14 Escrever testes da sugestão de plano pela IA": [
+      {
+        "executionId": "f96eb1ca-05dd-4185-b96c-7b10b5d7fe54",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796910822916
+      }
+    ],
+    "6.7 Movimentar Card e criar Projeto no Fechamento na transação de `lib/commercial/repository.ts`": [
+      {
+        "executionId": "42c3bf9c-eff5-4e71-9da3-d6c1c9e73109",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797008926179
+      },
+      {
+        "executionId": "42c3bf9c-eff5-4e71-9da3-d6c1c9e73109",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797008934909
+      },
+      {
+        "executionId": "8d4cdea1-f89a-4e70-893b-840f2490122b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797022953710
+      },
+      {
+        "executionId": "8d4cdea1-f89a-4e70-893b-840f2490122b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797031616238
+      }
+    ],
+    "12.2 Preparar a entrega": [
+      {
+        "executionId": "42c3bf9c-eff5-4e71-9da3-d6c1c9e73109",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797008926273
+      },
+      {
+        "executionId": "42c3bf9c-eff5-4e71-9da3-d6c1c9e73109",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797008941461
+      },
+      {
+        "executionId": "8d4cdea1-f89a-4e70-893b-840f2490122b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797022953908
+      },
+      {
+        "executionId": "8d4cdea1-f89a-4e70-893b-840f2490122b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797031462442
+      }
+    ],
+    "4.4 Escrever testes de integração da migração (`scitec_test`)": [
+      {
+        "executionId": "42c3bf9c-eff5-4e71-9da3-d6c1c9e73109",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797008926378
+      },
+      {
+        "executionId": "8d4cdea1-f89a-4e70-893b-840f2490122b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797031606693
+      }
+    ],
+    "10.1 Fluxo completo do Fechamento": [
+      {
+        "executionId": "42c3bf9c-eff5-4e71-9da3-d6c1c9e73109",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797012079367
+      },
+      {
+        "executionId": "8d4cdea1-f89a-4e70-893b-840f2490122b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797022953755
+      },
+      {
+        "executionId": "8d4cdea1-f89a-4e70-893b-840f2490122b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797031607678
+      }
+    ],
+    "10.2 Concorrência da Movimentação": [
+      {
+        "executionId": "42c3bf9c-eff5-4e71-9da3-d6c1c9e73109",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797012086268
+      },
+      {
+        "executionId": "8d4cdea1-f89a-4e70-893b-840f2490122b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797022953801
+      },
+      {
+        "executionId": "8d4cdea1-f89a-4e70-893b-840f2490122b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797031608679
+      }
+    ],
+    "10.4 Reversão comercial com o Projeto real": [
+      {
+        "executionId": "42c3bf9c-eff5-4e71-9da3-d6c1c9e73109",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797012094759
+      },
+      {
+        "executionId": "8d4cdea1-f89a-4e70-893b-840f2490122b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797022953834
+      },
+      {
+        "executionId": "8d4cdea1-f89a-4e70-893b-840f2490122b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797031610682
+      }
+    ],
+    "10.6 Painel comercial com dados reais": [
+      {
+        "executionId": "42c3bf9c-eff5-4e71-9da3-d6c1c9e73109",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797012101612
+      },
+      {
+        "executionId": "8d4cdea1-f89a-4e70-893b-840f2490122b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797022953876
+      },
+      {
+        "executionId": "8d4cdea1-f89a-4e70-893b-840f2490122b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797031612670
+      }
+    ],
+    "2.16 Escrever property test: Ocultar reunião preserva o registro e deixa auditoria": [
+      {
+        "executionId": "42c3bf9c-eff5-4e71-9da3-d6c1c9e73109",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797020507648
+      },
+      {
+        "executionId": "8d4cdea1-f89a-4e70-893b-840f2490122b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797031615674
+      }
+    ],
+    "4. Modelo de dados e migração": [
+      {
+        "executionId": "8d4cdea1-f89a-4e70-893b-840f2490122b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797031606730
+      }
+    ],
+    "10.3 Atomicidade do Fechamento com a execução": [
+      {
+        "executionId": "8d4cdea1-f89a-4e70-893b-840f2490122b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797031609678
+      }
+    ],
+    "10.5 Anexos legados, versões e exclusão": [
+      {
+        "executionId": "8d4cdea1-f89a-4e70-893b-840f2490122b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797031611678
+      }
+    ],
+    "10.7 Plano e valores com banco": [
+      {
+        "executionId": "8d4cdea1-f89a-4e70-893b-840f2490122b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797031613667
+      }
+    ],
+    "10.8 Reuniões, Card criado direto na RP e legado em Ganho": [
+      {
+        "executionId": "8d4cdea1-f89a-4e70-893b-840f2490122b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797031614674
+      }
+    ],
+    "10. Testes de integração com banco (`scitec_test`)": [
+      {
+        "executionId": "8d4cdea1-f89a-4e70-893b-840f2490122b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797031614712
+      }
+    ],
+    "2. Módulos puros e configuração": [
+      {
+        "executionId": "8d4cdea1-f89a-4e70-893b-840f2490122b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797031615712
+      }
+    ],
+    "6. Persistência e orquestração comercial (repositório consolidado)": [
+      {
+        "executionId": "8d4cdea1-f89a-4e70-893b-840f2490122b",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797031616278
+      }
+    ],
+    "3. Regras de passagem, anexos e motor de decisão comercial (sem banco)": [
+      {
+        "executionId": "2352c8b2-e22b-4bed-8e73-19abcdd34d33",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797033434161
+      }
+    ],
+    "11. Documentação": [
+      {
+        "executionId": "2352c8b2-e22b-4bed-8e73-19abcdd34d33",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1797033435471
+      }
+    ]
+  }
+}

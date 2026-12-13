@@ -2,21 +2,15 @@ import 'server-only';
 
 /**
  * Serviço de execução usado pelas rotas de etapa. Criado por requisição (sem estado entre requisições).
- * As ações de etapa não usam as portas de valor final nem de PDF da proposta; se algum dia usarem,
- * a falha é explícita (500 genérico) em vez de silenciosa.
+ * As ações de etapa não consultam valor nem PDF, mas recebem as portas comerciais reais (as mesmas de
+ * `lib/execucao/route-deps.ts`) para que nenhuma delas falhe se o serviço passar a lê-las.
  */
+import { commercialCardValueReader, commercialProposalPdfReader } from '@/lib/commercial/execucao-ports';
 import { createDefaultDeps, createExecucaoService } from '@/lib/execucao/service';
-
-const unused = (name: string) => () => {
-  throw new Error(`Porta ${name} não é usada pelas rotas de etapa.`);
-};
 
 export function stageService() {
   return createExecucaoService(
-    createDefaultDeps({
-      values: { readFinalNegotiatedValue: unused('values') as never },
-      proposalPdfs: { readCurrentProposalPdf: unused('proposalPdfs') as never },
-    }),
+    createDefaultDeps({ values: commercialCardValueReader, proposalPdfs: commercialProposalPdfReader }),
   );
 }
 

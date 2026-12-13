@@ -5,6 +5,8 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { SciTecNavbar } from '@/components/navigation/SciTecNavbar';
 import { useProfile } from '@/contexts/ProfileContext';
+import { canEditUnit } from '@/lib/permissions';
+import { COMMERCIAL_CONFIG } from '@/lib/commercial/config';
 import {
   calculateProjectPricing,
   ROLES_RATES,
@@ -57,6 +59,7 @@ interface SavedProposal {
 
 export default function ProjectPricingPage() {
   const { profiles, currentProfile } = useProfile();
+  const canConfigureFunnel = canEditUnit(currentProfile, COMMERCIAL_CONFIG.salesUnitCode);
 
   // Project Header State
   const [cliente, setCliente] = useState('Cliente Exemplo');
@@ -83,6 +86,7 @@ export default function ProjectPricingPage() {
   // Funnel Card Creation State
   const [selectedAssignee, setSelectedAssignee] = useState<string>(currentProfile?.id || '');
   const [isSendingToPipe, setIsSendingToPipe] = useState(false);
+  const [noRpMessage, setNoRpMessage] = useState<string | null>(null);
   const [copiedProposal, setCopiedProposal] = useState(false);
   const [savedProposals, setSavedProposals] = useState<SavedProposal[]>([]);
   const [loadingSavedProposals, setLoadingSavedProposals] = useState(true);
@@ -306,9 +310,10 @@ SciTec jr. - Consultoria & Engenharia em Computação
   };
 
   // Send directly to Sales Pipeline (Kanban)
-  const handleSendToFunnel = async () => {
+  const handleSendToFunnel = async (saveOnly = false) => {
     try {
       setIsSendingToPipe(true);
+      setNoRpMessage(null);
 
       const header: ProjectHeader = {
         cliente,
@@ -329,18 +334,26 @@ SciTec jr. - Consultoria & Engenharia em Computação
           projeto: header,
           servicos,
           custos_extras: custosExtras,
-          createCard: true,
+          ...(saveOnly ? { saveOnly: true } : { createCard: true }),
           assigneeId: selectedAssignee || currentProfile?.id || null,
         }),
       });
 
       if (!res.ok) {
-        throw new Error('Falha ao registrar card no funil de vendas.');
+        const failure = await res.json().catch(() => ({} as { error?: string; code?: string }));
+        if (failure.code === 'NO_RP_STAGE') {
+          setNoRpMessage(failure.error || 'O funil de vendas não tem uma Etapa RP configurada.');
+          return;
+        }
+        throw new Error(failure.error || 'Falha ao registrar card no funil de vendas.');
       }
 
       const data = await res.json();
       await refreshSavedProposals();
-      if (data.card?.id) {
+      if (saveOnly) {
+        setNoRpMessage(null);
+        toast.success('Precificação salva, sem criar card.');
+      } else if (data.card?.id) {
         toast.success(`Proposta salva e card criado na fase "${data.card.phase?.name || 'Proposta'}"!`, {
           action: { label: 'Ver Funil', onClick: () => { window.location.href = `/pipe?openCard=${data.card.id}`; } },
         });
@@ -1021,13 +1034,28 @@ SciTec jr. - Consultoria & Engenharia em Computação
                       </Select>
 
                       <button
-                        onClick={handleSendToFunnel}
+                        onClick={() => void handleSendToFunnel()}
                         disabled={isSendingToPipe}
                         className="px-4 py-2 rounded-lg bg-success hover:bg-success/90 text-primary-foreground font-semibold text-xs flex items-center gap-1.5 transition-all disabled:opacity-50"
                       >
                         {isSendingToPipe ? 'Enviando...' : 'Criar Card'}
                       </button>
                     </div>
+                    {noRpMessage && (
+                      <div role="alert" className="rounded-control border border-warning/40 bg-warning/10 p-3 text-xs text-fg space-y-2">
+                        <p>{noRpMessage}</p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Button variant="secondary" size="sm" disabled={isSendingToPipe} onClick={() => void handleSendToFunnel(true)}>
+                            Salvar só a precificação
+                          </Button>
+                          {canConfigureFunnel && (
+                            <Link href="/pipe" className="text-xs font-semibold text-primary-soft underline">
+                              Configurar o funil de vendas
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

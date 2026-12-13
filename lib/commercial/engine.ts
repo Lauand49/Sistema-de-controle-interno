@@ -1,3 +1,5 @@
+import { COMMERCIAL_CONFIG } from '@/lib/commercial/config';
+import { isGainCurrent } from '@/lib/commercial/gain';
 import { isPositiveMoney } from '@/lib/commercial/money';
 import type { CommercialEventType } from '@/lib/commercial/types';
 import type { StageType } from '@/lib/stage-type';
@@ -117,27 +119,33 @@ export function decideCommercialMove(input: MoveDecisionInput): CommercialDecisi
   const emitted: CommercialEventDraft[] = [];
   let original = snapshot.originalProposalValue;
   let final = snapshot.finalNegotiatedValue;
-  if (!movingBack && snapshot.stageType === 'RP' && target.stageType !== 'PERDIDO' && !snapshot.events.some((item) => item.type === 'RP_CONCLUDED')) {
-    if (!isPositiveMoney(input.originalProposalValue ?? '')) return reject('ORIGINAL_VALUE_REQUIRED', 'Informe o valor original da proposta antes de concluir a RP.');
-    original = input.originalProposalValue!;
+  // PERDIDO → GANHO é um Fechamento: o valor original ainda não congelado vem do corpo e é congelado agora (como na RP).
+  const lostToWon = snapshot.stageType === 'PERDIDO' && target.stageType === 'GANHO';
+  const freezesOriginal = lostToWon || (!movingBack && snapshot.stageType === 'RP' && target.stageType !== 'PERDIDO');
+  if (freezesOriginal && !snapshot.events.some((item) => item.type === 'RP_CONCLUDED')) {
+    // D-49 / R10.10: um valor já congelado nunca é substituído; só a primeira conclusão informa o valor.
+    const frozen = snapshot.originalProposalValue;
+    if (!frozen && !isPositiveMoney(input.originalProposalValue ?? '')) return reject('ORIGINAL_VALUE_REQUIRED', lostToWon ? 'Informe o valor original da proposta antes de fechar o Card.' : 'Informe o valor original da proposta antes de concluir a RP.');
+    original = frozen ?? input.originalProposalValue!;
     emitted.push(event(input, 'RP_CONCLUDED', { valueAfter: original }));
   }
-  if (!movingBack && target.stageType === 'GANHO') {
+  // Entrar em GANHO é sempre um Fechamento, mesmo vindo de uma Etapa de ordem maior (ex.: PERDIDO): sem isso o Card
+  // chegaria a GANHO sem `CLOSED_WON` e passaria a ser tratado como Card_Legado_em_Ganho (R11.1, R12.16).
+  if (target.stageType === 'GANHO') {
     if (!snapshot.planConfirmed) return reject('PLAN_NOT_CONFIRMED', 'Confirme o plano do projeto antes de fechar o Card.');
     const candidate = input.finalNegotiatedValue ?? snapshot.finalNegotiatedValue;
     if (!candidate || !isPositiveMoney(candidate)) return reject('FINAL_VALUE_REQUIRED', 'Informe um valor final negociado maior que zero.');
     final = candidate;
+    const closingReason = input.justification?.trim() || null;
     if (original && final !== original) {
-      const reason = input.justification?.trim();
-      if (!reason || reason.length > 1_000) return reject('JUSTIFICATION_REQUIRED', 'Explique por que o valor final negociado difere do valor original da proposta.');
+      if (!closingReason || closingReason.length > 1_000) return reject('JUSTIFICATION_REQUIRED', 'Explique por que o valor final negociado difere do valor original da proposta.');
     }
     if (!hasCurrentClosing(snapshot.events)) {
-      emitted.push(event(input, 'CLOSED_WON', { valueBefore: original, valueAfter: candidate, justification: original !== candidate ? input.justification : null }));
+      emitted.push(event(input, 'CLOSED_WON', { valueBefore: original, valueAfter: candidate, justification: original !== candidate ? closingReason : null }));
     }
   }
-  const latestLost = latestEvent(snapshot.events, 'LOST');
-  const latestReopen = latestEvent(snapshot.events, 'REOPENED');
-  if (!movingBack && target.stageType === 'PERDIDO' && (!latestLost || (latestReopen && latestReopen.occurredAt > latestLost.occurredAt))) {
+  // R11.5: toda entrada em PERDIDO exige o motivo e grava um `LOST` (o painel usa a perda mais recente, R15.4).
+  if (target.stageType === 'PERDIDO') {
     const reason = input.lossReason?.trim();
     if (!reason) return reject('LOSS_REASON_REQUIRED', 'Informe o motivo da perda.');
     emitted.push(event(input, 'LOST', { justification: reason }));
@@ -153,7 +161,8 @@ export function decideValueAdjustment(input: {
   now: Date;
 }): CommercialDecision<{ value: string; event: CommercialEventDraft }> {
   const { snapshot } = input;
-  if (snapshot.stageType !== 'GANHO' || snapshot.events.length === 0) return reject('CARD_NOT_WON', 'O Card precisa ter um fechamento comercial vigente.');
+  if (snapshot.stageType !== 'GANHO') return reject('CARD_NOT_WON', 'O Card precisa ter um fechamento comercial vigente.');
+  // R12.16: o Card antigo em Ganho (sem nenhum `CLOSED_WON`, inclusive sem evento algum) é recusado como legado.
   if (!snapshot.events.some((item) => item.type === 'CLOSED_WON')) return reject('LEGACY_WON_CARD', 'Card antigo em Ganho não pode ter o valor ajustado.');
   if (snapshot.cancelledAt) return reject('CARD_CANCELLED', 'Reabra o fechamento cancelado antes de ajustar o valor.');
   if (snapshot.projectStatus === 'CONCLUIDO') return reject('PROJECT_ALREADY_COMPLETED', 'O valor não pode ser alterado depois da conclusão do Projeto.');
@@ -188,8 +197,9 @@ export function decideCommercialReversal(input: {
   now: Date;
 }): CommercialDecision<{ changed: boolean; nextPhaseId: string; cancelProject: boolean; resetPlanToDraft: boolean; clearCancelledAt: boolean; cancelledAt: Date | null; event: CommercialEventDraft | null }> {
   const { snapshot } = input;
-  if (!snapshot.events.some((item) => item.type === 'CLOSED_WON')) return reject('LEGACY_WON_CARD', 'Card antigo em Ganho não pode ser reaberto nem cancelado.');
+  // Um Card fora de GANHO nunca é "legado em Ganho": a recusa certa é a de estado, não a de registro antigo.
   if (snapshot.stageType !== 'GANHO') return reject('CARD_NOT_WON', 'Só é possível reverter um Card em Ganho.');
+  if (!snapshot.events.some((item) => item.type === 'CLOSED_WON')) return reject('LEGACY_WON_CARD', 'Card antigo em Ganho não pode ser reaberto nem cancelado.');
   const reason = input.justification.trim();
   if (!reason || reason.length > 1_000) return reject('JUSTIFICATION_REQUIRED', 'Informe uma justificativa de até 1.000 caracteres.');
   if (snapshot.projectStatus === 'EM_ANDAMENTO' || snapshot.projectStatus === 'CONCLUIDO') {
@@ -223,5 +233,94 @@ export function decideCommercialReversal(input: {
       cancelledAt: input.action === 'CANCEL' ? input.now : null,
       event: draft,
     },
+  };
+}
+
+/**
+ * Linha de anexo para as regras de versão do PDF da proposta. Só `CardDocumentAttachment` (`purpose = PROPOSTA`) tem
+ * número de versão; o Anexo_Legado_de_Teste (`CardAttachment`) é ignorado em tudo: não é "atual", não conta no limite de
+ * 20 e não recebe número (D-47, D-59). Uma linha é legada quando vem marcada `legacy` ou sem número de versão válido.
+ */
+export interface ProposalAttachmentRow {
+  version?: number | null;
+  legacy?: boolean;
+}
+
+function isNewProposalVersion(row: ProposalAttachmentRow): row is ProposalAttachmentRow & { version: number } {
+  return !row.legacy && typeof row.version === 'number' && Number.isInteger(row.version) && row.version >= 1;
+}
+
+/** A versão atual é a nova de maior número; `null` quando só há anexo legado ou nenhum (a exigência do PDF não é atendida). */
+export function currentProposalVersion<T extends ProposalAttachmentRow>(rows: readonly T[]): T | null {
+  return rows.filter(isNewProposalVersion).reduce<T | null>(
+    (latest, row) => (!latest || row.version! > latest.version! ? row : latest),
+    null,
+  );
+}
+
+export type ProposalVersionDecision =
+  | { ok: true; version: number }
+  | { ok: false; code: 'PROPOSAL_VERSION_LIMIT'; message: string };
+
+/** Próximo número da versão nova (a partir de 1); a 21ª versão nova é recusada sem consumir número (R6.12). */
+export function nextAttachmentVersion(rows: readonly ProposalAttachmentRow[]): ProposalVersionDecision {
+  const limit = COMMERCIAL_CONFIG.attachments.maxProposalVersions;
+  const versions = rows.filter(isNewProposalVersion);
+  if (versions.length >= limit) {
+    return { ok: false, code: 'PROPOSAL_VERSION_LIMIT', message: `O Card já atingiu o limite de ${limit} versões do PDF da proposta.` };
+  }
+  return { ok: true, version: versions.reduce((max, row) => Math.max(max, row.version), 0) + 1 };
+}
+
+export type ProposalDeletionDecision = { allowed: false; code: 'PROPOSAL_LOCKED'; message: string };
+
+/**
+ * Nenhuma versão do PDF da proposta é excluída: o histórico é preservado (R6.7) e, com Ganho_Vigente, a correção vai
+ * como nova versão (R6.9). A rota `DELETE attachment/[purpose]` responde sempre 409 `PROPOSAL_LOCKED` (design); esta
+ * decisão devolve a mesma recusa e só varia a orientação.
+ */
+export function canDeleteProposalVersion(card: { stageType: string | undefined; cancelledAt: Date | string | null | undefined; eventTypes: readonly string[] }): ProposalDeletionDecision {
+  return {
+    allowed: false,
+    code: 'PROPOSAL_LOCKED',
+    message: isGainCurrent(card)
+      ? 'O ganho está vigente e as versões da proposta não podem ser excluídas. Anexe a correção como nova versão.'
+      : 'Versões da proposta são preservadas no histórico. Anexe uma nova versão para corrigir o PDF.',
+  };
+}
+
+export interface ValueHistoryEvent {
+  type: CommercialEventType;
+  occurredAt: Date;
+  actorName: string;
+  valueBefore: string | null;
+  valueAfter: string | null;
+  justification: string | null;
+}
+
+export interface ValueHistory<E extends ValueHistoryEvent> {
+  /** Valor congelado na primeira conclusão da RP (autor e data da confirmação), ou `null` se ainda não houve. */
+  original: { value: string; confirmedAt: Date; confirmedBy: string } | null;
+  /** Valor_Final_Negociado vigente do Card. */
+  current: string | null;
+  /** Um registro por mudança de valor (conclusão da RP, Fechamento e Ajuste), em ordem cronológica. */
+  entries: E[];
+}
+
+/** Ordem de desempate quando eventos da mesma transação (mesma data) chegam fora de ordem: conclusão da RP, Fechamento, Ajuste. */
+const VALUE_HISTORY_RANK: Partial<Record<CommercialEventType, number>> = { RP_CONCLUDED: 0, CLOSED_WON: 1, VALUE_ADJUSTED: 2 };
+
+/** Histórico de valores do Card (R10.5 a R10.7, R10.11). Ordena por data; empate usa o tipo e depois a ordem recebida. */
+export function buildValueHistory<E extends ValueHistoryEvent>(events: readonly E[], finalNegotiatedValue: string | null): ValueHistory<E> {
+  const entries = events
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => VALUE_HISTORY_RANK[item.type] !== undefined)
+    .sort((a, b) => a.item.occurredAt.getTime() - b.item.occurredAt.getTime() || VALUE_HISTORY_RANK[a.item.type]! - VALUE_HISTORY_RANK[b.item.type]! || a.index - b.index)
+    .map(({ item }) => item);
+  const rp = entries.find((item) => item.type === 'RP_CONCLUDED' && item.valueAfter);
+  return {
+    original: rp ? { value: rp.valueAfter!, confirmedAt: rp.occurredAt, confirmedBy: rp.actorName } : null,
+    current: finalNegotiatedValue,
+    entries,
   };
 }

@@ -2,11 +2,11 @@
  * Avaliador em memória dos `where` de Prisma gerados por `lib/dashboards/filters.ts`.
  *
  * Cobre só os operadores usados lá: `AND`, `OR`, `in`, `not`, `lt`, `gte`, `lte`,
- * igualdade (escalar, `Date` ou `null`) e filtro de relação 1:1 (`unit: { code: ... }`).
+ * `notIn`, igualdade (escalar, `Date` ou `null`) e filtro de relação 1:1 (`unit: { code: ... }`).
  * Qualquer outro operador ou campo desconhecido lança erro, para que um filtro novo
  * não passe despercebido nas Properties 7 e 8.
  *
- * Semântica de nulos segue o SQL gerado pelo Prisma: `in`, `lt`, `gte`, `lte` e `not: valor`
+ * Semântica de nulos segue o SQL gerado pelo Prisma: `in`, `notIn`, `lt`, `gte`, `lte` e `not: valor`
  * nunca aceitam `null`; `campo: null` é `IS NULL`; relação nula não satisfaz filtro de relação.
  */
 import type { LeadFact, RequestFact, TaskFact } from '@/lib/dashboards/metrics';
@@ -14,7 +14,7 @@ import type { LeadFact, RequestFact, TaskFact } from '@/lib/dashboards/metrics';
 type Scalar = string | number | boolean | Date | null;
 type Rec = Record<string, unknown>;
 
-const SCALAR_OPERATORS = new Set(['in', 'not', 'lt', 'gte', 'lte', 'equals']);
+const SCALAR_OPERATORS = new Set(['in', 'notIn', 'not', 'lt', 'gte', 'lte', 'equals']);
 
 function isPlainObject(v: unknown): v is Rec {
   return typeof v === 'object' && v !== null && !(v instanceof Date) && !Array.isArray(v);
@@ -56,6 +56,11 @@ function evalScalarFilter(value: Scalar, filter: unknown): boolean {
       case 'in':
         if (!Array.isArray(arg)) throw new Error("where-eval: 'in' espera uma lista");
         if (value === null || !arg.some((x) => scalarEquals(value, x as Scalar))) return false;
+        break;
+      case 'notIn':
+        if (!Array.isArray(arg)) throw new Error("where-eval: 'notIn' espera uma lista");
+        // SQL `NOT IN`: NULL nunca passa.
+        if (value === null || arg.some((x) => scalarEquals(value, x as Scalar))) return false;
         break;
       case 'not':
         if (isPlainObject(arg)) {

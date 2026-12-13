@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { cn } from '@/lib/ui/format';
-import { formatBRL, normalizeDecimalInput } from '@/lib/ui/format';
+import { formatBRL, moneyInputWarning, normalizeDecimalInput } from '@/lib/ui/format';
 import { CONTROL_CLASS } from './Input';
 
 export interface CurrencyInputProps
@@ -11,6 +11,8 @@ export interface CurrencyInputProps
   /** Devolve o valor no MESMO formato gravado (ponto decimal). */
   onChange: (stored: string) => void;
   invalid?: boolean;
+  /** Mostra aviso (sem converter nem bloquear) quando o texto digitado é ambíguo ao sair do campo. */
+  warnAmbiguous?: boolean;
 }
 
 /**
@@ -18,10 +20,12 @@ export interface CurrencyInputProps
  * digitado (aceita vírgula ou ponto). O valor emitido continua sendo o mesmo texto de antes ("4.5").
  */
 export const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(function CurrencyInput(
-  { value, onChange, invalid, className, onFocus, onBlur, ...rest },
+  { value, onChange, invalid, warnAmbiguous = false, className, onFocus, onBlur, ...rest },
   ref,
 ) {
   const [typed, setTyped] = useState<string | null>(null); // null = fora de foco
+  const [warning, setWarning] = useState<string | null>(null);
+  const warningId = rest.id ? `${rest.id}-ambiguous` : undefined;
   const shown = typed !== null ? typed : formatBRL(value);
   return (
     <div className="relative">
@@ -37,6 +41,7 @@ export const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputPro
         placeholder="0,00"
         onFocus={(e) => {
           setTyped((value ?? '').replace('.', ','));
+          setWarning(null);
           onFocus?.(e);
         }}
         onChange={(e) => {
@@ -44,6 +49,7 @@ export const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputPro
           onChange(normalizeDecimalInput(e.target.value));
         }}
         onBlur={(e) => {
+          if (warnAmbiguous) setWarning(moneyInputWarning(typed));
           setTyped(null);
           // "4." ou "-" (digitação interrompida) viram "4" e "" — nunca gravar texto que não é número.
           if (value.endsWith('.')) onChange(value.slice(0, -1));
@@ -52,7 +58,9 @@ export const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputPro
         }}
         className={cn(CONTROL_CLASS, 'pl-10', invalid && 'border-danger ring-1 ring-danger/40', className)}
         {...rest}
+        aria-describedby={[rest['aria-describedby'], warning ? warningId : undefined].filter(Boolean).join(' ') || undefined}
       />
+      {warning && <p id={warningId} role="status" className="mt-1 text-xs font-medium text-warning-soft">{warning}</p>}
     </div>
   );
 });

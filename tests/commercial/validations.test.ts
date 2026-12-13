@@ -41,7 +41,9 @@ describe('commercial request schemas', () => {
   });
 
   it('accepts only configured stage types', () => {
-    expect(classifyStageSchema.safeParse({ stageType: 'RD' }).success).toBe(true);
-    expect(classifyStageSchema.safeParse({ stageType: 'inventado' }).success).toBe(false);
+    expect(classifyStageSchema.safeParse({ stageType: 'RD', confirmed: true }).success).toBe(true);
+    expect(classifyStageSchema.safeParse({ stageType: 'RD' }).success).toBe(false);
+    expect(classifyStageSchema.safeParse({ stageType: 'RD', confirmed: false }).success).toBe(false);
+    expect(classifyStageSchema.safeParse({ stageType: 'inventado', confirmed: true }).success).toBe(false);
   });
 });

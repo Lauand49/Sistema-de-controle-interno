@@ -565,3 +565,53 @@ export function canActOnStage(p: Person | null | undefined, stageUnitCode: strin
 export function canHandleClientPendency(p: Person | null | undefined, stageUnitCode: string): boolean {
   return canActOnStage(p, stageUnitCode) || isProjectDirector(p);
 }
+
+// ─────────────────────────────── Fluxo comercial (D-20, D-28, D-54) ───────────────────────────────
+// `unitCode` é a unidade do funil do Card. Todas negam com a hierarquia indisponível
+// (`orgUnavailable`), inclusive para Presidência e Vice, sem recorrer à derivação legada.
+
+/** Ação comercial de edição: `canEditUnit` da unidade do Card (D-20), negada sem hierarquia. */
+function canEditCardCommercially(p: Person | null | undefined, unitCode: string): boolean {
+  return !orgDown(p) && canEditUnit(p, unitCode);
+}
+
+/** Fechar o Card (ganho ou perda). Quem fecha tem `canEditUnit`; confirmar o plano é outra regra. */
+export function canCloseCard(p: Person | null | undefined, unitCode: string): boolean {
+  return canEditCardCommercially(p, unitCode);
+}
+
+/** Ajustar o Valor_Final_Negociado de um Card ganho. */
+export function canAdjustCardValue(p: Person | null | undefined, unitCode: string): boolean {
+  return canEditCardCommercially(p, unitCode);
+}
+
+/** Reabrir ou cancelar o ganho. */
+export function canReopenOrCancelCard(p: Person | null | undefined, unitCode: string): boolean {
+  return canEditCardCommercially(p, unitCode);
+}
+
+/** Anexar, substituir ou remover documentos do Card (PDF da proposta, documentos de reunião). */
+export function canAttachCardDocument(p: Person | null | undefined, unitCode: string): boolean {
+  return canEditCardCommercially(p, unitCode);
+}
+
+/** Criar, editar, excluir e ocultar reuniões do Card. */
+export function canManageCardMeetings(p: Person | null | undefined, unitCode: string): boolean {
+  return canEditCardCommercially(p, unitCode);
+}
+
+/** Criar, editar e confirmar o Plano_do_Projeto: só o Papel_Diretoria_de_Projetos (D-28). */
+export function canConfirmProjectPlan(p: Person | null | undefined): boolean {
+  return isProjectDirector(p);
+}
+
+/** Ver o plano: `canViewUnit` da unidade do Card ou Papel_Diretoria_de_Projetos. */
+export function canViewProjectPlan(p: Person | null | undefined, unitCode: string): boolean {
+  if (!isActive(p) || orgDown(p)) return false;
+  return canViewUnit(p, unitCode) || isProjectDirector(p);
+}
+
+/** Ler histórico comercial e de valores do Card (R14.8, D-46): mesma regra de `canViewProjectPlan`. */
+export function canViewCardCommercialDetail(p: Person | null | undefined, unitCode: string): boolean {
+  return canViewProjectPlan(p, unitCode);
+}

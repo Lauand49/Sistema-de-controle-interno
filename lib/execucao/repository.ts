@@ -26,7 +26,7 @@ import 'server-only';
  * - `CONCURRENT_MODIFICATION`: 409, "atualize a página e tente de novo".
  * - `PLAN_UNIT_SWAP_UNSUPPORTED`: 422 (troca cíclica de unidades sem nenhuma unidade livre no banco; caso extremo).
  * - `STAGE_HAS_HISTORY` (changeFuturePlan remove etapa futura com pendência do cliente, sugestão de prazo ou evento
- *   com `metadata.stageId` da etapa; eventos de liberação não contam): 409, nada é apagado.
+ *   com `metadata.stageId` da etapa, inclusive `STAGE_RELEASED` e `STAGE_RELEASE_REVERTED`): 409, nada é apagado.
  * - os demais seguem o mapeamento já previsto (`EngineErrorCode`, `PROJECT_NOT_FOUND` 404, etc.).
  *
  * Requisitos 1.1-1.3, 1.6-1.9, 2.5, 2.6, 2.8, 3.3-3.6, 3.8, 3.10, 4.5, 4.17, 5.1, 5.3, 5.5, 5.6, 6.2, 6.4, 6.5, 7.1.
