@@ -1,7 +1,8 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { ChevronDown, PanelLeftClose, PanelLeftOpen, RefreshCw, TriangleAlert, X } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import { ModalFrame } from '@/components/ui/Modal';
 import { cn } from '@/lib/ui/format';
 import { containsActive, type NavNode } from '@/lib/navigation/build';
@@ -138,10 +139,43 @@ export interface SidebarContentProps {
   onClose?: () => void;
   /** Alterna recolher/expandir (só desktop). */
   onToggleRail?: () => void;
+  /** As unidades não carregaram (`/api/units`): mostra o erro com "Tentar novamente". */
+  unitsError?: boolean;
+  onRetryUnits?: () => void;
 }
 
-export const SidebarContent: React.FC<SidebarContentProps> = ({ nodes, activeId, rail, onNavigate, onClose, onToggleRail }) => {
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({ units: true });
+/** Aviso compacto de falha ao carregar as unidades (departamentos e setores). */
+const UnitsError: React.FC<{ rail: boolean; onRetry?: () => void }> = ({ rail, onRetry }) => {
+  if (rail) {
+    return (
+      <li>
+        <button
+          type="button"
+          onClick={onRetry}
+          aria-label="Não foi possível carregar as unidades. Tentar novamente"
+          title="Não foi possível carregar as unidades. Tentar novamente"
+          className={cn(ROW, FOCUS, 'justify-center w-full text-danger-soft hover:bg-surface-hover')}
+        >
+          <TriangleAlert className="w-[18px] h-[18px]" aria-hidden="true" />
+        </button>
+      </li>
+    );
+  }
+  return (
+    <li role="alert" className="rounded-control border border-danger/40 bg-danger-subtle p-3">
+      <p className="flex items-center gap-2 text-xs font-semibold text-fg">
+        <TriangleAlert className="w-4 h-4 shrink-0 text-danger-soft" aria-hidden="true" />
+        Não foi possível carregar as unidades.
+      </p>
+      <Button type="button" variant="secondary" size="sm" className="mt-2 w-full" icon={RefreshCw} onClick={onRetry}>
+        Tentar novamente
+      </Button>
+    </li>
+  );
+};
+
+export const SidebarContent: React.FC<SidebarContentProps> = ({ nodes, activeId, rail, onNavigate, onClose, onToggleRail, unitsError, onRetryUnits }) => {
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({ departments: true, sectors: true });
 
   // Abre o grupo que contém a página atual.
   useEffect(() => {
@@ -212,6 +246,7 @@ export const SidebarContent: React.FC<SidebarContentProps> = ({ nodes, activeId,
               </li>
             ),
           )}
+          {unitsError && <UnitsError rail={rail} onRetry={onRetryUnits} />}
         </ul>
       </nav>
 
@@ -223,7 +258,12 @@ export const SidebarContent: React.FC<SidebarContentProps> = ({ nodes, activeId,
 };
 
 /** Barra lateral fixa (desktop) e painel lateral (telas pequenas). */
-export const Sidebar: React.FC<{ nodes: NavNode[]; activeId: string | null }> = ({ nodes, activeId }) => {
+export const Sidebar: React.FC<{ nodes: NavNode[]; activeId: string | null; unitsError?: boolean; onRetryUnits?: () => void }> = ({
+  nodes,
+  activeId,
+  unitsError,
+  onRetryUnits,
+}) => {
   const { collapsed, toggleCollapsed, mobileOpen, closeMobile } = useSidebar();
   return (
     <>
@@ -235,13 +275,13 @@ export const Sidebar: React.FC<{ nodes: NavNode[]; activeId: string | null }> = 
           collapsed ? 'w-[4.5rem]' : 'w-64',
         )}
       >
-        <SidebarContent nodes={nodes} activeId={activeId} rail={collapsed} onToggleRail={toggleCollapsed} />
+        <SidebarContent nodes={nodes} activeId={activeId} rail={collapsed} onToggleRail={toggleCollapsed} unitsError={unitsError} onRetryUnits={onRetryUnits} />
       </aside>
       {mobileOpen && (
         <ModalFrame onClose={closeMobile} label="Menu de navegação" className="fixed inset-0 z-50 flex lg:hidden bg-scrim/70">
           <div aria-hidden="true" className="absolute inset-0" onClick={closeMobile} />
           <div className="relative w-[18rem] max-w-[85vw] h-full bg-surface-raised border-r border-border shadow-overlay">
-            <SidebarContent nodes={nodes} activeId={activeId} rail={false} onNavigate={closeMobile} onClose={closeMobile} />
+            <SidebarContent nodes={nodes} activeId={activeId} rail={false} onNavigate={closeMobile} onClose={closeMobile} unitsError={unitsError} onRetryUnits={onRetryUnits} />
           </div>
         </ModalFrame>
       )}

@@ -17,6 +17,7 @@ import { Sidebar } from '@/components/navigation/Sidebar';
 import { SidebarProvider, useSidebar } from '@/components/navigation/SidebarContext';
 import { SciTecNavbar } from '@/components/navigation/SciTecNavbar';
 import { buildNavigation, resolveActiveId } from '@/lib/navigation/build';
+import type { NavUnit } from '@/lib/navigation/config';
 import type { Person } from '@/lib/permissions';
 
 const profile: Person = {
@@ -28,8 +29,14 @@ const profile: Person = {
   sectors: [{ code: 'TEC_SOFTWARE', name: 'Tecnologia e Software', role: 'MEMBRO' }],
 };
 
+// Unidades como devolvidas por /api/units (a barra não cria unidades a partir do perfil).
+const UNITS: NavUnit[] = [
+  { code: 'NEGOCIOS', name: 'Negócios', type: 'DEPARTAMENTO' },
+  { code: 'MIDIAS', name: 'Mídias', type: 'DEPARTAMENTO' },
+  { code: 'TEC_SOFTWARE', name: 'Tecnologia e Software', type: 'SETOR' },
+];
 function Harness() {
-  const nodes = buildNavigation({ profile, units: [], pendingRequests: 2 });
+  const nodes = buildNavigation({ profile, units: UNITS, pendingRequests: 2 });
   const { mobileOpen, collapsed } = useSidebar();
   return (
     <>
@@ -53,16 +60,17 @@ afterEach(() => {
 });
 
 describe('Sidebar', () => {
-  it('aberta por padrão: nomes visíveis, página ativa com aria-current, unidade principal primeiro', () => {
+  it('aberta por padrão: separa departamentos e setores e marca a página ativa', () => {
     renderShell();
     const nav = screen.getByRole('navigation', { name: 'Navegação principal' });
     expect(within(nav).getByRole('link', { name: 'Tarefas' }).getAttribute('aria-current')).toBe('page');
     expect(within(nav).getByRole('link', { name: 'Início' }).getAttribute('aria-current')).toBeNull();
     const units = within(nav).getByRole('link', { name: /Negócios/ });
     expect(units.getAttribute('href')).toBe('/setores/negocios');
-    const list = units.closest('ul')!;
-    const hrefs = Array.from(list.querySelectorAll('a')).map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(['/setores/negocios', '/paineis/unidades/TEC_SOFTWARE']);
+    const departmentList = units.closest('ul')!;
+    expect(Array.from(departmentList.querySelectorAll('a')).map((a) => a.getAttribute('href'))).toEqual(['/setores/negocios']);
+    expect(screen.getByRole('button', { name: 'Setores' }).getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('link', { name: /Tecnologia e Software/ }).getAttribute('href')).toBe('/paineis/unidades/TEC_SOFTWARE');
     expect(within(nav).getByRole('link', { name: /Solicitações, 2 pendentes/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'perfil' })).toBeTruthy();
   });
@@ -73,19 +81,25 @@ describe('Sidebar', () => {
     expect(document.querySelectorAll('a[href="/team"]')).toHaveLength(1);
   });
 
-  it('a linha inteira de Unidades abre/fecha a lista, sem navegar nem aninhar controles', () => {
+  it('Departamentos e Setores abrem e fecham listas independentes', () => {
     renderShell();
-    const row = screen.getByRole('button', { name: 'Unidades' });
-    expect(row.getAttribute('aria-expanded')).toBe('true');
-    expect(row.closest('a')).toBeNull();
-    expect(row.querySelector('a, button')).toBeNull();
-    fireEvent.click(row);
-    expect(row.getAttribute('aria-expanded')).toBe('false');
+    const departments = screen.getByRole('button', { name: 'Departamentos' });
+    expect(departments.getAttribute('aria-expanded')).toBe('true');
+    expect(departments.closest('a')).toBeNull();
+    expect(departments.querySelector('a, button')).toBeNull();
+    fireEvent.click(departments);
+    expect(departments.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByRole('link', { name: /Negócios/ })).toBeNull();
+
+    const sectors = screen.getByRole('button', { name: 'Setores' });
+    expect(sectors.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(sectors);
+    expect(sectors.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByRole('link', { name: /Tecnologia e Software/ })).toBeNull();
-    fireEvent.click(row);
-    expect(row.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(sectors);
+    expect(sectors.getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByRole('link', { name: /Tecnologia e Software/ }).getAttribute('href')).toBe('/paineis/unidades/TEC_SOFTWARE');
-    expect(screen.getByRole('link', { name: /Negócios/ }).getAttribute('href')).toBe('/setores/negocios');
+    expect(screen.queryByRole('link', { name: /Negócios/ })).toBeNull();
   });
 
   it('Ferramentas: a linha abre/fecha; o hub /tools é um item filho', () => {

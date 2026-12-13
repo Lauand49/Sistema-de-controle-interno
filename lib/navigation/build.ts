@@ -4,7 +4,7 @@
  * continuam verificando permissão no servidor (`lib/permissions.ts`).
  */
 import type { LucideIcon } from 'lucide-react';
-import { canViewUnit, unitName, type Person } from '@/lib/permissions';
+import { canViewUnit, type Person } from '@/lib/permissions';
 import { DEFAULT_NAV_CONFIG, NAV_ICONS, type NavConfig, type NavUnit } from './config';
 
 export interface NavNode {
@@ -21,25 +21,18 @@ export interface NavNode {
   children?: NavNode[];
 }
 
-/** Unidades da própria pessoa, para quando `/api/units` não responde ou omite alguma. */
-function ownUnits(profile: Person): NavUnit[] {
-  const list: NavUnit[] = [];
-  if (profile.departmentCode) {
-    list.push({ code: profile.departmentCode, name: unitName(profile.departmentCode), type: 'DEPARTAMENTO' });
-  }
-  for (const s of profile.sectors) list.push({ code: s.code, name: s.name, type: 'SETOR' });
-  return list;
-}
-
 /**
- * Unidades que a pessoa pode abrir: a principal (o seu departamento) primeiro e depois as demais,
- * com as unidades das quais participa antes das que só acessa por cargo global.
+ * Unidades que a pessoa pode abrir, tiradas só de `units` (`/api/units`): a principal (o seu
+ * departamento) primeiro e depois as demais, com as unidades das quais participa antes das que só
+ * acessa por cargo global. Nenhuma unidade é criada a partir do perfil nem de listas fixas.
  */
-export function accessibleUnits(profile: Person | null | undefined, units: NavUnit[]): NavUnit[] {
+export function accessibleUnits(
+  profile: Person | null | undefined,
+  units: NavUnit[],
+): NavUnit[] {
   if (!profile || profile.status !== 'ATIVO') return [];
   const byCode = new Map<string, NavUnit>();
   for (const u of units) byCode.set(u.code, u);
-  for (const u of ownUnits(profile)) if (!byCode.has(u.code)) byCode.set(u.code, u);
   const visible = Array.from(byCode.values()).filter((u) => canViewUnit(profile, u.code));
   const isOwn = (u: NavUnit) =>
     u.code === profile.departmentCode || profile.sectors.some((s) => s.code === u.code);
@@ -61,7 +54,8 @@ export function buildNavigation(opts: {
   const { labels } = config;
   if (!profile || profile.status !== 'ATIVO') return [];
 
-  const unitNodes: NavNode[] = accessibleUnits(profile, units).map((u) => {
+  const visibleUnits = accessibleUnits(profile, units);
+  const unitNodes: NavNode[] = visibleUnits.map((u) => {
     const href = config.unitHref(u) ?? undefined;
     return {
       id: `unit:${u.code}`,
@@ -97,10 +91,11 @@ export function buildNavigation(opts: {
     { id: 'panels', label: labels.panels, icon: NAV_ICONS.panels, href: '/paineis', match: ['/paineis'] },
     { id: 'projects', label: labels.projects, icon: NAV_ICONS.projects, href: '/projetos', match: ['/projetos'] },
   ];
-  if (unitNodes.length > 0) {
-    // A linha do grupo só abre/fecha; a unidade principal é o primeiro filho.
-    nodes.push({ id: 'units', label: labels.units, icon: NAV_ICONS.units, match: [], children: unitNodes });
-  }
+  const departmentCodes = new Set(visibleUnits.filter((u) => u.type === 'DEPARTAMENTO').map((u) => u.code));
+  const departmentNodes = unitNodes.filter((n) => departmentCodes.has(n.id.slice('unit:'.length)));
+  const sectorNodes = unitNodes.filter((n) => !departmentCodes.has(n.id.slice('unit:'.length)));
+  if (departmentNodes.length > 0) nodes.push({ id: 'departments', label: labels.departments, icon: NAV_ICONS.departments, match: [], children: departmentNodes });
+  if (sectorNodes.length > 0) nodes.push({ id: 'sectors', label: labels.sectors, icon: NAV_ICONS.sectors, match: [], children: sectorNodes });
   nodes.push(
     { id: 'tasks', label: labels.tasks, icon: NAV_ICONS.tasks, href: '/tasks', match: ['/tasks'] },
     {

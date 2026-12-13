@@ -16,7 +16,7 @@ type LoadError = { temporary: boolean; message: string };
 export default function ProjetosPage() {
   const [projects, setProjects] = useState<ProjectSummaryDTO[] | null>(null);
   const [error, setError] = useState<LoadError | null>(null);
-  const [filter, setFilter] = useState<'ALL' | StatusGeral>('ALL');
+  const [filter, setFilter] = useState<'ACTIVE' | 'ALL' | StatusGeral>('ACTIVE');
 
   const load = useCallback(async () => {
     setError(null);
@@ -43,7 +43,11 @@ export default function ProjetosPage() {
   }, [load]);
 
   const visible = useMemo(
-    () => (projects ?? []).filter((p) => filter === 'ALL' || p.status === filter),
+    () => (projects ?? []).filter((p) =>
+      filter === 'ALL' ||
+      (filter === 'ACTIVE' && ['aguardando_alocacao', 'em_andamento', 'atrasado'].includes(p.status)) ||
+      p.status === filter,
+    ),
     [projects, filter],
   );
 
@@ -64,8 +68,9 @@ export default function ProjetosPage() {
                 id="projetos-status"
                 className="w-auto"
                 value={filter}
-                onChange={(e) => setFilter(e.target.value as 'ALL' | StatusGeral)}
+                onChange={(e) => setFilter(e.target.value as 'ACTIVE' | 'ALL' | StatusGeral)}
               >
+                <option value="ACTIVE">Ativos</option>
                 <option value="ALL">Todos</option>
                 {STATUS_GERAL_ORDER.map((s) => (
                   <option key={s} value={s}>

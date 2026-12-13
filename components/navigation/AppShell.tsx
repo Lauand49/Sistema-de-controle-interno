@@ -3,40 +3,20 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useProfile } from '@/contexts/ProfileContext';
 import { buildNavigation, resolveActiveId } from '@/lib/navigation/build';
-import type { NavUnit } from '@/lib/navigation/config';
 import { cn } from '@/lib/ui/format';
 import { Sidebar } from './Sidebar';
 import { SidebarProvider, useSidebar } from './SidebarContext';
-
-/** Aceita só o formato esperado de `/api/units`; o que vier fora disso é ignorado. */
-function parseUnits(data: unknown): NavUnit[] {
-  if (!Array.isArray(data)) return [];
-  return data
-    .filter((u): u is NavUnit => !!u && typeof u.code === 'string' && typeof u.name === 'string' && (u.type === 'DEPARTAMENTO' || u.type === 'SETOR'))
-    .map((u) => ({ code: u.code, name: u.name, type: u.type }));
-}
+import { useNavUnits } from './useNavUnits';
 
 function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { currentProfile, loading } = useProfile();
   const { enabled, collapsed } = useSidebar();
-  const [units, setUnits] = useState<NavUnit[]>([]);
   const [pending, setPending] = useState(0);
   const profileId = currentProfile?.id;
 
-  // Unidades (nomes e tipos vêm dos dados). Se falhar, a barra usa as unidades do próprio perfil.
-  useEffect(() => {
-    if (!profileId) return;
-    let cancelled = false;
-    fetch('/api/units')
-      .then((r) => (r.ok ? r.json() : []))
-      .then((d) => !cancelled && setUnits(parseUnits(d)))
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [profileId]);
-
+  // Unidades (nomes e tipos vêm dos dados). Falha e lista vazia são tratadas de forma diferente.
+  const { units, failed, retry } = useNavUnits(profileId);
   // Solicitações pendentes (selo do item "Solicitações"); atualizado a cada navegação.
   useEffect(() => {
     if (!profileId) return;
@@ -54,6 +34,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     () => buildNavigation({ profile: currentProfile, units, pendingRequests: pending }),
     [currentProfile, units, pending],
   );
+  const unitsError = failed;
   const activeId = useMemo(() => resolveActiveId(nodes, pathname ?? '/'), [nodes, pathname]);
 
   if (!enabled) return <>{children}</>;
@@ -63,7 +44,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       {loading || !currentProfile ? (
         <div aria-hidden="true" className="hidden lg:block fixed inset-y-0 left-0 z-40 w-64 bg-surface-raised border-r border-border" />
       ) : (
-        <Sidebar nodes={nodes} activeId={activeId} />
+        <Sidebar nodes={nodes} activeId={activeId} unitsError={unitsError} onRetryUnits={retry} />
       )}
       <div className={cn('min-w-0 transition-[padding] duration-200', collapsed ? 'lg:pl-[4.5rem]' : 'lg:pl-64')}>{children}</div>
     </>
