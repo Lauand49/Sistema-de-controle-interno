@@ -15,6 +15,12 @@ import type {
 
 export type { Conversion, LeadStatusCounts, RequestStatusCounts, TaskCounts };
 
+export type { WonWeek } from './commercial-series';
+
+export type CommercialDashboardDTO = import('./commercial-metrics').CommercialMetrics & {
+  wonSeries: import('./commercial-series').WonWeek[] | null;
+};
+
 export interface PersonBrief {
   id: string;
   name: string;
@@ -110,8 +116,11 @@ export interface UnitDashboardDTO {
   members: MemberSummaryDTO[];
   /** Só em Negócios (Req. 4.7). */
   leads: UnitLeadsDTO | null;
-  /** Indicadores comerciais, somente na unidade de vendas. */
-  commercial?: import('./commercial-metrics').CommercialMetrics;
+  /**
+   * Indicadores comerciais, somente na unidade de vendas. `wonSeries`: ganhos por semana no período (soma = `wins`);
+   * `null` no período "tudo" ou sem ganhos no período.
+   */
+  commercial?: CommercialDashboardDTO;
 }
 
 export type MemberScopeDTO = { kind: 'ALL' } | { kind: 'SECTORS'; sectors: UnitRef[] };
