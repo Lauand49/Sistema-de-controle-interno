@@ -170,6 +170,50 @@ const defaultLoadActorOrg: LoadActorOrg = async (db, actor, unitCodes) => {
   return withOrg as unknown as Person & { org: PersonOrg };
 };
 
+export type OpenProjectRow = OpenRow;
+export type EvaluatedOpenProject = Evaluated;
+
+/**
+ * Avalia os projetos abertos (prazos efetivos, etapas atrasadas) e filtra os que `actor` pode ver em detalhe.
+ * A hierarquia é lida na hora, escopada às unidades participantes (sem cache; `OrgUnavailableError` se falhar,
+ * inclusive para Presidência). Usado pelo painel de execução e pela Home.
+ */
+async function scopeOpenProjects(
+  db: DashboardDb,
+  actor: Person & { id: string; status: string; globalRole: string | null },
+  openRows: readonly OpenRow[],
+  now: Date,
+  loadOrg: LoadActorOrg,
+): Promise<{ evaluated: Evaluated[]; scoped: Person; visible: Evaluated[] }> {
+  const evaluated = openRows.map((r) => evaluate(r, now));
+  const unitCodes = Array.from(new Set(openRows.flatMap((r) => r.stages.map((s) => s.unit.code))));
+  const scoped = await loadOrg(db, actor, unitCodes);
+  const visible = evaluated.filter((e) =>
+    canViewProjectDetail(scoped, {
+      participatingUnitCodes: e.stages.map((s) => s.unit.code),
+      activeTeamMemberIds: e.row.stages.flatMap((s) => s.team.map((m) => m.userId)),
+    }),
+  );
+  return { evaluated, scoped, visible };
+}
+
+/** Projetos abertos com detalhe visível para `actor`; `hasDetailAccess` segue a mesma regra do `detail` do painel. */
+export async function loadVisibleOpenProjects(
+  db: DashboardDb,
+  actor: Person & { id: string; status: string; globalRole: string | null },
+  now: Date = new Date(),
+  loadOrg: LoadActorOrg = defaultLoadActorOrg,
+): Promise<{ visible: EvaluatedOpenProject[]; hasDetailAccess: boolean }> {
+  const openRows = await db.project.findMany(openRowArgs);
+  const { scoped, visible } = await scopeOpenProjects(db, actor, openRows, now, loadOrg);
+  return { visible, hasDetailAccess: visible.length > 0 || isGlobal(scoped) || isProjectDirector(scoped) };
+}
+
+/** Etapa ativa (liberada ou iniciada) cujo Prazo_Efetivo venceu. */
+export function hasLateActiveStage(e: EvaluatedOpenProject): boolean {
+  return e.stages.some((s) => isActiveStage(s) && s.late);
+}
+
 /**
  * Monta o painel. `actor` não precisa trazer `org`: ele é carregado aqui, na hora, para as unidades participantes
  * dos projetos abertos (lança `OrgUnavailableError` se a leitura falhar).
@@ -199,7 +243,7 @@ export async function getExecutionDashboard(
   ]);
 
   const byState = new Map<string, number>(grouped.map((g) => [g.status, g._count._all]));
-  const evaluated = openRows.map((r) => evaluate(r, now));
+  const { evaluated, scoped, visible } = await scopeOpenProjects(db, actor, openRows, now, loadOrg);
   const late = { AGUARDANDO_ALOCACAO: 0, EM_ANDAMENTO: 0 };
   for (const e of evaluated) if (e.statusGeral === 'atrasado') late[e.row.status as keyof typeof late] += 1;
   const aguardando = Math.max(0, (byState.get('AGUARDANDO_ALOCACAO') ?? 0) - late.AGUARDANDO_ALOCACAO);
@@ -212,16 +256,6 @@ export async function getExecutionDashboard(
     cancelado: byState.get('CANCELADO') ?? 0,
   };
   const total = Object.values(statusCounts).reduce((a, b) => a + b, 0);
-
-  // Hierarquia lida na hora, escopada às unidades participantes (sem cache; 503 se falhar, inclusive Presidência).
-  const unitCodes = Array.from(new Set(openRows.flatMap((r) => r.stages.map((s) => s.unit.code))));
-  const scoped = await loadOrg(db, actor, unitCodes);
-  const visible = evaluated.filter((e) =>
-    canViewProjectDetail(scoped, {
-      participatingUnitCodes: e.stages.map((s) => s.unit.code),
-      activeTeamMemberIds: e.row.stages.flatMap((s) => s.team.map((m) => m.userId)),
-    }),
-  );
 
   let detail: ExecutionDetailDTO | null = null;
   if (visible.length > 0 || isGlobal(scoped) || isProjectDirector(scoped)) {
