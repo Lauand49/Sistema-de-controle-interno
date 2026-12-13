@@ -6,7 +6,7 @@ Três lotes, com verificação ao fim de cada um. Branch `etapa-11-home-paineis`
 
 ## Tasks
 
-- [ ] 1. Lote 1: indicadores e ações da Home
+- [x] 1. Lote 1: indicadores e ações da Home
   - [x] 1.1 Criar `lib/home/active-cards.ts` e `lib/home/meetings.ts` (puros)
     - `effectiveKind`, `isOpenPhase`, `countActiveCards`, `selectUpcomingMeetings`, conforme o design
     - _Requirements: 1.2, 1.3, 2.1_
@@ -34,27 +34,27 @@ Três lotes, com verificação ao fim de cada um. Branch `etapa-11-home-paineis`
   - [x] 1.8 Escrever teste de integração da Home
     - `tests/home/integration/home.int.test.ts` com `assertTestDatabase`
     - _Requirements: 1.1, 1.2, 1.4, 7.2_
-  - [ ] 1.9 Checkpoint do Lote 1
+  - [x] 1.9 Checkpoint do Lote 1
     - `npx tsc --noEmit`, `npm test`, `npm run test:int`, `npm run build`
 
 - [ ] 2. Lote 2: gráficos dos painéis
-  - [ ] 2.1 Criar `components/charts/BarChart.tsx` e `WeeklySeries.tsx`
+  - [x] 2.1 Criar `components/charts/BarChart.tsx` e `WeeklySeries.tsx`
     - Valor escrito, tabela `sr-only`, rótulo de escopo, tokens, 360 px
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5_
-  - [ ] 2.2 Criar `lib/dashboards/commercial-series.ts` e ligar `wonSeries` ao painel de Negócios
+  - [x] 2.2 Criar `lib/dashboards/commercial-series.ts` e ligar `wonSeries` ao painel de Negócios
     - _Requirements: 3.3, 3.4, 3.5, 4.4_
-  - [ ] 2.3 Escrever property test: Série semanal soma o total
+  - [x] 2.3 Escrever property test: Série semanal soma o total
     - `tests/dashboards/commercial-series.p4.property.test.ts`, 100 execuções
     - **Property 4: Série semanal soma o total**
     - **Validates: Requirements 3.4**
-  - [ ] 2.4 Usar os gráficos em `PipePhases`, `LeadsSummary` e `CommercialSummary`
+  - [x] 2.4 Usar os gráficos em `PipePhases`, `LeadsSummary` e `CommercialSummary`
     - _Requirements: 3.1, 3.2, 3.3, 3.5_
-  - [ ] 2.5 Painel de Projetos: status, etapas atrasadas e pendências do cliente
+  - [x] 2.5 Painel de Projetos: status, etapas atrasadas e pendências do cliente
     - `lib/execucao/dashboard.ts` (`clientPendencies`) e `ExecutionDashboardSection`
     - _Requirements: 4.1, 4.2, 4.4_
-  - [ ] 2.6 Visão da Presidência em `/paineis`
+  - [x] 2.6 Visão da Presidência em `/paineis`
     - _Requirements: 4.3_
-  - [ ] 2.7 Escrever testes de componentes e de integração dos painéis
+  - [x] 2.7 Escrever testes de componentes e de integração dos painéis
     - `tests/charts/*.test.tsx`, ajuste dos testes de painel, integração das pendências do cliente
     - _Requirements: 4.2, 5.1, 5.2, 5.5, 7.2, 7.3_
   - [ ] 2.8 Checkpoint do Lote 2
