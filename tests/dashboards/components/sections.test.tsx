@@ -61,6 +61,9 @@ describe('PipePhases', () => {
       expect(bar.getAttribute('aria-hidden')).toBe('true');
     }
     expect(screen.getByText('7 cards')).toBeTruthy();
+    // Gráfico de Situação atual com tabela equivalente (home-paineis-demo R3.1, R5).
+    expect(screen.getByText('Situação atual')).toBeTruthy();
+    expect(screen.getByRole('table', { name: 'Cards por fase: Funil Comercial. Situação atual' })).toBeTruthy();
   });
 
   it('sem funis mostra o estado vazio', () => {
@@ -88,6 +91,7 @@ describe('LeadsSummary', () => {
     expect(items).toEqual(['Importado4', 'Pendente0', 'Em andamento2', 'Convertido em card1', 'Descartado3']);
     expect(screen.getByText(/Taxa de conversão no período/).textContent).toContain('25% (1 de 4)');
     expect(screen.getByRole('rowheader', { name: 'Sem responsável' })).toBeTruthy();
+    expect(screen.getByRole('table', { name: 'Por status. Situação atual' })).toBeTruthy();
   });
 
   it('sem leads mostra o estado vazio', () => {
