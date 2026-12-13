@@ -1,14 +1,11 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { SciTecNavbar } from '@/components/navigation/SciTecNavbar';
 import { useProfile } from '@/contexts/ProfileContext';
 import {
-  LayoutDashboard,
-  Kanban,
   Wrench,
-  TrendingUp,
   Users,
   Building2,
   ArrowRight,
@@ -16,90 +13,22 @@ import {
   CheckSquare,
   Scale,
   Palette,
-  Send,
-  Calendar,
-  DollarSign,
-  Receipt,
-  CheckCircle2,
-  AlertCircle,
 } from 'lucide-react';
-import { Pipe, CrossDeptRequest } from '@/types';
-import { PageHeader, StatCard } from '@/components/ui/Display';
+import { PageHeader } from '@/components/ui/Display';
+import { PeriodSelector, usePeriodo } from '@/components/dashboards/PeriodSelector';
+import { HomeOverview } from '@/components/home/HomeOverview';
 
 export default function HomeDashboard() {
+  return (
+    <Suspense fallback={null}>
+      <HomeContent />
+    </Suspense>
+  );
+}
+
+function HomeContent() {
   const { currentProfile } = useProfile();
-  const [loading, setLoading] = useState(true);
-  const [metrics, setMetrics] = useState({
-    activeCards: 0,
-    proposals: 0,
-    won: 0,
-    pendingLeads: 0,
-    pendingRequests: 0,
-  });
-  const [recentRequests, setRecentRequests] = useState<CrossDeptRequest[]>([]);
-
-  useEffect(() => {
-    const fetchDashboardData = async () => {
-      try {
-        const [pipesRes, leadsRes, reqsRes] = await Promise.all([
-          fetch('/api/pipes'),
-          fetch('/api/tools/leads'),
-          fetch('/api/requests?status=PENDING'),
-        ]);
-
-        let activeCards = 0;
-        let proposals = 0;
-        let won = 0;
-
-        if (pipesRes.ok) {
-          const pipesData: Pipe[] = await pipesRes.json();
-          pipesData.forEach((pipe) => {
-            pipe.phases.forEach((phase) => {
-              activeCards += phase.cards.length;
-              if (phase.name.toLowerCase().includes('proposta')) {
-                proposals += phase.cards.length;
-              }
-              if (
-                phase.name.toLowerCase().includes('ganho') ||
-                phase.name.toLowerCase().includes('fechado')
-              ) {
-                won += phase.cards.length;
-              }
-            });
-          });
-        }
-
-        let pendingLeads = 0;
-        if (leadsRes.ok) {
-          const leadsData = await leadsRes.json();
-          pendingLeads = leadsData.stats?.pending || 0;
-        }
-
-        let pendingRequests = 0;
-        if (reqsRes.ok) {
-          const reqsData = await reqsRes.json();
-          if (Array.isArray(reqsData)) {
-            pendingRequests = reqsData.length;
-            setRecentRequests(reqsData.slice(0, 3));
-          }
-        }
-
-        setMetrics({
-          activeCards,
-          proposals,
-          won,
-          pendingLeads,
-          pendingRequests,
-        });
-      } catch (error) {
-        console.error('Erro ao carregar métricas:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchDashboardData();
-  }, []);
+  const { periodo, ready } = usePeriodo();
 
   const sectorWorkspaces = [
     {
@@ -151,17 +80,17 @@ export default function HomeDashboard() {
       <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
         <PageHeader
           title="ScitecJr"
-          subtitle="Visão geral dos processos, leads e solicitações da empresa júnior."
-          actions={<img src="/brand/mascote.png" alt="Mascote SciTec jr." className="h-16 w-auto object-contain" />}
+          subtitle="O que precisa da sua atenção hoje: reuniões, propostas, tarefas e projetos."
+          actions={
+            <>
+              <PeriodSelector />
+              <img src="/brand/mascote.png" alt="Mascote SciTec jr." className="hidden h-16 w-auto object-contain sm:block" />
+            </>
+          }
         />
-        {/* Global Metrics Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-          <StatCard label="Cards Ativos" icon={Kanban} tone="default" value={loading ? '--' : metrics.activeCards} />
-          <StatCard label="Propostas" icon={TrendingUp} tone="default" value={loading ? '--' : metrics.proposals} />
-          <StatCard label="Fechado/Ganho" icon={Building2} tone="success" value={loading ? '--' : metrics.won} />
-          <StatCard label="Leads Triagem" icon={Users} tone="default" value={loading ? '--' : metrics.pendingLeads} />
-          <StatCard label="Solicitações entre setores" icon={Send} tone="danger" value={loading ? '--' : metrics.pendingRequests} className="col-span-2 lg:col-span-1" />
-        </div>
+
+        <HomeOverview periodo={ready ? periodo : null} />
+
         {/* WORKSPACES POR DIRETORIA / SETOR */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
@@ -207,53 +136,6 @@ export default function HomeDashboard() {
                 </Link>
               );
             })}
-          </div>
-        </div>
-
-        {/* RECENT CROSS-DEPT REQUESTS PREVIEW */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-primary-soft flex items-center gap-2">
-              <Send className="w-4 h-4 text-primary-soft" /> Central de Solicitações Intersetoriais
-            </h3>
-            <Link
-              href="/requests"
-              className="text-xs font-semibold text-primary-soft hover:text-primary-soft flex items-center gap-1 transition-colors"
-            >
-              Ver Todas as Solicitações <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="rounded-card bg-surface-raised/60 border border-border p-4 space-y-3">
-            {recentRequests.length === 0 ? (
-              <div className="p-6 text-center text-xs text-fg-muted">
-                Nenhuma solicitação pendente no momento.
-              </div>
-            ) : (
-              recentRequests.map((req) => (
-                <div
-                  key={req.id}
-                  className="p-3.5 rounded-control bg-surface-sunken/80 border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
-                >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-fg">{req.title}</span>
-                      <span className="text-[11px] text-primary-soft font-semibold">
-                        {req.fromDept} <ArrowRight className="inline w-3 h-3" aria-label="para" /> {req.toDept}
-                      </span>
-                    </div>
-                    <p className="text-fg-muted text-[11px] line-clamp-1">{req.description}</p>
-                  </div>
-
-                  <Link
-                    href="/requests"
-                    className="px-3 py-1.5 rounded-lg bg-surface-hover hover:bg-primary-subtle text-primary-soft text-[11px] font-semibold flex items-center gap-1 shrink-0"
-                  >
-                    Atender <ArrowRight className="w-3 h-3" />
-                  </Link>
-                </div>
-              ))
-            )}
           </div>
         </div>
 
