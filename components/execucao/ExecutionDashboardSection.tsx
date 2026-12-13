@@ -2,14 +2,15 @@
 
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, CalendarClock, CircleDollarSign, Gauge, RefreshCw } from 'lucide-react';
+import { AlertTriangle, CalendarClock, CircleDollarSign, Gauge, PauseCircle, RefreshCw } from 'lucide-react';
+import { BarChart } from '@/components/charts/BarChart';
 import { PeriodSelector, usePeriodo } from '@/components/dashboards/PeriodSelector';
 import { DashboardSection, SectionEmpty } from '@/components/dashboards/DashboardSection';
 import { Badge, ErrorState, LoadingState, StatCard } from '@/components/ui/Display';
 import { Button } from '@/components/ui/Button';
 import { STATUS_GERAL_META, STATUS_GERAL_ORDER } from '@/components/execucao/StatusBadge';
 import { PERIOD_LABEL, formatDayKey, formatInt } from '@/lib/dashboards/format';
-import type { Periodo } from '@/lib/dashboards/period';
+import { saoPauloDayKey, type Periodo } from '@/lib/dashboards/period';
 import type { StatusGeral } from '@/lib/execucao/types';
 
 /** Formato da resposta de GET /api/dashboards/execucao (só o que a tela usa). */
@@ -26,6 +27,14 @@ export interface ExecutionDashboardView {
       unit: { code: string; name: string };
       order: number;
       effectiveDueDate: string;
+    }>;
+    /** Pendências do cliente abertas (ausente em respostas antigas). */
+    clientPendencies?: Array<{
+      projectId: string;
+      projectName: string;
+      unit: { code: string; name: string };
+      startedAt: string;
+      reason: string;
     }>;
   } | null;
 }
@@ -139,21 +148,18 @@ function Loaded({ data, periodo }: { data: ExecutionDashboardView; periodo: Peri
       {data.total === 0 ? (
         <SectionEmpty>Nenhum projeto em execução ainda.</SectionEmpty>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" aria-label="Projetos por situação">
-          {STATUS_GERAL_ORDER.map((s) => {
-            const meta = STATUS_GERAL_META[s];
-            return (
-              <li key={s}>
-                <StatCard
-                  label={meta.label}
-                  value={formatInt(data.statusCounts[s] ?? 0)}
-                  icon={meta.icon}
-                  tone={s === 'atrasado' && (data.statusCounts[s] ?? 0) > 0 ? 'danger' : 'default'}
-                />
-              </li>
-            );
-          })}
-        </ul>
+        <div className="rounded-card border border-border bg-surface-raised p-4">
+          <BarChart
+            title="Projetos por situação"
+            scope="ATUAL"
+            itemHeader="Situação"
+            valueHeader="Projetos"
+            items={STATUS_GERAL_ORDER.map((s) => {
+              const value = data.statusCounts[s] ?? 0;
+              return { key: s, label: STATUS_GERAL_META[s].label, value, tone: s === 'atrasado' && value > 0 ? 'danger' : 'default' };
+            })}
+          />
+        </div>
       )}
 
       <div className="rounded-card border border-border bg-surface-raised p-4">
@@ -254,8 +260,47 @@ function Loaded({ data, periodo }: { data: ExecutionDashboardView; periodo: Peri
               </ul>
             )}
           </div>
+
+          <ClientPendencies items={detail.clientPendencies ?? []} />
         </div>
       ) : null}
+    </div>
+  );
+}
+
+const LINK_CLASS =
+  'font-medium text-primary-soft hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
+
+/** Pendências do cliente abertas: projeto (link), unidade, início e motivo (R4.2). */
+function ClientPendencies({ items }: { items: NonNullable<NonNullable<ExecutionDashboardView['detail']>['clientPendencies']> }) {
+  return (
+    <div>
+      <h3 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-fg">
+        <PauseCircle className="h-4 w-4 text-warning-soft" aria-hidden="true" />
+        Pendências do cliente em aberto
+      </h3>
+      {items.length === 0 ? (
+        <SectionEmpty>Nenhuma pendência do cliente em aberto.</SectionEmpty>
+      ) : (
+        <ul className="divide-y divide-border rounded-card border border-border">
+          {items.map((p, i) => (
+            <li key={`${p.projectId}-${p.startedAt}-${i}`} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
+              <span className="min-w-0">
+                <Link href={`/projetos/${encodeURIComponent(p.projectId)}`} className={LINK_CLASS}>
+                  {p.projectName}
+                </Link>
+                <span className="text-fg-muted"> · {p.unit.name}</span>
+                {p.reason ? (
+                  <span className="block truncate text-xs text-fg-muted" title={p.reason}>
+                    {p.reason}
+                  </span>
+                ) : null}
+              </span>
+              <Badge tone="warning" icon={PauseCircle}>Desde {formatDayKey(saoPauloDayKey(new Date(p.startedAt)))}</Badge>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

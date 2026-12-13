@@ -59,10 +59,23 @@ export interface LateStageDTO {
   effectiveDueDate: string;
 }
 
+/** Pendência do cliente aberta (`endedAt` nulo) de um projeto aberto cujo detalhe o ator pode ver (R4.2). */
+export interface ClientPendencyDTO {
+  projectId: string;
+  projectName: string;
+  /** Unidade da etapa pausada pela pendência. */
+  unit: { code: string; name: string };
+  /** Início da pendência, ISO 8601. */
+  startedAt: string;
+  reason: string;
+}
+
 export interface ExecutionDetailDTO {
   byUnit: UnitExecutionDTO[];
   byDeadline: DeadlineBuckets;
   lateStages: LateStageDTO[];
+  /** Mais antigas primeiro. */
+  clientPendencies: ClientPendencyDTO[];
 }
 
 export interface ExecutionDashboardDTO {
@@ -99,7 +112,7 @@ const openRowArgs = {
         team: { select: { userId: true } },
       },
     },
-    pendencies: { select: { stageId: true, startedAt: true, endedAt: true } },
+    pendencies: { select: { stageId: true, startedAt: true, endedAt: true, reason: true } },
   },
 } satisfies Prisma.ProjectFindManyArgs;
 
@@ -153,6 +166,28 @@ function bucketOf(effective: string, late: boolean, todayKey: string): keyof Dea
   if (late) return 'atrasado';
   if (effective === todayKey) return 'hoje';
   return effective <= addDays(todayKey, 7) ? 'proximos7Dias' : 'depois';
+}
+
+/** Pendências do cliente abertas dos projetos visíveis, com a unidade da etapa pausada; mais antigas primeiro. */
+function openClientPendencies(visible: readonly Evaluated[]): ClientPendencyDTO[] {
+  const out: Array<ClientPendencyDTO & { t: number }> = [];
+  for (const e of visible) {
+    const unitOf = new Map(e.row.stages.map((s) => [s.id, s.unit]));
+    for (const p of e.row.pendencies) {
+      if (p.endedAt !== null) continue;
+      const unit = unitOf.get(p.stageId);
+      if (!unit) continue;
+      out.push({
+        projectId: e.row.id,
+        projectName: e.row.card.title,
+        unit: { code: unit.code, name: unit.name },
+        startedAt: p.startedAt.toISOString(),
+        reason: p.reason ?? '',
+        t: p.startedAt.getTime(),
+      });
+    }
+  }
+  return out.sort((a, b) => a.t - b.t || a.projectName.localeCompare(b.projectName, 'pt-BR')).map(({ t: _t, ...dto }) => dto);
 }
 
 function toDecimal(value: { toFixed(digits: number): string } | null | undefined): string {
@@ -288,6 +323,7 @@ export async function getExecutionDashboard(
       byUnit: Array.from(units.values()).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
       byDeadline,
       lateStages,
+      clientPendencies: openClientPendencies(visible),
     };
   }
 
