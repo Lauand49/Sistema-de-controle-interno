@@ -37,7 +37,7 @@ Três lotes, com verificação ao fim de cada um. Branch `etapa-11-home-paineis`
   - [x] 1.9 Checkpoint do Lote 1
     - `npx tsc --noEmit`, `npm test`, `npm run test:int`, `npm run build`
 
-- [ ] 2. Lote 2: gráficos dos painéis
+- [x] 2. Lote 2: gráficos dos painéis
   - [x] 2.1 Criar `components/charts/BarChart.tsx` e `WeeklySeries.tsx`
     - Valor escrito, tabela `sr-only`, rótulo de escopo, tokens, 360 px
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5_
@@ -57,14 +57,14 @@ Três lotes, com verificação ao fim de cada um. Branch `etapa-11-home-paineis`
   - [x] 2.7 Escrever testes de componentes e de integração dos painéis
     - `tests/charts/*.test.tsx`, ajuste dos testes de painel, integração das pendências do cliente
     - _Requirements: 4.2, 5.1, 5.2, 5.5, 7.2, 7.3_
-  - [ ] 2.8 Checkpoint do Lote 2
+  - [x] 2.8 Checkpoint do Lote 2
     - `npx tsc --noEmit`, `npm test`, `npm run test:int`, `npm run build`
 
 - [ ] 3. Lote 3: demonstração em `scitec_test`
-  - [ ] 3.1 Criar `scripts/demo/fixtures.ts` e os comandos `demo:fixtures` e `demo:fixtures:clean`
+  - [x] 3.1 Criar `scripts/demo/fixtures.ts` e os comandos `demo:fixtures` e `demo:fixtures:clean`
     - Só `TEST_DATABASE_URL`, `assertTestDatabase`, idempotente, prefixo `[DEMO]`
     - _Requirements: 6.1, 6.2, 6.3, 6.4_
-  - [ ] 3.2 Carregar a demonstração e conferir os números contra o banco
+  - [x] 3.2 Carregar a demonstração e conferir os números contra o banco
     - _Requirements: 6.5_
   - [ ] 3.3 Capturas em desktop e celular, temas claro e escuro; fluxo lead → reunião → proposta → fechamento → projeto; teclado; visibilidade por perfil
     - _Requirements: 5.3, 5.4, 6.5_
