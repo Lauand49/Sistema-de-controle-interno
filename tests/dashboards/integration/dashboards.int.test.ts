@@ -265,6 +265,13 @@ describe.skipIf(!RUN_DB_TESTS)('dashboards — repositório, rotas e migração 
       select: { id: true },
     });
     userIds.push(u.id);
+    // Desde a Etapa 9 a gerência oficial vive em UnitManagerAssignment (as rotas carregam `org`); as colunas legadas
+    // (departmentRole / SectorMember.role) são só o espelho. Sem a atribuição a pessoa não seria Gerente nas rotas.
+    const managed: (DeptCode | SectorCode)[] = [
+      ...(data.dept && data.deptRole === 'GERENTE' ? [data.dept] : []),
+      ...(data.sectors ?? []).filter(([, role]) => role === 'GERENTE').map(([code]) => code),
+    ];
+    for (const code of managed) await prisma.unitManagerAssignment.create({ data: { unitId: units[code], userId: u.id } });
     return u.id;
   }
 
@@ -496,6 +503,7 @@ describe.skipIf(!RUN_DB_TESTS)('dashboards — repositório, rotas e migração 
     await prisma.auditLog.deleteMany({
       where: { OR: [{ actorId: { in: userIds } }, { targetUserId: { in: userIds } }] },
     });
+    await prisma.unitManagerAssignment.deleteMany({ where: { userId: { in: userIds } } }); // FK Restrict para o usuário
     await prisma.user.deleteMany({ where: { id: { in: userIds } } }); // vínculos de setor em cascata
     await prisma.$disconnect();
   }, 60_000);

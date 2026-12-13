@@ -271,8 +271,12 @@ describe.skipIf(!RUN_INTEGRATION)('execucao-projetos — manager-service (Postgr
   });
 
   it('só delega em unidade em vacância, a assessor membro da própria unidade', async () => {
+    // Cobertura "velha" (carregada antes da nomeação): o serviço relê a vacância na transação e recusa com 409.
+    const staleDir = await run((tx) => withOrg(tx, dir, 'TEC_SOFTWARE'));
     await appoint('TEC_SOFTWARE', id('n1'));
-    await expect(grant('TEC_SOFTWARE', id('n2'))).rejects.toMatchObject({ status: 409, code: 'UNIT_NOT_VACANT' });
+    await expect(run((tx) => svc.grantDelegation(tx, 'TEC_SOFTWARE', id('n2'), staleDir, 'Vacância'))).rejects.toMatchObject({ status: 409, code: 'UNIT_NOT_VACANT' });
+    // Com a pessoa recarregada, a unidade ocupada já nem está na cobertura: 403.
+    await expect(grant('TEC_SOFTWARE', id('n2'))).rejects.toMatchObject({ status: 403, code: 'FORBIDDEN' });
 
     await resetUnits();
     // g1 não é membro de TEC_SOFTWARE; n1 é gerente de outra unidade (não é Assessor).

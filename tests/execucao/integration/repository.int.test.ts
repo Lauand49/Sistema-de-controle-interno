@@ -42,6 +42,7 @@ describe.skipIf(!RUN_INTEGRATION)('execucao-projetos — repositório (Postgres)
   let repo: Repo;
   const plans = new FakePlanReader();
   const values = new FakeCardValueReader();
+  const ports = { values, proposalPdfs: new FakeProposalPdfReader() };
   let cardSeq = 0;
 
   const run = <T>(fn: (tx: Tx) => Promise<T>) => db.$transaction(fn);
@@ -157,7 +158,6 @@ describe.skipIf(!RUN_INTEGRATION)('execucao-projetos — repositório (Postgres)
     expect(await eventTypes(created.id)).toEqual(types);
 
     // (6) Projeto CONCLUIDO exibe o valor congelado, não o valor atual do Card.
-    const ports = { values, proposalPdfs: new FakeProposalPdfReader() };
     const summary = await repo.getProjectSummary(created.id, presidente, ports, at(9), db);
     expect(summary?.predictedValue).toBe(`R$ ${formatBRL('1500.00')}`);
     // Os demais status seguem o valor atual do Card.
@@ -432,8 +432,9 @@ describe.skipIf(!RUN_INTEGRATION)('execucao-projetos — repositório (Postgres)
     expect(row.cancelledByReversal).toBe(true);
     expect(row.cancelledById).toBe(ana.id);
     const types = await eventTypes(created.id);
-    expect(types).toContain('PROJECT_CANCELLED');
+    // Design: "mesma gravação, evento COMMERCIAL_REVERSAL" (substitui PROJECT_CANCELLED, que é do cancelamento da execução).
     expect(types).toContain('COMMERCIAL_REVERSAL');
+    expect(types).not.toContain('PROJECT_CANCELLED');
 
     // Repetir não muda nada.
     await run((tx) => repo.cancelProjectByCommercialReversal(tx, created.id, ana, at(2)));
@@ -455,7 +456,8 @@ describe.skipIf(!RUN_INTEGRATION)('execucao-projetos — repositório (Postgres)
     await run((tx) => repo.cancelProjectExecution(tx, fresh.id, 'Cliente desistiu', ana, at(6)));
     const stages = await db.projectStage.findMany({ where: { projectId: fresh.id }, include: { team: true } });
     expect(stages.every((s) => s.team.length === 0)).toBe(true);
-    expect(stages[0].actualSize).toBe(2);
+    // Sem orderBy o Postgres não garante a ordem (a linha atualizada vai para o fim): localiza a etapa pelo id.
+    expect(stages.find((s) => s.id === fresh.stages[0].id)?.actualSize).toBe(2);
   });
 
   it('pendência do cliente afeta os prazos futuros, mas não altera os prazos gravados', async () => {

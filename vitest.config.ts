@@ -17,6 +17,9 @@ export default defineConfig({
   test: {
     // Padrão `node`; testes de componentes declaram `// @vitest-environment jsdom` no arquivo.
     environment: 'node',
+    // Os testes de integração compartilham UM banco (scitec_test) e mexem em tabelas globais (Unit, OrgRole, gerências):
+    // em paralelo entre arquivos dão deadlock e interferência. Com RUN_DB_TESTS=1 os arquivos rodam em sequência.
+    fileParallelism: process.env.RUN_DB_TESTS !== '1',
     // Apenas arquivos *.test.ts(x): os scripts antigos (tests/lead-tools-test.ts,
     // tests/phase-gate-test.ts) ficam de fora.
     include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx'],
