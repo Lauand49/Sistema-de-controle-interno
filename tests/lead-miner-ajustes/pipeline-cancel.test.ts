@@ -116,6 +116,15 @@ beforeEach(() => {
 });
 
 describe('runBatch sob cancelamento', () => {
+  it('mais itens que workers: nenhum worker pega item inexistente depois do await entre itens (regressão)', async () => {
+    const db = fakeDb({ cancelled: false });
+    claimBatch.mockResolvedValueOnce([item('a'), item('b'), item('c'), item('d')]);
+    analyzeCompany.mockResolvedValue(FAKE_DATA);
+    await expect(runBatch(RUN_ID, makeDeps(db), DEADLINE)).resolves.toBeDefined();
+    expect(persistAnalysis).toHaveBeenCalledTimes(4);
+    expect(persistFailure).not.toHaveBeenCalled();
+    expect(db.miningRun.updateMany).not.toHaveBeenCalled(); // não vira ERRO
+  });
   it('cancelada antes de começar os itens: nada é analisado nem gravado e os claims voltam ao pool', async () => {
     const ctl = { cancelled: false };
     const db = fakeDb(ctl);

@@ -915,6 +915,8 @@ export async function runBatch(runId: string, deps: PipelineDeps, deadline: numb
         stop = true;
         return;
       }
+      // O `await` acima cede a vez: outro worker pode ter pego o último item nesse intervalo.
+      if (next >= items.length) return;
       const item = items[next++];
       started.add(item.id);
       try {

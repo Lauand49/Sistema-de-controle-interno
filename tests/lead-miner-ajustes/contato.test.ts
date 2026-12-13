@@ -183,6 +183,18 @@ describe('migração do trigger', () => {
     expect(sql).toMatch(/BEFORE INSERT OR UPDATE ON "Company"/);
   });
 
+  it('a migração 20261211 usa \\u000b (e não \\v, que no E\'\' do Postgres vira a letra "v") para a tabulação vertical', () => {
+    const sql = readFileSync(
+      join(process.cwd(), 'prisma/migrations/20261211201100_tem_contato_tab_vertical/migration.sql'),
+      'utf8',
+    );
+    const code = sql.split('\n').filter((line) => !line.trim().startsWith('--')).join('\n'); // ignora os comentários
+    expect(code).toContain("E' \\t\\n\\r\\f\\u000b'");
+    expect(code).not.toMatch(/E'[^']*\\v[^']*'/);
+    for (const col of ['telefone', 'whatsappOsm', 'instagramOsm', 'emailOsm']) {
+      expect(code).toContain(`btrim(COALESCE(NEW."${col}", ''), E' \\t\\n\\r\\f\\u000b') <> ''`);
+    }
+  });
   it('a migração 20261020 redefine o trigger com o mesmo conjunto de brancos da função TypeScript', () => {
     const next = readFileSync(
       join(process.cwd(), 'prisma/migrations/20261020000000_tem_contato_whitespace/migration.sql'),
