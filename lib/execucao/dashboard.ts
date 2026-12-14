@@ -244,6 +244,25 @@ export async function loadVisibleOpenProjects(
   return { visible, hasDetailAccess: visible.length > 0 || isGlobal(scoped) || isProjectDirector(scoped) };
 }
 
+/**
+ * Todos os projetos abertos avaliados (`all`, para indicadores agregados visíveis a todo membro ativo) e o subconjunto
+ * cujo detalhe `actor` pode ver (`visible`). Mesma leitura e mesma regra de `getExecutionDashboard` e da Home; a
+ * hierarquia é lida na hora e `OrgUnavailableError` sobe se falhar. Usado pela área de análise (/paineis).
+ */
+export async function loadOpenProjectsForPanels(
+  db: DashboardDb,
+  actor: Person & { id: string; status: string; globalRole: string | null },
+  now: Date = new Date(),
+  loadOrg: LoadActorOrg = defaultLoadActorOrg,
+): Promise<{ all: EvaluatedOpenProject[]; visible: EvaluatedOpenProject[]; hasDetailAccess: boolean }> {
+  const openRows = await db.project.findMany(openRowArgs);
+  const { evaluated, scoped, visible } = await scopeOpenProjects(db, actor, openRows, now, loadOrg);
+  return { all: evaluated, visible, hasDetailAccess: visible.length > 0 || isGlobal(scoped) || isProjectDirector(scoped) };
+}
+
+/** Etapa ativa (LIBERADA ou INICIADA); mesma regra usada pelo painel de execução. */
+export const isActiveProjectStage = isActiveStage;
+
 /** Etapa ativa (liberada ou iniciada) cujo Prazo_Efetivo venceu. */
 export function hasLateActiveStage(e: EvaluatedOpenProject): boolean {
   return e.stages.some((s) => isActiveStage(s) && s.late);
