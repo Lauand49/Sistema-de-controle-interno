@@ -25,10 +25,12 @@ export const SERIE_VALUES = ['propostas', 'ganhos', 'perdas'] as const;
 export const SITUACAO_VALUES = ['aguardando_alocacao', 'em_andamento', 'atrasado', 'concluido', 'cancelado'] as const satisfies readonly StatusGeral[];
 export const PRAZO_VALUES = ['atrasado', 'hoje', '7d', '30d', 'depois'] as const;
 
+export const ETAPAS_VALUES = ['no_prazo', 'atrasada'] as const;
 export type Agrupar = (typeof AGRUPAR_VALUES)[number];
 export type Serie = (typeof SERIE_VALUES)[number];
 export type Situacao = (typeof SITUACAO_VALUES)[number];
 export type Prazo = (typeof PRAZO_VALUES)[number];
+export type EtapasSituacao = (typeof ETAPAS_VALUES)[number];
 
 export interface RangeParams {
   periodo: AnalysisPeriodKey;
@@ -59,6 +61,8 @@ export interface ProjetosFilters {
   setor?: string;
   situacao?: Situacao;
   prazo?: Prazo;
+  /** Situação da ETAPA ativa (no prazo ou atrasada), vinda do gráfico de barras empilhadas por setor. */
+  etapas?: EtapasSituacao;
   /** Pessoa na equipe (ProjectStageMember) de alguma etapa do projeto. Único vínculo confiável com "responsável". */
   resp?: string;
 }
@@ -151,6 +155,8 @@ function parseProjetos(sp: URLSearchParams): ProjetosFilters {
   if (situacao !== undefined) filters.situacao = situacao;
   const prazo = oneOf(single(sp, 'prazo'), PRAZO_VALUES, 'Prazo');
   if (prazo !== undefined) filters.prazo = prazo;
+  const etapas = oneOf(single(sp, 'etapas'), ETAPAS_VALUES, 'Situação da etapa');
+  if (etapas !== undefined) filters.etapas = etapas;
   const resp = text(single(sp, 'resp'), 'Responsável');
   if (resp !== undefined) filters.resp = resp;
   return filters;
@@ -192,6 +198,7 @@ export function serializePanelQuery(query: PanelQuery): URLSearchParams {
     if (f.setor !== undefined) sp.set('setor', f.setor);
     if (f.situacao !== undefined) sp.set('situacao', f.situacao);
     if (f.prazo !== undefined) sp.set('prazo', f.prazo);
+    if (f.etapas !== undefined) sp.set('etapas', f.etapas);
     if (f.resp !== undefined) sp.set('resp', f.resp);
   }
   return sp;

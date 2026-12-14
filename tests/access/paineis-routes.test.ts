@@ -116,7 +116,19 @@ beforeEach(() => {
   world.session = null;
   world.orgDown = false;
   world.own = {
-    'project.findMany': () => [project('p-neg', 'NEGOCIOS', { late: true }), project('p-gente', 'GENTE', { pendency: true, team: ['outro'] })],
+    // A consulta dos encerrados (CONCLUIDO/CANCELADO) não devolve os abertos.
+    'project.findMany': (a: any) =>
+      a?.where?.status?.in?.includes('CONCLUIDO')
+        ? []
+        : [project('p-neg', 'NEGOCIOS', { late: true }), project('p-gente', 'GENTE', { pendency: true, team: ['outro'] })],
+    'phase.findMany': () => [
+      { id: 'n-rp', name: 'Proposta', order: 2, stageType: 'RP', pipe: { name: 'Funil' } },
+      { id: 'n-ganho', name: 'Ganho', order: 3, stageType: 'GANHO', pipe: { name: 'Funil' } },
+    ],
+    'card.findMany': () => [
+      { id: 'c-rp', title: 'Card RP', phaseId: 'n-rp', assigneeId: null, assignee: null, createdAt: new Date(NOW - 2 * DAY), cancelledAt: null },
+      { id: 'c-ganho', title: 'Card ganho', phaseId: 'n-ganho', assigneeId: null, assignee: null, createdAt: new Date(NOW - 3 * DAY), cancelledAt: null },
+    ],
     'project.count': () => 3,
     'project.groupBy': () => [
       { status: 'CONCLUIDO', _count: { _all: 3 } },
@@ -135,13 +147,16 @@ const entrar = (id: Who | null) => {
   world.session = id;
 };
 const ROUTES = {
+  cards: () => import('@/app/api/paineis/negocios/cards/route'),
+  lista: () => import('@/app/api/paineis/projetos/lista/route'),
   geral: () => import('@/app/api/paineis/geral/route'),
   negocios: () => import('@/app/api/paineis/negocios/route'),
   projetos: () => import('@/app/api/paineis/projetos/route'),
 };
 const chamar = async (view: keyof typeof ROUTES, query = '') => {
   const mod = await ROUTES[view]();
-  return mod.GET(new Request(`http://x/api/paineis/${view}${query}`), { params: {} });
+  const path = view === 'cards' ? 'negocios/cards' : view === 'lista' ? 'projetos/lista' : view;
+  return mod.GET(new Request(`http://x/api/paineis/${path}${query}`), { params: {} });
 };
 
 const COMMERCIAL_KEYS = ['commercial', 'propostasAbertas', 'propostasConcluidas', 'ganhos', 'perdas'];
@@ -261,6 +276,8 @@ describe('GET /api/paineis/negocios', () => {
     expect(by.ganhos.note).toMatch(/Não é faturamento/);
     expect(body.filters).toEqual({ agrupar: 'semana' });
     expect(body.appliedFilters).toEqual([]);
+    expect(body.groupedSeries.totals).toEqual({ propostas: 0, ganhos: 1, perdas: 0 });
+    expect(body.pipelineByPhase.phases.map((p: any) => [p.name, p.count])).toEqual([['Proposta', 1], ['Ganho', 1]]);
   });
 
   it.each(WITHOUT_NEGOCIOS)('%s → 403 só com { error }, sem consultar dados comerciais', async (id) => {
@@ -321,14 +338,92 @@ describe('GET /api/paineis/projetos', () => {
     expect(JSON.stringify(body)).not.toContain('Projeto p-');
   });
 
-  it('filtros da visão são validados e devolvidos (ainda sem alterar os números)', async () => {
+  it('filtros da visão são validados, devolvidos e aplicados aos gráficos', async () => {
     entrar('pres');
     const body = await (await chamar('projetos', '?setor=GENTE&situacao=atrasado&prazo=7d')).json();
     expect(body.filters).toEqual({ setor: 'GENTE', situacao: 'atrasado', prazo: '7d' });
-    expect(body.appliedFilters).toEqual([]);
+    expect(body.appliedFilters).toEqual(['setor', 'situacao', 'prazo']);
+    // O único projeto de Gente não está atrasado nem vence em 7 dias: o recorte fica vazio, sem erro.
+    expect(body.charts.deadlineBuckets.total).toBe(0);
   });
 });
 
+describe('GET /api/paineis/negocios/cards', () => {
+  it.each(WITHOUT_NEGOCIOS)('%s → 403 só com { error }, sem consultar dados comerciais (mesmo com parâmetros inválidos)', async (id) => {
+    entrar(id);
+    for (const query of ['?serie=ganhos', '?serie=vendas']) {
+      const r = await chamar('cards', query);
+      expect(r.status).toBe(403);
+      expect(Object.keys((await denialBody(r)).json)).toEqual(['error']);
+    }
+    expect(calls.aggregates).toBe(0);
+  });
+  it.each(WITH_NEGOCIOS)('%s recebe a lista da série com id, título, etapa, responsável e link (sem valores)', async (id) => {
+    entrar(id);
+    const body = await (await chamar('cards', '?serie=ganhos')).json();
+    expect(body.total).toBe(1);
+    expect(body.items).toEqual([expect.objectContaining({ id: 'c-ganho', title: 'Card ganho', phaseName: 'Ganho', serie: 'ganhos', href: '/pipe?openCard=c-ganho' })]);
+    expect(Object.keys(body.items[0])).not.toContain('values');
+  });
+  it('lista de etapa do pipeline = contagem do gráfico; parâmetros inválidos → 400', async () => {
+    entrar('ger');
+    const painel = await (await chamar('negocios')).json();
+    const lista = await (await chamar('cards', '?fase=n-rp')).json();
+    expect(lista.total).toBe(painel.pipelineByPhase.phases.find((p: any) => p.id === 'n-rp').count);
+    expect((await chamar('cards', '?bucket=ontem')).status).toBe(400);
+  });
+});
+describe('GET /api/paineis/projetos/lista', () => {
+  it('alvo obrigatório e válido; bucket só com alvo=entregas → 400', async () => {
+    entrar('pres');
+    expect((await chamar('lista')).status).toBe(400);
+    expect((await chamar('lista', '?alvo=todos')).status).toBe(400);
+    expect((await chamar('lista', '?alvo=prazo&bucket=2026-01-01')).status).toBe(400);
+    expect((await chamar('lista', '?alvo=entregas&bucket=2026-01-01')).status).toBe(200);
+  });
+  it.each(['pres', 'vice', 'dir'] as Who[])('%s vê todos os projetos do recorte com link', async (id) => {
+    entrar(id);
+    const body = await (await chamar('lista', '?alvo=prazo')).json();
+    expect(body).toMatchObject({ total: 2, hiddenCount: 0 });
+    expect(body.items.map((i: any) => i.href).sort()).toEqual(['/projetos/p-gente', '/projetos/p-neg']);
+  });
+  it('a contagem da lista é a do gráfico', async () => {
+    entrar('midias');
+    const painel = await (await chamar('projetos', '?etapas=atrasada')).json();
+    const lista = await (await chamar('lista', '?alvo=etapas&etapas=atrasada')).json();
+    expect(lista.total).toBe(painel.charts.stackedBySector.totals.total);
+  });
+  it.each(['ass', 'midias', 'sem'] as Who[])('%s sem vínculo: recebe só a contagem (total e hiddenCount), nunca nome, id ou link', async (id) => {
+    entrar(id);
+    const r = await chamar('lista', '?alvo=prazo');
+    const body = await r.json();
+    expect(body).toMatchObject({ total: 2, hiddenCount: 2, items: [] });
+    expect(JSON.stringify(body)).not.toContain('p-neg');
+    expect(JSON.stringify(body)).not.toContain('p-gente');
+  });
+  it('ger vê só o projeto da sua unidade e outro (na equipe) só o de Gente', async () => {
+    entrar('ger');
+    expect((await (await chamar('lista', '?alvo=prazo')).json()).items.map((i: any) => i.projectId)).toEqual(['p-neg']);
+    entrar('outro');
+    const body = await (await chamar('lista', '?alvo=prazo')).json();
+    expect(body.items.map((i: any) => i.projectId)).toEqual(['p-gente']);
+    expect(body.hiddenCount).toBe(1);
+  });
+  it('o filtro resp não revela quem está em projeto que a pessoa não pode ver', async () => {
+    entrar('midias');
+    expect((await (await chamar('lista', '?alvo=prazo&resp=outro')).json()).total).toBe(0);
+    expect((await (await chamar('projetos', '?resp=outro')).json()).charts.deadlineBuckets.total).toBe(0);
+    entrar('pres');
+    expect((await (await chamar('lista', '?alvo=prazo&resp=outro')).json()).total).toBe(1);
+  });
+  it('sem sessão 401; hierarquia indisponível 503 para quem depende dela', async () => {
+    entrar(null);
+    expect((await chamar('lista', '?alvo=prazo')).status).toBe(401);
+    world.orgDown = true;
+    entrar('pres');
+    expect((await chamar('lista', '?alvo=prazo')).status).toBe(503);
+  });
+});
 describe('parâmetros inválidos → 400 com mensagem em português', () => {
   it.each([
     ['geral', '?periodo=1y', 'pres'],

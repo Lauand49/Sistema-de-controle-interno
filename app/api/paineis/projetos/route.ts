@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { forbidden, withAuth } from '@/lib/api';
-import { loadOpenProjectsForPanels } from '@/lib/execucao/dashboard';
 import { canViewPanelProjetos, type Person } from '@/lib/permissions';
 import { buildProjetosPanel } from '@/lib/paineis/projetos';
+import { loadProjetoRows } from '@/lib/paineis/projetos-repository';
 import { PANEL_HEADERS, parseOr400 } from '@/lib/paineis/route';
 
 export const runtime = 'nodejs';
@@ -20,7 +20,8 @@ export const GET = withAuth(async (req, { actor: base }) => {
   const now = new Date();
   const { query, window } = parseOr400('projetos', req, now);
   if (query.view !== 'projetos') throw new Error('unreachable');
-  const projects = await loadOpenProjectsForPanels(prisma, person, now);
-  const dto = await buildProjetosPanel({ db: prisma, window, filters: query.filters, projects, now });
+  // Visibilidade dos encerrados só é lida quando o filtro `resp` precisa dela (ele nunca casa com projeto restrito).
+  const { rows, open: projects } = await loadProjetoRows(prisma, person, now, { closedVisibility: query.filters.resp !== undefined });
+  const dto = await buildProjetosPanel({ db: prisma, window, filters: query.filters, projects, rows, now });
   return NextResponse.json(dto, { headers: PANEL_HEADERS });
 });

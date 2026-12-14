@@ -5,6 +5,14 @@
  * dentro do período). A interface mostra "Situação atual" / "No período" a partir dele.
  */
 import type { NegociosFilters, Prazo, ProjetosFilters } from './params';
+import type { ProjetosAnalysis } from './projetos-aggregate';
+import type {
+  ConversionDTO,
+  GroupedSeriesDTO,
+  NegociosFilterOptions,
+  PipelineDTO,
+  VolumeDTO,
+} from './negocios-aggregate';
 import type { AnalysisPeriodKey } from '@/lib/dashboards/period';
 
 export type IndicatorScope = 'ATUAL' | 'PERIODO';
@@ -86,8 +94,18 @@ export interface NegociosDTO {
   indicators: IndicatorDTO[];
   note: string;
   filters: NegociosFilters;
-  /** Filtros que alteraram os números (vazio no Lote 1: a API só valida e devolve o recorte pedido). */
+  /** Filtros (`resp`, `etapa`, `origem`) que alteraram os números; seleção de gráfico e agrupamento não entram. */
   appliedFilters: string[];
+  groupedSeries: GroupedSeriesDTO;
+  pipelineByPhase: PipelineDTO;
+  /** `null` = indisponível (nenhum lead tem origem registrada); veja `unavailable.leadsByOrigin`. */
+  leadsByOrigin: VolumeDTO | null;
+  leadsByAssignee: VolumeDTO;
+  /** `null` quando a coorte (cards criados no período) está vazia; veja `unavailable.conversion`. */
+  conversion: ConversionDTO | null;
+  /** Motivo, em português, de cada gráfico/indicador devolvido como `null`. */
+  unavailable: { leadsByOrigin?: string; conversion?: string };
+  filterOptions: NegociosFilterOptions;
 }
 
 export interface ProjetosDetailDTO {
@@ -107,7 +125,11 @@ export interface ProjetosDTO {
   statusCounts: { scope: 'ATUAL'; aguardando_alocacao: number; em_andamento: number; atrasado: number; concluido: number; cancelado: number };
   /** `null` para quem não vê o detalhe de nenhum projeto (campos ausentes, não zerados). */
   detail: ProjetosDetailDTO | null;
+  /** Gráficos novos (mesmo agregador dos totais e da lista); respeitam os filtros. */
+  charts: ProjetosAnalysis;
+  filterOptions: { setores: { code: string; name: string }[] };
   filters: ProjetosFilters;
+  /** Filtros que alteraram os gráficos e os indicadores do topo (`statusCounts` e `detail` não são filtrados). */
   appliedFilters: string[];
 }
 

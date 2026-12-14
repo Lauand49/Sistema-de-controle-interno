@@ -22,6 +22,16 @@ import {
   VALUE_INDICATOR_NOTE,
 } from '@/lib/execucao/dashboard';
 import type { Prazo, ProjetosFilters } from './params';
+import {
+  PRAZO_ORDER,
+  appliedProjetosFilters,
+  buildProjetosAnalysis,
+  deliveryItems,
+  openProjectRow,
+  projectDeadlineGroup,
+  type ProjetoRow,
+  type ProjetosAnalysis,
+} from './projetos-aggregate';
 import { periodDTO } from './period-dto';
 import {
   PRAZO_LABEL,
@@ -37,16 +47,11 @@ export interface OpenProjects {
   hasDetailAccess: boolean;
 }
 
-export const PRAZO_ORDER: readonly Prazo[] = ['atrasado', 'hoje', '7d', '30d', 'depois'];
+export { PRAZO_ORDER };
 
-/** Grupo de prazo do projeto: atrasado, ou o prazo mais próximo entre o geral e as etapas ativas. */
+/** Grupo de prazo do projeto: atrasado, ou o prazo mais próximo entre o geral e as etapas ativas (regra do agregador). */
 export function deadlineGroupOf(e: EvaluatedOpenProject, todayKey: string): Prazo {
-  if (e.statusGeral === 'atrasado') return 'atrasado';
-  const nearest = [e.generalEffective, ...e.stages.filter(isActiveProjectStage).map((s) => s.effective)].sort()[0];
-  if (nearest === todayKey) return 'hoje';
-  if (nearest <= addDays(todayKey, 7)) return '7d';
-  if (nearest <= addDays(todayKey, 30)) return '30d';
-  return 'depois';
+  return projectDeadlineGroup(openProjectRow(e, true), todayKey) ?? 'depois';
 }
 
 export function deadlineGroups(all: readonly EvaluatedOpenProject[], todayKey: string): DeadlineGroupDTO[] {
@@ -151,38 +156,61 @@ function detailOf(
 }
 
 /**
- * Visão Projetos. Os filtros (setor, situação, prazo, resp) são validados e devolvidos no DTO, mas ainda NÃO alteram
- * os números (`appliedFilters` vazio): o Agregador único com filtros chega no Lote 2.
+ * Visão Projetos. Os indicadores do topo e os gráficos saem do MESMO agregador (`projetos-aggregate.ts`) e respeitam
+ * os filtros (setor, situação, prazo, resp, etapas). `statusCounts` e `detail` seguem sem filtro (foto geral e valores
+ * dos projetos que a pessoa pode ver). `appliedFilters` lista os filtros que alteraram os gráficos.
  */
 export async function buildProjetosPanel(input: {
   db: DashboardDb;
   window: AnalysisWindow;
   filters: ProjetosFilters;
   projects: OpenProjects;
+  rows: readonly ProjetoRow[];
   now: Date;
 }): Promise<ProjetosDTO> {
-  const { db, window, projects, now } = input;
-  const [{ indicators, deadlines }, grouped, value, valueBefore] = await Promise.all([
-    projectTopIndicators(db, window, projects.all, now),
+  const { db, window, projects, rows, filters, now } = input;
+  const todayKey = saoPauloDayKey(now);
+  const [grouped, value, valueBefore] = await Promise.all([
     db.project.groupBy({ by: ['status'], where: { status: { in: ['CONCLUIDO', 'CANCELADO'] } }, _count: { _all: true } }),
     projects.hasDetailAccess ? completedValue(db, window) : Promise.resolve(null),
     projects.hasDetailAccess && window.previous ? completedValue(db, window.previous) : Promise.resolve(null),
   ]);
+  const charts: ProjetosAnalysis = buildProjetosAnalysis(rows, filters, window, todayKey);
+  const count = (k: Prazo) => charts.deadlineBuckets.groups.find((g) => g.key === k)?.count ?? 0;
+  const deliveredBefore = window.previous ? deliveryItems(rows, filters, window.previous, todayKey).length : undefined;
+  const indicators: IndicatorDTO[] = [
+    { key: 'projetosAtivos', label: 'Projetos ativos', value: charts.deadlineBuckets.total, scope: 'ATUAL' },
+    { key: 'projetosAtrasados', label: 'Projetos atrasados', value: count('atrasado'), scope: 'ATUAL' },
+    {
+      key: 'projetosEntregues',
+      label: 'Projetos entregues',
+      value: charts.deliveriesSeries.total,
+      scope: 'PERIODO',
+      ...(deliveredBefore === undefined ? {} : { previous: deliveredBefore }),
+    },
+    { key: 'vencimentosProximos', label: 'Vencem em até 7 dias', value: count('hoje') + count('7d'), scope: 'ATUAL' },
+  ];
   const byState = new Map<string, number>((grouped ?? []).map((g) => [g.status, g._count._all]));
   const open = openStatusCounts(projects.all);
+  const sectors = new Map<string, string>();
+  for (const p of rows) for (const s of p.stages) sectors.set(s.unitCode, s.unitName);
   return {
     view: 'projetos',
     period: periodDTO(window),
     indicators,
-    deadlines: { scope: 'ATUAL', groups: deadlines },
+    deadlines: { scope: 'ATUAL', groups: charts.deadlineBuckets.groups },
     statusCounts: {
       scope: 'ATUAL',
       ...open,
       concluido: byState.get('CONCLUIDO') ?? 0,
       cancelado: byState.get('CANCELADO') ?? 0,
     },
+    charts,
+    filterOptions: {
+      setores: Array.from(sectors, ([code, name]) => ({ code, name })).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
+    },
     detail: value ? detailOf(projects.visible, value, valueBefore?.total) : null,
-    filters: input.filters,
-    appliedFilters: [],
+    filters,
+    appliedFilters: appliedProjetosFilters(filters),
   };
 }
