@@ -67,8 +67,9 @@ Três lotes, com verificação ao fim de cada um. Branch `etapa-11-home-paineis`
   - [x] 3.2 Carregar a demonstração e conferir os números contra o banco
     - _Requirements: 6.5_
   - [ ] 3.3 Capturas em desktop e celular, temas claro e escuro; fluxo lead → reunião → proposta → fechamento → projeto; teclado; visibilidade por perfil
+    - Aberta: capturas, teclado e visibilidade feitos (`/tmp/demo-shots`), mas o passo do plano pela Diretoria de Projetos foi feito pela API (ela não abre o Card do funil de Negócios pela interface; decisão de produto pendente) e o leitor de tela real não foi executado. Ver `docs/HANDOFF.md`.
     - _Requirements: 5.3, 5.4, 6.5_
-  - [ ] 3.4 Atualizar `docs/HANDOFF.md` e escrever o roteiro do piloto
+  - [x] 3.4 Atualizar `docs/HANDOFF.md` e escrever o roteiro do piloto
     - _Requirements: 7.1_
 
 ## Task Dependency Graph
