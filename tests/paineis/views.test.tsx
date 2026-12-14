@@ -191,7 +191,7 @@ describe('Visão Negócios', () => {
     const select = (await screen.findByLabelText('Responsável')) as HTMLSelectElement;
     fireEvent.change(select, { target: { value: 'u1' } });
     expect(nav.replace.mock.calls[0][0]).toBe('/paineis/negocios?resp=u1');
-    let release: () => void = () => {};
+    let release: () => void = () => { };
     bodies['/api/paineis/negocios'] = () => json(200, NEGOCIOS);
     const gate = new Promise<void>((r) => (release = r));
     fetchMock.mockImplementationOnce(async () => {
@@ -310,6 +310,25 @@ describe('Visão Negócios: gráficos refinados (Lote 4)', () => {
     render(<PainelNegociosPage />);
     expect((await screen.findByTestId('conversion-value')).textContent).toBe('0% · 0 de 15 cards');
     expect(screen.getByText('Nenhum lead no período.')).toBeTruthy();
+    expect(screen.queryByText(/Indisponível/)).toBeNull();
+  });
+  it('a etapa aberta no detalhe fica marcada (aria-pressed) e as demais não', async () => {
+    nav.search = 'fase=rp';
+    bodies['/api/paineis/negocios'] = () => json(200, withPhases(FUNIL));
+    render(<PainelNegociosPage />);
+    const frame = await screen.findByRole('region', { name: 'Cards por etapa' });
+    expect(within(frame).getByRole('button', { name: 'Proposta 3' }).getAttribute('aria-pressed')).toBe('true');
+    expect(within(frame).getByRole('button', { name: 'Reunião marcada 4' }).getAttribute('aria-pressed')).toBe('false');
+    expect(within(frame).getByRole('button', { name: 'Ganho 5' }).getAttribute('aria-pressed')).toBe('false');
+  });
+  it('período sem eventos e todos zero: totais 0 no cabeçalho, colunas sem valor e sem erro', async () => {
+    const buckets = NEGOCIOS.groupedSeries.buckets.map((b) => ({ ...b, propostas: 0, ganhos: 0, perdas: 0 }));
+    bodies['/api/paineis/negocios'] = () =>
+      json(200, { ...NEGOCIOS, groupedSeries: { ...NEGOCIOS.groupedSeries, buckets, totals: { propostas: 0, ganhos: 0, perdas: 0 } } });
+    render(<PainelNegociosPage />);
+    const frame = await screen.findByRole('region', { name: 'Propostas, ganhos e perdas' });
+    expect(Array.from(frame.querySelectorAll('header ~ div > p')).map((p) => p.textContent)).toEqual(['0Propostas concluídas', '0Ganhos comerciais', '0Perdas']);
+    expect(within(frame).queryAllByRole('button', { name: /^(Propostas concluídas|Ganhos comerciais|Perdas), \d\d\/\d\d: / })).toHaveLength(0);
     expect(screen.queryByText(/Indisponível/)).toBeNull();
   });
   it('comparação identifica o período atual e o anterior', async () => {

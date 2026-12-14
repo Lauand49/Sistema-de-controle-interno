@@ -174,7 +174,7 @@ export function NegociosView({ data, query }: { data: NegociosDTO; query: PanelQ
               <div className="space-y-5">
                 <HorizontalBars
                   ariaLabel="Cards em andamento por etapa, na ordem do funil"
-                  items={openPhases.map((p) => ({ key: p.id, label: p.name, value: p.count, onSelect: () => select({ fase: p.id }) }))}
+                  items={openPhases.map((p) => ({ key: p.id, label: p.name, value: p.count, onSelect: () => select({ fase: p.id }), selected: filters.fase === p.id }))}
                   max={barMax}
                 />
                 <div>
@@ -186,13 +186,13 @@ export function NegociosView({ data, query }: { data: NegociosDTO; query: PanelQ
                       <HorizontalBars
                         ariaLabel="Desfechos: ganho"
                         tone="success"
-                        items={outcomePhases.filter((p) => p.stageType === 'GANHO').map((p) => ({ key: p.id, label: p.name, value: p.count, onSelect: () => select({ fase: p.id }) }))}
+                        items={outcomePhases.filter((p) => p.stageType === 'GANHO').map((p) => ({ key: p.id, label: p.name, value: p.count, onSelect: () => select({ fase: p.id }), selected: filters.fase === p.id }))}
                         max={barMax}
                       />
                       <HorizontalBars
                         ariaLabel="Desfechos: perdido"
                         tone="danger"
-                        items={outcomePhases.filter((p) => p.stageType !== 'GANHO').map((p) => ({ key: p.id, label: p.name, value: p.count, onSelect: () => select({ fase: p.id }) }))}
+                        items={outcomePhases.filter((p) => p.stageType !== 'GANHO').map((p) => ({ key: p.id, label: p.name, value: p.count, onSelect: () => select({ fase: p.id }), selected: filters.fase === p.id }))}
                         max={barMax}
                       />
                     </>

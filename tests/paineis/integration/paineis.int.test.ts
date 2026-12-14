@@ -377,4 +377,65 @@ describe.skipIf(!RUN_INTEGRATION)('paineis-analise: totais e listas das APIs x S
       expect(r.items).toEqual([]);
     });
   });
+  // ───────────── Filtros combinados, todos zero e soma = total = lista ─────────────
+  describe('Filtros combinados e zeros', () => {
+    const base = `${RANGE}&resp=${U.resp}`;
+    it('Negócios: soma das colunas = total do gráfico = tamanho da lista, por série', async () => {
+      const g = (await get(U.pres, 'negocios', `/api/paineis/negocios?${base}`)).body.groupedSeries;
+      for (const serie of ['propostas', 'ganhos', 'perdas'] as const) {
+        const soma = (g.buckets as any[]).reduce((a, b) => a + b[serie], 0);
+        expect(g.totals[serie]).toBe(soma);
+        const list = await get(U.pres, 'cards', `/api/paineis/negocios/cards?${base}&serie=${serie}`);
+        expect(list.body.total).toBe(soma);
+        expect(list.body.items).toHaveLength(soma);
+      }
+    });
+    it('Negócios: pessoa sem cards e sem eventos tem todos os totais e colunas zerados, com as semanas presentes', async () => {
+      const r = (await get(U.pres, 'negocios', `/api/paineis/negocios?${RANGE}&resp=${U.outsider}`)).body;
+      expect(r.groupedSeries.totals).toEqual({ propostas: 0, ganhos: 0, perdas: 0 });
+      expect(r.groupedSeries.buckets).toHaveLength(4);
+      expect((r.groupedSeries.buckets as any[]).every((b) => b.propostas === 0 && b.ganhos === 0 && b.perdas === 0)).toBe(true);
+      expect(((r.pipelineByPhase.phases as any[]).filter((p) => p.id.startsWith(P))).every((p) => p.count === 0)).toBe(true);
+      const list = await get(U.pres, 'cards', `/api/paineis/negocios/cards?${RANGE}&resp=${U.outsider}&serie=ganhos`);
+      expect(list.body.total).toBe(0);
+      expect(list.body.items).toEqual([]);
+    });
+    it('Negócios: filtros combinados (responsável + etapa + intervalo) restringem pela interseção', async () => {
+      const path = (resp: string, fase: string) => `/api/paineis/negocios/cards?${RANGE}&resp=${resp}&fase=${fase}`;
+      const ganho = await get(U.pres, 'cards', path(U.resp, ids.phase.ganho));
+      // c1, c2 e c7 são do responsável; `outro` não tem responsável e fica de fora
+      expect(sorted((ganho.body.items as any[]).map((i) => i.id))).toEqual(sorted([ids.card.c1, ids.card.c2, ids.card.c7]));
+      expect(ganho.body.total).toBe(3);
+      expect((await get(U.pres, 'cards', path(U.outsider, ids.phase.ganho))).body.total).toBe(0);
+      // ganhos da semana 0 + etapa Ganho: só c1; a etapa Perdido não tem ganho
+      const com = await get(U.pres, 'cards', `/api/paineis/negocios/cards?${base}&serie=ganhos&bucket=${WEEK(0)}&fase=${ids.phase.ganho}`);
+      expect((com.body.items as any[]).map((i) => i.id)).toEqual([ids.card.c1]);
+    });
+    it('Projetos: pessoa sem projetos tem entregas e situação zeradas e listas vazias', async () => {
+      const r = (await get(U.pres, 'projetos', `/api/paineis/projetos?${RANGE}&resp=${U.outsider}`)).body.charts;
+      expect(r.deliveriesSeries.total).toBe(0);
+      expect((r.deliveriesSeries.buckets as any[]).map((b) => b.count)).toEqual([0, 0, 0, 0]);
+      expect((r.deadlineBuckets.groups as any[]).every((g) => g.count === 0)).toBe(true);
+      const l = (await get(U.pres, 'lista', `/api/paineis/projetos/lista?${RANGE}&resp=${U.outsider}&alvo=entregas`)).body;
+      expect(l.total).toBe(0);
+      expect(l.items).toEqual([]);
+      expect(l.hiddenCount).toBe(0);
+    });
+    it('Projetos: soma das entregas = total do gráfico = tamanho da lista (visíveis + ocultos), e filtros combinados', async () => {
+      const s = (await get(U.pres, 'projetos', `/api/paineis/projetos?${base}`)).body.charts.deliveriesSeries;
+      expect((s.buckets as any[]).reduce((a, b) => a + b.count, 0)).toBe(s.total);
+      const todas = (await get(U.pres, 'lista', `/api/paineis/projetos/lista?${base}&alvo=entregas`)).body;
+      expect(todas.total).toBe(s.total);
+      expect(todas.items.length + todas.hiddenCount).toBe(todas.total);
+      // equipe vê só os seus: o total é o mesmo e o restante vira contagem
+      const eq = (await get(U.resp, 'lista', `/api/paineis/projetos/lista?${base}&alvo=entregas`)).body;
+      expect(eq.total).toBe(s.total);
+      expect(eq.items.length + eq.hiddenCount).toBe(eq.total);
+      // responsável + setor + situação das etapas: interseção dos três
+      const a = (await get(U.pres, 'lista', `/api/paineis/projetos/lista?${base}&alvo=etapas&setor=ENG_INOVACAO&etapas=atrasada`)).body;
+      expect(a.total).toBe(0);
+      const b = (await get(U.pres, 'lista', `/api/paineis/projetos/lista?${base}&alvo=etapas&setor=TEC_SOFTWARE&etapas=atrasada`)).body;
+      expect((b.items as any[]).map((i) => i.name)).toEqual([titles.p_A]);
+    });
+  });
 });
