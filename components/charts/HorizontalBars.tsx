@@ -1,0 +1,64 @@
+'use client';
+import React from 'react';
+import Link from 'next/link';
+import { FOCUS, SOLID_BG, fmtInt, type SolidTone } from './chart-kit';
+
+export interface HBarItem {
+  key: string;
+  label: string;
+  value: number;
+  /** Destaque opcional (ex.: atrasados); muda a cor e o texto continua igual. */
+  highlight?: boolean;
+  href?: string;
+  onSelect?: () => void;
+}
+
+/** Barra simples por item, na ordem dada, com escala comum (ou `max` fixo), nome completo à esquerda e valor à direita. */
+export function HorizontalBars({
+  items,
+  tone = 'primary',
+  highlightTone = 'danger',
+  max,
+  ariaLabel,
+}: {
+  items: readonly HBarItem[];
+  tone?: SolidTone;
+  highlightTone?: SolidTone;
+  max?: number;
+  ariaLabel: string;
+}) {
+  const scale = Math.max(1, max ?? 0, ...items.map((i) => i.value));
+  return (
+    <ul aria-label={ariaLabel} className="space-y-1.5">
+      {items.map((it) => {
+        const row = (
+          <span className="grid w-full grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] items-center gap-3 text-left">
+            <span className="line-clamp-2 break-words text-sm text-fg">{it.label}</span>
+            <span className="block h-4" aria-hidden="true">
+              {it.value > 0 && (
+                <span className={`block h-full rounded-r-sm ${SOLID_BG[it.highlight ? highlightTone : tone]}`} style={{ width: `${(it.value / scale) * 100}%` }} />
+              )}
+            </span>
+            <span className="min-w-8 text-right text-sm font-medium tabular-nums text-fg">{fmtInt(it.value)}</span>
+          </span>
+        );
+        const cls = `block w-full rounded-control px-1 py-1 hover:bg-surface-hover ${FOCUS}`;
+        return (
+          <li key={it.key}>
+            {it.href ? (
+              <Link href={it.href} className={cls}>
+                {row}
+              </Link>
+            ) : it.onSelect ? (
+              <button type="button" onClick={it.onSelect} className={cls}>
+                {row}
+              </button>
+            ) : (
+              <div className="px-1 py-1">{row}</div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

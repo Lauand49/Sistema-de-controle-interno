@@ -137,3 +137,33 @@ export function SrTable({
 export function pct(value: number, total: number): string {
   return total > 0 ? `${Math.round((value / total) * 100)}%` : '0%';
 }
+
+/**
+ * Eixo inteiro para gráficos de contagem. Devolve de 3 a 5 linhas de grade (contando o zero), de passo inteiro (1, 2, 5
+ * vezes uma potência de 10), com o topo SEMPRE maior que o maior valor, para sobrar espaço ao rótulo da coluna mais alta.
+ */
+export function niceIntegerTicks(maxValue: number): { ticks: number[]; max: number; step: number } {
+  const m = Number.isFinite(maxValue) && maxValue > 0 ? Math.ceil(maxValue) : 0;
+  for (let pow = 1; ; pow *= 10) {
+    for (const mult of [1, 2, 5]) {
+      const step = mult * pow;
+      const top = Math.max((Math.floor(m / step) + 1) * step, 2 * step);
+      const intervals = top / step;
+      if (intervals >= 2 && intervals <= 4) {
+        return { ticks: Array.from({ length: intervals + 1 }, (_, i) => i * step), max: top, step };
+      }
+    }
+  }
+}
+/** Número no padrão pt-BR (milhar com ponto). */
+export function fmtInt(n: number): string {
+  return n.toLocaleString('pt-BR');
+}
+/** Cores de preenchimento sólido, só tokens: roxo (entregas, seleção), azul (propostas), verde (ganhos), vermelho (atraso, perda). */
+export type SolidTone = 'primary' | 'info' | 'success' | 'danger';
+export const SOLID_BG: Record<SolidTone, string> = {
+  primary: 'bg-primary',
+  info: 'bg-info',
+  success: 'bg-success',
+  danger: 'bg-danger',
+};
