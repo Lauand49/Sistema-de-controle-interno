@@ -30,13 +30,13 @@ Três lotes com verificação ao fim de cada um. Branch `etapa-12-redesign-paine
     - `npx tsc --noEmit`, `npm test`, `npm run build`
 
 - [ ] 2. Lote 2: gráficos e interações
-  - [ ] 2.1 Componentes de gráfico novos
+  - [x] 2.1 Componentes de gráfico novos
     - `GroupedColumns`, `StackedBars`, `LineSeries`, `DonutChart`, `DeadlineTimeline`
     - _Requirements: 6.3, 6.4, 6.5, 6.7_
-  - [ ] 2.2 Agregadores de Negócios e de Projetos e rotas de detalhe
+  - [x] 2.2 Agregadores de Negócios e de Projetos e rotas de detalhe
     - `negocios-aggregate.ts`, `projetos-aggregate.ts`, `/api/paineis/negocios/cards`, `/api/paineis/projetos/lista`
     - _Requirements: 3.1, 3.3, 3.4, 3.5, 4.1, 4.2, 4.3, 4.4, 5.7_
-  - [ ] 2.3 Escrever property tests dos agregadores
+  - [x] 2.3 Escrever property tests dos agregadores
     - **Property 1: Gráfico, total e lista concordam**
     - **Property 2: Situação atual não depende do período**
     - **Validates: Requirements 3.2, 4.4, 5.6, 5.7**
