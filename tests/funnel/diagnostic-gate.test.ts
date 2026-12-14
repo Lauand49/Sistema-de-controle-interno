@@ -57,6 +57,9 @@ const world = vi.hoisted(() => ({
   writes: [] as string[],
   phases: [] as any[],
   attachment: false,
+  createdDirectlyInRp: false,
+  meetings: [] as any[],
+  hasProposalPdf: false,
 }));
 vi.mock('server-only', () => ({}));
 // A hierarquia (withUnitOrg) tem cobertura própria em tests/access/coverage-existing-areas-cards.test.ts;
@@ -78,7 +81,7 @@ vi.mock('@/lib/prisma', () => {
     card: {
       findUnique: async () => {
         const phase = byId(world.phaseId);
-        return { id: 'c1', title: 't', order: 0, phaseId: world.phaseId, phase: { ...phase, pipe: { unit: { code: 'NEGOCIOS' } } }, values: world.values, activities: [], meetings: [], documentAttachments: [], projectPlan: null, commercialEvents: [] };
+        return { id: 'c1', title: 't', order: 0, phaseId: world.phaseId, phase: { ...phase, pipe: { unit: { code: 'NEGOCIOS' } } }, values: world.values, activities: [], meetings: world.meetings, createdDirectlyInRp: world.createdDirectlyInRp, documentAttachments: world.hasProposalPdf ? [{ id: 'd1', version: 1 }] : [], projectPlan: null, commercialEvents: [] };
       },
       update: async ({ data }: any) => { world.writes.push(`card.update:${data.phaseId}`); return {}; },
     },
@@ -110,6 +113,9 @@ describe('PATCH /api/cards/[id]/move com a regra do Diagnóstico', () => {
     world.writes = [];
     world.phaseId = 'p1';
     world.phases = JSON.parse(JSON.stringify(PHASES));
+    world.createdDirectlyInRp = false;
+    world.meetings = [];
+    world.hasProposalPdf = false;
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
   });
 
@@ -163,5 +169,95 @@ describe('PATCH /api/cards/[id]/move com a regra do Diagnóstico', () => {
     expect((await mover('p4')).status).toBe(200);
     world.phaseId = 'p2';
     expect((await mover('p1')).status).toBe(200);
+  });
+});
+
+// ───────────── Card criado diretamente na RP (Spec fluxo comercial, R5.9 a R5.11) ─────────────
+describe('Card criado diretamente na RP: a regra por nome não se aplica; a do tipo de Etapa exige o diagnóstico na saída da RP', () => {
+  it('evaluateDiagnosticGate (por nome, legado) não se aplica a quem já está na Proposta: é por isso que a regra nova existe', () => {
+    expect(gate(2, 3).applies).toBe(false);
+    expect(gate(2, 3).satisfied).toBe(true);
+    expect(gate(2, 4).applies).toBe(false);
+  });
+
+  const meeting = (type: 'RD' | 'RP', held = true, hasDocument = false) => ({
+    type, scheduledAt: new Date('2026-12-01T13:00:00Z'), heldAt: held ? new Date('2026-12-01T13:00:00Z') : null, document: hasDocument ? { id: 'doc' } : null,
+  });
+  const classify = () => {
+    const types: Record<string, string> = { p0: 'REUNIAO_MARCADA', p1: 'RD', p2: 'RP', p3: 'GANHO', p4: 'PERDIDO' };
+    // Em Etapa classificada o Registro_do_Diagnostico é o campo padrão `diagnostic_conclusions` (R5.8), não "qualquer campo".
+    world.phases = world.phases.map((p) => ({
+      ...p,
+      stageType: types[p.id],
+      ...(p.id === 'p1' ? { fields: [...p.fields, F('diagnostic_conclusions', 'Conclusão do diagnóstico')] } : {}),
+    }));
+  };
+  async function simular(target = 'p3') {
+    const { PATCH } = await import('@/app/api/cards/[id]/move/route');
+    const res = await PATCH(new Request('http://x', { method: 'PATCH', body: JSON.stringify({ targetPhaseId: target, dryRun: true }) }), { params: { id: 'c1' } });
+    return (await res.json()) as any;
+  }
+  const names = (body: any) => body.missingFields.map((f: any) => f.name);
+
+  beforeEach(() => {
+    world.values = [];
+    world.writes = [];
+    world.phaseId = 'p2'; // o Card nasceu na Proposta
+    world.phases = JSON.parse(JSON.stringify(PHASES));
+    world.createdDirectlyInRp = true;
+    world.meetings = [];
+    world.hasProposalPdf = true;
+    classify();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  });
+
+  it('sem diagnóstico e sem reunião RD realizada, a saída da RP é recusada e a interface recebe o progresso do diagnóstico', async () => {
+    world.meetings = [meeting('RP')];
+    const body = await simular();
+    expect(body.ready).toBe(false);
+    expect(names(body)).toContain('rd-held');
+    expect(body.diagnosticProgress).toMatchObject({ phaseId: 'p1', phaseName: 'Diagnóstico', satisfied: false, reason: 'NONE_FILLED' });
+    expect(world.writes).toEqual([]);
+  });
+
+  it('com a reunião RD realizada e uma conclusão do diagnóstico, o diagnóstico fica atendido e não pede mais a RD', async () => {
+    world.meetings = [meeting('RP'), meeting('RD')];
+    world.values = [{ fieldId: 'diagnostic_conclusions', value: 'Cliente perde leads' }];
+    const body = await simular();
+    expect(body.diagnosticProgress).toMatchObject({ satisfied: true });
+    expect(names(body)).not.toContain('rd-held');
+  });
+
+  it('o documento anexado a uma reunião RD substitui o texto do diagnóstico', async () => {
+    world.meetings = [meeting('RP'), meeting('RD', true, true)];
+    const body = await simular();
+    expect(body.diagnosticProgress).toMatchObject({ satisfied: true });
+    expect(names(body)).not.toContain('rd-held');
+  });
+
+  it('outro campo do Diagnóstico preenchido não basta em Etapa classificada (só o registro padrão ou o documento)', async () => {
+    world.meetings = [meeting('RP'), meeting('RD')];
+    world.values = [{ fieldId: 'd2', value: 'Dor principal preenchida' }];
+    expect((await simular()).diagnosticProgress).toMatchObject({ satisfied: false });
+  });
+
+  it('texto só com espaços não é diagnóstico', async () => {
+    world.meetings = [meeting('RP'), meeting('RD')];
+    world.values = [{ fieldId: 'diagnostic_conclusions', value: '   ' }];
+    expect((await simular()).diagnosticProgress).toMatchObject({ satisfied: false });
+  });
+
+  it('para PERDIDO e para trás a exigência não vale', async () => {
+    world.meetings = [meeting('RP')];
+    expect((await simular('p4')).diagnosticProgress).toBeNull();
+    expect((await simular('p1')).diagnosticProgress).toBeNull();
+  });
+
+  it('o mesmo Card, se não nasceu na RP, não recebe a exigência de diagnóstico na saída da RP', async () => {
+    world.createdDirectlyInRp = false;
+    world.meetings = [meeting('RP')];
+    const body = await simular();
+    expect(body.diagnosticProgress).toBeNull();
+    expect(names(body)).not.toContain('rd-held');
   });
 });

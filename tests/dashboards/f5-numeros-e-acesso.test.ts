@@ -191,6 +191,7 @@ function makeDb(opts: { tasks?: T[]; people?: ReturnType<typeof makePerson>[] } 
     },
     card: {
       groupBy: rec('card.groupBy', ({ by, where }: any) => group(CARDS.map(cardRec).filter((c) => evalWhere(where, c)), by)),
+      count: rec('card.count', () => 0),
       findMany: rec('card.findMany', ({ where }: any) => CARDS.map(cardRec).filter((c) => evalWhere(where, c)).map((c) => ({
         id: c.id,
         cancelledAt: null,
@@ -198,11 +199,11 @@ function makeDb(opts: { tasks?: T[]; people?: ReturnType<typeof makePerson>[] } 
       }))),
     },
     commercialEvent: {
-      findMany: rec('commercialEvent.findMany', () => []),
+      groupBy: rec('commercialEvent.groupBy', () => []),
     },
     phase: {
       findMany: rec('phase.findMany', ({ where }: any) =>
-        PIPES.flatMap((p) =>
+        where.stageType ? [] : PIPES.flatMap((p) =>
           p.phases
             .filter((ph) => where.id.in.includes(ph.id))
             .map((ph) => ({ ...ph, pipe: { id: p.id, name: p.name, createdAt: p.createdAt, unit: { code: p.unit, name: p.unit } } })),
@@ -445,7 +446,8 @@ describe('F5 (e): quantidade de consultas não cresce com o volume (sem N+1)', (
     const r = await unit(P.pres, 'NEGOCIOS', '30d', NOW, grande.db);
     expect(r.members.length).toBeGreaterThan(150);
     expect(grande.calls.length).toBe(pequeno.calls.length);
-    expect(pequeno.calls.length).toBeLessThan(20);
+    // Constante (não depende do volume). Negócios soma 6 consultas dos indicadores comerciais (8.4).
+    expect(pequeno.calls.length).toBeLessThan(24);
   });
 
   it('painel de membro e hub também têm número fixo de consultas', async () => {

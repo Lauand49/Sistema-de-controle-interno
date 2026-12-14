@@ -5,7 +5,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Card as CardType } from '@/types';
 import { pluralize } from '@/lib/ui/format';
-import { DollarSign, Building2, User, Sparkles } from 'lucide-react';
+import { DollarSign, Building2, User, Sparkles, Ban } from 'lucide-react';
 
 interface KanbanCardProps {
   card: CardType;
@@ -106,6 +106,15 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({
         <div className="mb-2">
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-primary-subtle text-primary-soft border border-primary/30 shadow-sm">
             <Sparkles className="w-3 h-3 text-primary-soft" /> Lead Triado na Planilha
+          </span>
+        </div>
+      )}
+
+      {/* Fechamento comercial cancelado (Card segue em Ganho, fora do ganho vigente) */}
+      {card.cancelledAt && (
+        <div className="mb-2">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-danger-subtle text-danger-soft border border-danger/30">
+            <Ban className="w-3 h-3" aria-hidden="true" /> Cancelado
           </span>
         </div>
       )}

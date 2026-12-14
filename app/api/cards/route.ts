@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { createCardSchema } from '@/lib/validations';
-import { withAuth, withUnitOrg, assert } from '@/lib/api';
+import { withAuth, withUnitOrg, assert, ApiError } from '@/lib/api';
 import { canEditUnit } from '@/lib/permissions';
 import { assertActiveUser, phaseContext } from '@/lib/units';
 import { cardFullInclude, upsertCardFieldValues } from '@/lib/cards';
@@ -11,6 +11,13 @@ export const POST = withAuth(async (request, { actor }) => {
 
   const { phase, unitCode } = await phaseContext(validated.phaseId);
   assert(canEditUnit(await withUnitOrg(actor, [unitCode]), unitCode), 'Você não participa da unidade deste funil.');
+  // Spec fluxo comercial R3.11: o ganho nasce de uma Movimentacao com Evento_Comercial, nunca de uma criação direta.
+  if (phase.stageType === 'GANHO') {
+    throw new ApiError(
+      422,
+      'Não é possível criar um card diretamente na etapa de ganho. Crie o card em uma etapa anterior e mova-o até o ganho.',
+    );
+  }
   if (validated.assigneeId) await assertActiveUser(validated.assigneeId);
 
   const lastCard = await prisma.card.findFirst({

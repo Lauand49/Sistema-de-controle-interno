@@ -24,6 +24,9 @@ import { CreateCardModal } from '../modals/CreateCardModal';
 import { CreateFieldModal } from '../modals/CreateFieldModal';
 import { PhaseTransitionModal } from '../modals/PhaseTransitionModal';
 import { ClosedDealContractModal } from '../modals/ClosedDealContractModal';
+import { ReversalModals } from '../commercial/ReversalModals';
+import { decideKanbanDrop } from '@/lib/commercial/kanban-move';
+import { canClassifyStages } from '@/lib/stage-type';
 import { toast } from 'sonner';
 
 interface KanbanBoardProps {
@@ -79,6 +82,9 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
   } | null>(null);
 
   const [closedDealCard, setClosedDealCard] = useState<Card | null>(null);
+
+  // Card em GANHO arrastado para trás: Reabertura com justificativa (R12.14). `targetPhase` é a Etapa onde foi solto.
+  const [reopenDrop, setReopenDrop] = useState<{ card: Card; sourcePhase: Phase; targetPhase: Phase } | null>(null);
 
   // Track if highlightCardId has already opened the modal once
   const hasOpenedHighlightRef = useRef(false);
@@ -173,14 +179,44 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
       }
     }
 
-    if (!targetPhase || sourcePhase.id === targetPhase.id) {
-      return; // No phase change
+    if (!targetPhase) return;
+    const action = decideKanbanDrop(sourcePhase, targetPhase);
+    if (action === 'IGNORE') return; // No phase change
+
+    // Card em GANHO arrastado para trás: nunca move direto; abre a Reabertura com justificativa.
+    if (action === 'REOPEN') {
+      setReopenDrop({ card: draggedCard, sourcePhase, targetPhase });
+      return;
     }
 
     // Etapas de conclusão (Fechado/Ganho, Perdido): sempre abre a janela de conclusão; o card só muda depois dela.
-    if (targetPhase.isFinal) {
+    if (action === 'OPEN_GATE') {
       setTransitionGate({ card: draggedCard, sourcePhase, targetPhase });
       return;
+    }
+
+    // Só movimentos para frente consultam os requisitos antes (dryRun). Para trás não exige campos novos.
+    if (action === 'DRY_RUN') {
+      try {
+        const check = await fetch(`/api/cards/${activeCardId}/move`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ targetPhaseId: targetPhase.id, dryRun: true }),
+        });
+        if (check.status === 422) {
+          setTransitionGate({ card: draggedCard, sourcePhase, targetPhase });
+          return;
+        }
+        if (!check.ok) throw new Error('Erro ao verificar os requisitos da etapa.');
+        const requirements = await check.json().catch(() => ({}));
+        if (requirements.ready === false) {
+          setTransitionGate({ card: draggedCard, sourcePhase, targetPhase });
+          return;
+        }
+      } catch (err: any) {
+        toast.error(err.message || 'Erro ao verificar os requisitos da etapa.');
+        return;
+      }
     }
     // Save snapshot of previous state for rollback if server rejects 422
     const previousPhasesSnapshot = JSON.parse(JSON.stringify(phases));
@@ -348,6 +384,25 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
               setClosedDealCard(updated);
             }
             setTransitionGate(null);
+            onRefresh();
+          }}
+        />
+      )}
+
+      {/* Reabertura de Card ganho arrastado para uma Etapa anterior */}
+      {reopenDrop && (
+        <ReversalModals
+          mode="reopen"
+          cardId={reopenDrop.card.id}
+          phases={[reopenDrop.targetPhase]}
+          defaultPhaseId={reopenDrop.targetPhase.id}
+          stageType={reopenDrop.sourcePhase.stageType}
+          unitCode={typeof pipe.department === 'string' ? pipe.department : null}
+          canClassify={canClassifyStages(typeof pipe.department === 'string' ? pipe.department : null, !readOnly)}
+          onClose={() => setReopenDrop(null)}
+          onDone={() => {
+            setReopenDrop(null);
+            toast.success('Card reaberto.');
             onRefresh();
           }}
         />

@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { withAuth, ApiError, assert } from '@/lib/api';
 import { canUseNegociosTools } from '@/lib/permissions';
 import { assertActiveUser, findSalesPipe } from '@/lib/units';
+import { classifyPipe } from '@/lib/stage-type';
 import {
   calculateProjectPricing,
   ROLES_RATES,
@@ -35,7 +36,9 @@ export const POST = withAuth(async (request, { actor }) => {
   assert(canUseNegociosTools(actor), 'O motor de precificação é exclusivo de Negócios e da Presidência.');
   try {
     const body = await request.json();
-    const { projeto, servicos, custos_extras, createCard, assigneeId } = body;
+    const { projeto, servicos, custos_extras, createCard: wantsCard, saveOnly, assigneeId } = body;
+    // `saveOnly`: grava só a precificação, sem Card e sem consultar o funil.
+    const createCard = Boolean(wantsCard) && !saveOnly;
 
     if (!projeto) {
       return NextResponse.json(
@@ -58,18 +61,18 @@ export const POST = withAuth(async (request, { actor }) => {
       },
       servicos: Array.isArray(servicos)
         ? servicos.map((s: any) => ({
-            cargo: String(s.cargo || ''),
-            horas: Number(s.horas) || 0,
-            descricao: s.descricao ? String(s.descricao) : undefined,
-          }))
+          cargo: String(s.cargo || ''),
+          horas: Number(s.horas) || 0,
+          descricao: s.descricao ? String(s.descricao) : undefined,
+        }))
         : [],
       custos_extras: Array.isArray(custos_extras)
         ? custos_extras.map((c: any) => ({
-            descricao: String(c.descricao || 'Custo extra'),
-            valor_total: Number(c.valor_total) || 0,
-            parcelas: c.parcelas ? Number(c.parcelas) : undefined,
-            categoria: c.categoria ? String(c.categoria) : undefined,
-          }))
+          descricao: String(c.descricao || 'Custo extra'),
+          valor_total: Number(c.valor_total) || 0,
+          parcelas: c.parcelas ? Number(c.parcelas) : undefined,
+          categoria: c.categoria ? String(c.categoria) : undefined,
+        }))
         : [],
     };
 
@@ -78,17 +81,37 @@ export const POST = withAuth(async (request, { actor }) => {
     let createdCard = null;
     let savedProposal = null;
 
-    if (createCard) {
+    if (createCard || saveOnly) {
       // Find pipe and either "Proposta" phase or first phase
-      if (assigneeId) await assertActiveUser(assigneeId);
-      const pipe = await findSalesPipe();
+      if (createCard && assigneeId) await assertActiveUser(assigneeId);
+      const pipe = createCard ? await findSalesPipe() : null;
 
       if (pipe && pipe.phases.length > 0) {
-        // Prefer "Proposta" phase, otherwise first phase
+        // Funil com alguma Etapa classificada (classificado ou misto) sem Etapa RP: recusa antes de qualquer
+        // gravação (nem a proposta), mesmo que exista uma Etapa legada chamada "Proposta" (D-64). Só o funil
+        // totalmente legado (todas NAO_CLASSIFICADA) mantém o comportamento por nome.
+        if (classifyPipe(pipe.phases) !== 'LEGADO' && !pipe.phases.some((p) => p.stageType === 'RP')) {
+          throw new ApiError(
+            422,
+            'O funil de vendas não tem uma Etapa de proposta (RP) configurada, por isso o Card não pode ser criado direto pela precificação. Configure a Etapa RP no funil e tente de novo, ou salve apenas a precificação.',
+            { code: 'NO_RP_STAGE' },
+          );
+        }
+        // Etapa RP pelo tipo; o nome só vale em funil totalmente legado (Req. 1.4/1.8); senão, a primeira Etapa.
         const targetPhase =
           pipe.phases.find((p) => p.stageType === 'RP') ||
-          pipe.phases.find((p) => p.name.toLowerCase().includes('proposta')) ||
+          pipe.phases.find((p) => p.stageType === 'NAO_CLASSIFICADA' && p.name.toLowerCase().includes('proposta')) ||
           pipe.phases[0];
+
+        // Req. 3.11: nenhuma escolha de Etapa (inclusive o fallback) pode criar o Card direto em GANHO
+        // (defesa: com RP o destino é a RP, e funil sem RP já foi recusado acima).
+        // Recusa antes de qualquer gravação (o fluxo sem funil abaixo também não roda).
+        if (targetPhase.stageType === 'GANHO') {
+          throw new ApiError(
+            422,
+            'Não é possível criar o Card direto na Etapa de ganho. Configure a Etapa de proposta (RP) no funil de vendas ou crie o Card em uma Etapa anterior.',
+          );
+        }
 
         const lastCard = await prisma.card.findFirst({
           where: { phaseId: targetPhase.id },

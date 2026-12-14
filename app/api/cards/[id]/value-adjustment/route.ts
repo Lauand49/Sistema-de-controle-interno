@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { withAuth, withUnitOrg, assert } from '@/lib/api';
-import { canEditUnit } from '@/lib/permissions';
+import { canAdjustCardValue } from '@/lib/permissions';
 import { valueAdjustmentSchema } from '@/lib/commercial/validations';
 import { adjustCommercialValue, CommercialRepositoryError } from '@/lib/commercial/repository';
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 export const POST = withAuth<{ id: string }>(async (request, { params, actor }) => {
   const input = valueAdjustmentSchema.parse(await request.json());
@@ -13,7 +15,7 @@ export const POST = withAuth<{ id: string }>(async (request, { params, actor }) 
   });
   if (!card) return NextResponse.json({ error: 'Card não encontrado.' }, { status: 404 });
   const unitCode = card.phase.pipe.unit.code;
-  assert(canEditUnit(await withUnitOrg(actor, [unitCode]), unitCode), 'Você não pode alterar este Card.');
+  assert(canAdjustCardValue(await withUnitOrg(actor, [unitCode]), unitCode), 'Você não pode alterar este Card.');
   try {
     await adjustCommercialValue({ cardId: params.id, value: input.value, justification: input.justification, actor });
     return NextResponse.json({ success: true });

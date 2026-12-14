@@ -3,7 +3,8 @@
  *
  * O componente da barra lateral e `build.ts` não conhecem nenhuma unidade específica: tudo que é
  * "nome de EJ" (rótulos, ícone por unidade, apelidos de rota, ferramentas) vem daqui ou dos dados
- * (`/api/units`, perfil). Para adaptar a outra EJ, troque este objeto (hoje o padrão cobre a SciTec jr.);
+ * (`/api/units`, perfil). Este arquivo só define apresentação (rótulos, ícones, rotas); **quais unidades existem** vem
+ * sempre de `/api/units`, sem lista fixa. Para adaptar a outra EJ, troque este objeto (hoje o padrão cobre a SciTec jr.);
  * quando houver configuração por organização, ela poderá fornecer um `NavConfig` sem mexer no componente.
  */
 import {
@@ -51,7 +52,8 @@ export interface NavConfig {
     home: string;
     panels: string;
     projects: string;
-    units: string;
+    departments: string;
+    sectors: string;
     tasks: string;
     requests: string;
     tools: string;
@@ -77,7 +79,8 @@ export const DEFAULT_NAV_CONFIG: NavConfig = {
     home: 'Início',
     panels: 'Painéis',
     projects: 'Projetos',
-    units: 'Unidades',
+    departments: 'Departamentos',
+    sectors: 'Setores',
     tasks: 'Tarefas',
     requests: 'Solicitações',
     tools: 'Ferramentas',
@@ -109,7 +112,8 @@ export const NAV_ICONS = {
   home: Home,
   panels: LayoutDashboard,
   projects: FolderKanban,
-  units: Layers,
+  departments: Building2,
+  sectors: Layers,
   tasks: CheckSquare,
   requests: Send,
   tools: Wrench,

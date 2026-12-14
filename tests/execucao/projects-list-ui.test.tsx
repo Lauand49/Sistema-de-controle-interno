@@ -63,7 +63,7 @@ describe('lista /projetos', () => {
   it('filtra por Status_Geral', async () => {
     mockFetch(200, { projects: [P(), P({ id: 'p2', name: 'Beta', status: 'concluido' })] });
     render(<ProjetosPage />);
-    await screen.findByText('Beta');
+    await screen.findByText('Projeto Alfa'); // filtro padrão: Ativos (Beta concluído fica oculto)
     fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'concluido' } });
     expect(screen.queryByText('Projeto Alfa')).toBeNull();
     expect(screen.getByText('Beta')).toBeTruthy();

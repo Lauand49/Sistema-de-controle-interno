@@ -1,4 +1,5 @@
 /** Utilidades de apresentação (sem dependências de React). */
+import { normalizeMoneyInput } from '@/lib/commercial/money';
 
 /** Junta classes ignorando valores falsos. */
 export function cn(...parts: Array<string | false | null | undefined>): string {
@@ -20,6 +21,24 @@ export function formatBRL(stored: string | null | undefined): string {
   if (stored === null || stored === undefined || stored.trim() === '') return '';
   const n = Number(stored);
   return Number.isFinite(n) ? brl.format(n) : stored;
+}
+
+export { MONEY_INPUT_HINT } from '@/lib/commercial/value-divergence';
+
+const AMBIGUOUS_MONEY_WARNING =
+  'Formato de valor ambíguo. Confira antes de salvar: use vírgula para os centavos, como em 1.234,56.';
+
+/**
+ * Aviso para texto monetário digitado que não é inequívoco (R10.14, D-18). Usa a mesma regra de
+ * `normalizeMoneyInput`; devolve `null` quando o texto está vazio ou é inequívoco.
+ * Só informa: nunca converte nem altera o valor gravado. "1.234" sem vírgula é ambíguo
+ * (mil duzentos e trinta e quatro ou um e meio centavo?), apesar de o normalizador de mil aceitá-lo.
+ */
+export function moneyInputWarning(typed: string | null | undefined): string | null {
+  const text = (typed ?? '').trim();
+  if (text === '') return null;
+  if (/^\d{1,3}(?:\.\d{3})+$/.test(text.replace(/^R\$\s*/i, ''))) return AMBIGUOUS_MONEY_WARNING;
+  return normalizeMoneyInput(text) === null ? AMBIGUOUS_MONEY_WARNING : null;
 }
 
 /**

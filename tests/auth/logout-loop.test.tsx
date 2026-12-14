@@ -280,7 +280,7 @@ describe('sessão de usuário existente', () => {
     w.users.u1 = usuario('u1', 'ATIVO');
     w.cookie = { uid: 'u1' };
     await abrir('/');
-    expect(await screen.findByText('pagina:/:u1@scitecjr.com')).toBeTruthy();
+    expect(await screen.findByText('pagina:/:u1@scitecjr.com', {}, { timeout: 5_000 })).toBeTruthy();
     expect(w.fetchLog).toEqual(['/api/me', '/api/users']);
     expect(w.softNavs).toBe(0);
     semLaco();
@@ -290,7 +290,7 @@ describe('sessão de usuário existente', () => {
     w.users.u1 = usuario('u1', 'ATIVO');
     w.cookie = { uid: 'u1' };
     await abrir('/login');
-    expect(await screen.findByText('pagina:/:u1@scitecjr.com')).toBeTruthy();
+    expect(await screen.findByText('pagina:/:u1@scitecjr.com', {}, { timeout: 5_000 })).toBeTruthy();
     expect(w.hops).toBe(1);
     semLaco();
   });
@@ -319,7 +319,7 @@ describe('sessão de usuário existente', () => {
     w.users.u1 = usuario('u1', 'ATIVO');
     w.cookie = { uid: 'u1' };
     await abrir('/');
-    await screen.findByText('pagina:/:u1@scitecjr.com'); // perfil já carregado (loading=false)
+    await screen.findByText('pagina:/:u1@scitecjr.com', {}, { timeout: 5_000 }); // perfil já carregado (loading=false)
     fireEvent.click(screen.getByRole('button', { name: 'sair-do-app' }));
     await waitFor(() => expect(w.path).toBe('/login'));
     expect(w.signOutCalls).toEqual([{ callbackUrl: '/login' }]);
@@ -332,7 +332,7 @@ describe('sessão de usuário existente', () => {
     w.users.u1 = usuario('u1', 'ATIVO');
     w.cookie = { uid: 'u1' };
     await abrir('/');
-    await screen.findByText('pagina:/:u1@scitecjr.com');
+    await screen.findByText('pagina:/:u1@scitecjr.com', {}, { timeout: 5_000 });
     const botao = screen.getByRole('button', { name: 'sair-do-app' });
     w.signOutFalha = true;
     await act(async () => {

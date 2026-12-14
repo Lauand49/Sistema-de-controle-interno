@@ -99,7 +99,7 @@ function AuthorizedUnitDashboard({ code }: { code: string }) {
             </div>
             <PipePhases pipes={dto.pipes} />
             {dto.leads ? <LeadsSummary {...dto.leads} /> : null}
-            {code === COMMERCIAL_CONFIG.salesUnitCode && dto.commercial ? <CommercialSummary metrics={dto.commercial} /> : null}
+            {code === COMMERCIAL_CONFIG.salesUnitCode ? <CommercialSummary metrics={dto.commercial} /> : null}
             <MemberSummaryTable members={dto.members} />
             {EXECUTION_DASHBOARD_UNIT_CODES.includes(code) ? <ExecutionDashboardSection showPeriodSelector={false} /> : null}
           </div>

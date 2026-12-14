@@ -19,13 +19,13 @@ Três decisões centrais moldam a arquitetura:
 
 ### Decisões confirmadas incorporadas a este design
 
-Os IDs são os de `requirements.md` (D-41 a D-61). D-41 a D-54 resolvem PT-1, PT-4, PT-5, PT-6, PT-8, PT-10, PT-12 e PT-13 e os bloqueios B-1 a B-8 do `tasks.md`; D-55 a D-61 resolvem L-1 a L-4.
+Os IDs são os de `requirements.md` (D-41 a D-76). D-41 a D-54 resolvem PT-1, PT-4, PT-5, PT-6, PT-8, PT-10, PT-12 e PT-13 e os bloqueios B-1 a B-8 do `tasks.md`; D-55 a D-61 resolvem L-1 a L-4; D-62 a D-64 definem a criação direta de Card; D-65 e D-66 definem o destino sem classificação; D-67 define o conflito entre o valor digitado e o sugerido pelo PDF; D-68 mantém os nomes de código dos erros (`PROJECT_ALREADY_COMPLETED`, `CONCURRENT_MODIFICATION`); D-69 a D-72 (lote 2 da Etapa 10) definem o diagnóstico por documento, a extração por IA só em RP classificada, as reuniões depois da Reabertura e a prova das sugestões de plano; D-73 a D-76 (lote 3 da Etapa 10) definem os documentos de diagnóstico por rodada, `PERDIDO` para `GANHO` direto, o funil comercial misto e a reunião de rodada anterior como evidência.
 
 | Decisão | Efeito no design |
 |---|---|
 | D-41 Reuniões individuais | Tabela `CardMeeting` (tipo RD/RP, marcada, realizada, anotações); o gate lê `meetings` em `CardGateFacts`; rotas `meetings`; Card criado direto na RP registra a reunião RD e o diagnóstico na tela da RP, sem mudar de Etapa. |
 | D-42 Formatos do diagnóstico | PDF, JPG/JPEG, PNG e WebP por assinatura do conteúdo (seção "Assinaturas aceitas"). O documento é de uma reunião RD (D-57). |
-| D-43 IA sugere plano | Rota de extração devolve `planDraft` transitório com evidência; sem prazo e sem tamanho de equipe; só o Plano_Rascunho salvo por uma pessoa persiste. |
+| D-43 IA sugere plano | Rota de extração devolve `planSuggestions` transitório com evidência; sem prazo e sem tamanho de equipe; só o Plano_Rascunho salvo por uma pessoa persiste. |
 | D-44 Plano após Reversão | `reopenCard` e `cancelCard` devolvem o plano a rascunho (`confirmed = false`), sem apagar linhas. |
 | D-45 Ganho legado | `moveCard`, `adjustValue`, `reopenCard` e `cancelCard` recusam Card em GANHO sem `CLOSED_WON` (`LEGACY_WON_CARD`). |
 | D-46 Leitura de valores | `GET /api/cards/[id]/commercial` devolve `CardCommercialDTO` (inclui `ValueHistoryDTO`). |
@@ -44,6 +44,21 @@ Os IDs são os de `requirements.md` (D-41 a D-61). D-41 a D-54 resolvem PT-1, PT
 | D-59 Anexo legado é dado de teste | Permanece intocado no banco, mas o fluxo novo ignora e não exibe; sem migração, numeração ou contagem no limite de 20. A limpeza geral de dados de teste fica fora desta Spec. |
 | D-60 Reversão devolve o plano a rascunho | Já em `reopenCard` e `cancelCard` (D-44); confirmado para as duas ações. |
 | D-61 Autoria real | `buildCommercialEngineActor` (`lib/commercial/engine-actor.ts`) monta o `EngineActor` com `capacity = 'COMMERCIAL_EDITOR'`; depende da tarefa 12.1 da Spec de execução (D-51 dela). |
+| D-62 Precificação em funil classificado | Funil classificado com Etapa `RP`: cria o Card na RP com `createdDirectlyInRp = true`. Funil classificado (ou misto, D-64) sem `RP`: 422 `NO_RP_STAGE` antes de qualquer gravação, orientando configurar a RP; o fallback "primeira Etapa" não vale mais para funis classificados. A interface preserva "salvar só a precificação". |
+| D-64 Funil misto (resolve L-7) | Funil misto sem Etapa `RP` oficial: 422 `NO_RP_STAGE` antes de qualquer gravação, mesmo com coluna legada "Proposta"; busca por nome só em funil 100% legado; misto com `RP` cria na RP (`createdDirectlyInRp = true`). |
+| D-65 Reabertura e destino sem classificação | `reverseCommercialCard` chama `isUnclassifiedTargetBlocked` logo após validar a Etapa de destino e antes de qualquer gravação; 422 `UNCLASSIFIED_TARGET_STAGE` com `canClassify`. `CommercialActions` desabilita essas Etapas (usa `unitCode` do `GET /commercial`) e mostra a mensagem do servidor com link para `/pipe`. |
+| D-66 Bloqueio só no fluxo comercial | `isUnclassifiedTargetBlocked(source, target, unitCode)` em `lib/stage-type.ts` é o ponto único; "comercial" = `isCommercialFlowUnit(unitCode)` (`COMMERCIAL_CONFIG.salesUnitCode`). Vale em `move` (simulação e real), `moveCommercialCard` e Reabertura. Funil operacional segue as regras normais; OUTRA em funil comercial é classificada e continua bloqueada. |
+| D-67 Conflito de valor do PDF | `applyProposalSuggestions` chama `detectSuggestionConflict` (`lib/commercial/value-divergence.ts`) só para o campo de valor: se difere do digitado (ou há formato ambíguo/inválido), preserva o digitado e devolve `valueConflict`; `ProposalValueChoice` pede "Manter o valor digitado" ou "Usar o valor sugerido". Nada grava; vazio, igual ou sem sugestão não avisa; o aviso do `finalPrice` segue independente. Req. 8.18. |
+| D-68 Nomes de código de erro | Mantidos os nomes do código: `PROJECT_ALREADY_COMPLETED` (422) e `CONCURRENT_MODIFICATION` (409), em vez de `PROJECT_COMPLETED` e `CARD_PHASE_CONFLICT`. Sem mudança de comportamento. |
+| D-63 Funis legados | Etapa `NAO_CLASSIFICADA` aceita criação direta (mesmo chamada "Ganho" ou final); só `stageType === 'GANHO'` bloqueia; `PERDIDO` não é bloqueado; legado migra classificando, sem heurística de nome. |
+| D-69 Diagnóstico por documento | Sem o campo `diagnostic_conclusions` na RD, o modal orienta anexar o documento à reunião RD (não cria o campo, não guarda texto fora de `CardFieldValue`); com o campo, mantém o texto e aceita também o documento. Em Etapa classificada, o campo configurado do diagnóstico não conta como obrigatório pendente se há documento de reunião RD não oculta (`lib/funnel-gate.ts` e modal); só `diagnostic_conclusions` vale como registro. `NAO_CLASSIFICADA` segue o legado. Ajusta o Req. 5.8. |
+| D-70 Extração por IA só em RP classificada | A rota `extract` exige `stageType === 'RP'`; Etapa `NAO_CLASSIFICADA` (mesmo chamada "Proposta") recebe 422 `STAGE_NOT_CLASSIFIED_RP` com `canClassify`, antes de reservar cota e de gravar `CardActivity`; classificada que não é RP segue 400. Interface sem botão de IA nem leitura automática, com orientação e link para `/pipe` se `canClassify`. Exceção explícita ao Req. 1.3 e 7.8, só para a extração; o `dryRun` de `move` devolve `canClassify`. |
+| D-71 Reuniões depois de Reabrir | Regra pura em `meetings.ts` (`meetingRound`, `isCardClosedForMeetings`, `meetingCardLock`, `canEditMeeting`): fronteira de rodada = evento mais recente entre `CLOSED_WON`, `CANCELLED` e `REOPENED`; reunião de rodada encerrada se `createdAt <= fronteira` (empate = encerrada). Card aberto depois de Reabrir aceita criar e editar reuniões novas; as da rodada encerrada dão 409 `MEETING_CLOSED_ROUND` (PATCH) e 409 `MEETING_USE_HIDE` (DELETE). Card fechado: PATCH 409 sem `code`, POST 422 `MEETING_OUT_OF_WINDOW` ou 409 `MEETING_CARD_CLOSED`. Sem coluna de rodada e sem migração; lacunas e proposta aditiva (`CardMeeting.closingEventId`) em "Reuniões depois da Reabertura". |
+| D-72 Origem verificada de `IA_SUGERIDO` | A rota `extract` grava um `CardActivity` (`COMMENT`, `metadata.action = 'PROPOSAL_EXTRACTION_REQUESTED'`) com `planSuggestions` `[{ unitCode, order }]` e devolve `suggestionRef`; o `PATCH project-plan` verifica cada item `IA_SUGERIDO` na transação (`lib/commercial/plan-suggestion-proof.ts`) e rebaixa para `MANUAL` o que não tem prova (`downgraded`), sem falhar a gravação. Sem migração; lacuna e proposta aditiva (`CardPlanSuggestion`) em "`project-plan`". |
+| D-73 Documento de diagnóstico por rodada | `meetingDocumentCardLock` e `canChangeMeetingDocument` (`lib/commercial/meetings.ts`, reutilizam `meetingRound` e `isCardClosedForMeetings`): depois de Reabrir, anexar, substituir e remover só valem para reunião RD válida da rodada atual com o Card aberto; reunião de rodada encerrada, oculta ou Card fechado (ganho vigente, cancelado, legado em `GANHO`): `POST` (substituir) e `DELETE` respondem 409 `MEETING_DOCUMENT_LOCKED`, sem alterar o documento nem gravar `CardActivity`. `GET` segue por `canViewUnit`. Na dúvida, bloqueia (relógio atrasado, reunião criada no instante da reabertura, reunião gravada durante o fechamento, legado sem `CLOSED_WON`, data inválida). A janela de Etapa continua só no servidor. |
+| D-74 `PERDIDO` para `GANHO` | Entrada em `GANHO` classificado vindo de `PERDIDO` é Fechamento: valida tudo antes de escrever (PDF atual, Plano_Confirmado, valor final > 0, valor original congelado ou informado, justificativa se divergem, campos da Etapa `GANHO`); sem reunião, diagnóstico nem bloqueio de pular RD/RP. Falhou: o Card fica em `PERDIDO`, sem gravação parcial. Eventos: só `CLOSED_WON` (Primeiro_Fechamento preservado) e Projeto; nunca `LOST` nem `REOPENED`. Origem `NAO_CLASSIFICADA`: legado. Property 6 inclui este ponto de congelamento. |
+| D-75 Funil comercial misto | `computeTransition` aceita `unitCode` opcional; origem `NAO_CLASSIFICADA` avança, mas não pula RD/RP oficiais (`skipped-RD`/`skipped-RP`, "O Card precisa passar pela etapa RD/RP"); `createdDirectlyInRp` isenta só a RD; funil operacional e destino `NAO_CLASSIFICADA` inalterados. Origem `NAO_CLASSIFICADA` direto para `GANHO` classificado em funil misto é bloqueada se pular RD/RP oficiais (decisão do dono confirmada); sem pulo, é Fechamento via `moveCommercialCard`; o PDF só vale por versão atual em `CardDocumentAttachment(purpose = 'PROPOSTA')` (D-59), nunca pelo anexo legado. |
+| D-76 Reunião de rodada anterior como evidência | O gate não filtra por rodada: `hasHeldMeeting` (`meetings.ts`), `moveCommercialCard` (`!hiddenAt`) e `move/route.ts` (`hiddenAt: null`); a reunião realizada antes da reabertura cumpre a exigência se não oculta e com tipo e `heldAt` corretos; os anexos dela continuam não alteráveis (D-73). Prova: `tests/commercial/meeting-previous-round-evidence.test.ts`. |
 
 ### Referências de pesquisa
 
@@ -138,7 +153,7 @@ lib/
   commercial/
     types.ts              # DTOs (CommercialEventDTO, ProjectPlanDTO, ValueHistoryDTO)
     repository.ts          # import 'server-only'; toda escrita de Movimentacao/valor/plano/reversão
-    service.ts             # orquestra repository + permissions + types
+    # As rotas autenticadas orquestram permissões e repository.ts; não há service.ts separado.
     meetings.ts            # puro: validação, janela de registro (meetingWindow) e decisão de ocultação de Reuniao_Registrada
     engine-actor.ts        # puro: buildCommercialEngineActor (capacity 'COMMERCIAL_EDITOR', D-61); bloqueado pela tarefa 12.1 da Spec de execução
     # Permissões comerciais ficam em lib/permissions.ts (D-54); NÃO existe lib/commercial/permissions.ts
@@ -157,6 +172,8 @@ app/api/cards/[id]/
   value-adjustment/route.ts     # novo: POST Ajuste_de_Valor (Req. 10.6-10.9)
   reopen/route.ts               # novo: POST Reabertura (Req. 12)
   cancel/route.ts               # novo: POST Cancelamento comercial (Req. 12)
+app/api/cards/route.ts                                   # ajustado: POST recusa criação direta só em stageType GANHO (Req. 3.11, D-63)
+app/api/tools/pricing/route.ts                           # ajustado: RP por stageType; funil classificado ou misto sem RP = 422 `NO_RP_STAGE` (Req. 3.11, D-62 a D-64)
 app/api/pipes/[id]/phases/[phaseId]/stage-type/route.ts  # novo: classificação de Etapa (Req. 16.3)
 app/api/dashboards/units/[code]/route.ts                 # ajustado: novos indicadores quando a unidade é a de vendas
 ```
@@ -230,6 +247,10 @@ partir de `CardGateFacts` lidos do banco (sem I/O dentro da função pura):
   (`facts.createdDirectlyInRp`), o diagnóstico e a `CardMeeting` `type = RD` realizada passam a ser exigidos
   **na saída da RP** (Req. 5.10), lidos de `facts.meetings` e do registro/documento do diagnóstico no próprio
   Card; o cálculo dos campos das Etapas puladas (`computeTransition`, F-9) **não muda** (D-41, PT-13).
+  **D-69:** em Etapa classificada, o campo configurado do diagnóstico (`diagnostic_conclusions`) não entra em
+  `missingFields` quando já há documento de reunião RD não oculta, e é o único campo que vale como
+  Registro_do_Diagnostico; se a RD não tem esse campo, o gate não o cria e a Interface orienta o documento
+  (Req. 5.8). `NAO_CLASSIFICADA` mantém o legado (Req. 5.9).
 - `attachmentRequirement` (substitui `attachment`): PDF obrigatório para toda saída de `RP` que não seja
   para `PERDIDO` (Req. 7.1), e não é mais satisfeito só por "passar pela Proposta" — é satisfeito por ter
   um `CardDocumentAttachment(purpose=PROPOSTA)` (qualquer versão vigente); linhas legadas de
@@ -245,6 +266,34 @@ partir de `CardGateFacts` lidos do banco (sem I/O dentro da função pura):
 `ready` passa a ser a conjunção de todos os itens acima, mantendo a mesma forma de resposta (`422
 PHASE_GATE_VALIDATION_FAILED` com a lista de pendências) usada hoje.
 
+**Casos de borda do gate (lote 3).**
+
+- **`PERDIDO` para `GANHO` (D-74).** Entrar em `GANHO` classificado vindo de `PERDIDO` é tratado como
+  Fechamento, não como movimento "para trás". Exige, sem exceção: `hasProposalPdf` (só
+  `CardDocumentAttachment`), `Plano_Confirmado`, `Valor_Final_Negociado` > 0, `Valor_Original_da_Proposta`
+  (já congelado, ou informado no corpo; neste caso é congelado e grava `RP_CONCLUDED`), justificativa quando os
+  dois valores divergem (`JUSTIFICATION_REQUIRED`, no engine) e os campos obrigatórios da Etapa `GANHO`. NÃO
+  reexige reunião realizada, diagnóstico nem o bloqueio de pular RD/RP (a origem é posterior). Toda a
+  validação vem antes de qualquer escrita; escritas e criação do Projeto ficam na mesma transação; se algo
+  falhar o Card permanece em `PERDIDO`. Eventos gravados: só `CLOSED_WON` (um novo apenas se não há ganho
+  vigente; o Primeiro_Fechamento é preservado) e o Projeto; nunca `LOST` nem `REOPENED`. Origem
+  `NAO_CLASSIFICADA`: legado inalterado.
+- **Funil comercial misto (D-75).** `computeTransition(..., unitCode?)`: sem `unitCode` vale a estrutura do
+  funil. Origem `NAO_CLASSIFICADA` pode avançar, mas não pode pular uma RD ou RP oficiais (`stageType`
+  `RD`/`RP`) quando exigidas (pendência `skipped-RD`/`skipped-RP`, "O Card precisa passar pela etapa RD/RP", no
+  `dryRun` e no 422); `createdDirectlyInRp` isenta só a RD. Funis operacionais seguem as regras normais;
+  destinos `NAO_CLASSIFICADA` (`UNCLASSIFIED_TARGET_STAGE`) e funil 100% legado ficam inalterados (Property 1).
+  Origem `NAO_CLASSIFICADA` para `GANHO` classificado em funil misto é Fechamento: a rota `move` usa
+  `moveCommercialCard` (antes caía no ramo legado e deixava o Card em `GANHO` sem `CLOSED_WON` nem Projeto) e
+  o `dryRun` lista plano, valor final e PDF como pendências; o PDF só é satisfeito por uma versão atual da proposta
+  em `CardDocumentAttachment` (`purpose = 'PROPOSTA'`, D-59). `repository.ts` e a rota `move` passam o `unitCode`.
+  Decisão do dono confirmada: ir direto a `GANHO` pulando uma RD/RP oficiais é recusado (422
+  `skipped-RD`/`skipped-RP`, sem gravação); `createdDirectlyInRp` isenta só a RD; `PERDIDO` para `GANHO` segue
+  permitido (D-74). Evidência: `tests/commercial/closing-writes.test.ts` (bloco "D-75 confirmada") e `tests/commercial/gate-mixed-funnel.test.ts`.
+- **Reunião de rodada anterior (D-76).** O gate não filtra por rodada: `hasHeldMeeting` considera visível,
+  tipo e `heldAt`; `moveCommercialCard` usa `!hiddenAt` e a rota `move` usa `hiddenAt: null`. Descartar uma
+  reunião antiga exige ocultá-la com justificativa (D-58).
+
 ### `lib/commercial/repository.ts` (`import 'server-only'`)
 
 Funções chave (assinaturas representativas):
@@ -259,14 +308,15 @@ Funções chave (assinaturas representativas):
     `lib/execucao`") — se essa chamada lançar, a transação inteira é revertida
     (Req. 3.4, execução R1.7);
   - Card em GANHO sem `CLOSED_WON` (Card_Legado_em_Ganho): qualquer movimento para fora de `GANHO` é
-    recusado com 422 `LEGACY_WON_CARD` (D-45, Req. 12.16);
+    recusado com 409 `LEGACY_WON_CARD` (D-45, Req. 12.16);
+  - `PERDIDO` para `GANHO` classificado: Fechamento validado por inteiro antes de escrever; grava só `CLOSED_WON` (e congela o valor original com `RP_CONCLUDED` se ainda vazio) e cria o Projeto, na mesma transação (D-74);
   - entrada em `PERDIDO`: `LOST` com o motivo;
   - repetir o mesmo destino (idempotência, Req. 3.6): não grava nenhum evento novo.
   - **Controle de concorrência otimista:** a atualização de fase usa
     `prisma.card.updateMany({ where: { id, phaseId: card.phaseId /* valor lido no início */ }, data: {...} })`
     e verifica `count === 1`; `count === 0` significa que outra Movimentação já mudou a fase, e a função
     lança um erro de conflito tratado pela rota como mensagem em português (Req. 3.5).
-- `adjustValue(tx, cardId, newValue, justification, actor)`: recusa Card_Legado_em_Ganho (`LEGACY_WON_CARD`); exige `Card` em `Ganho_Vigente`
+- `adjustValue(tx, cardId, newValue, justification, actor)`: recusa Card_Legado_em_Ganho (`LEGACY_WON_CARD`, 422, com ou sem outro Evento_Comercial); exige `Card` em `Ganho_Vigente`
   (`cancelledAt = null` e sem evento de Reabertura mais recente que o fechamento) e Projeto não
   `CONCLUIDO` (consulta ao módulo de execução); grava `VALUE_ADJUSTED` com `valueBefore/After` e
   atualiza `Card.finalNegotiatedValue`.
@@ -299,6 +349,20 @@ Funções chave (assinaturas representativas):
   realizada da reunião) e um `CardActivity`, tudo na mesma transação, **sem apagar** a reunião nem o documento;
   repetir a ocultação responde sucesso sem novo evento (Req. 4.15 a 4.17). `loadMeetingFacts` devolve, para as
   reuniões não ocultas, `type`, `scheduledAt`, `heldAt` e `hasDocument`.
+  **Reuniões depois da Reabertura (D-71).** Quatro funções puras em `meetings.ts` decidem a edição, sem coluna
+  de rodada e sem migração: `meetingRound` (fronteira = `occurredAt` do evento mais recente entre `CLOSED_WON`,
+  `CANCELLED` e `REOPENED`), `isCardClosedForMeetings` (Card fechado: ganho vigente, cancelado ou legado em
+  `GANHO`), `meetingCardLock` (motivo do bloqueio do Card) e `canEditMeeting`. Uma reunião é de rodada encerrada
+  se `createdAt <= fronteira` (empate = encerrada; na dúvida, bloqueia). Resultado: Card aberto após Reabrir
+  aceita `POST` e `PATCH` de reuniões da nova negociação; reunião de rodada encerrada responde 409
+  `MEETING_CLOSED_ROUND` (`PATCH`) e 409 `MEETING_USE_HIDE` (`DELETE`), e só pode ser ocultada com
+  justificativa (D-58); Card fechado responde `PATCH` 409 sem `code`, `POST` 422 `MEETING_OUT_OF_WINDOW` ou 409
+  `MEETING_CARD_CLOSED`. `GET .../meetings` devolve `closed`, `hasClosing` e `roundEnded` por reunião, e
+  `CardMeetings` usa esses campos para habilitar a edição. Lacunas conhecidas, não resolvidas: reunião gravada
+  durante o próprio fechamento; relógio atrasado logo depois de reabrir; Card legado em `GANHO` sem
+  `CLOSED_WON` sem saída de ocultação; `CLOSED_WON` sem `REOPENED` em Etapa aberta tratado como fechado (mais
+  restritivo que `hasCurrentClosing` do engine). Menor alteração futura proposta (não aplicada): coluna
+  aditiva `CardMeeting.closingEventId String?`, sem migração agora.
 - `confirmProjectPlan(tx, cardId, plan, actor)` / `updateProjectPlanDraft(cardId, plan, actor)`: gravam
   `CardProjectPlan`/`CardProjectPlanUnit`; qualquer escrita no rascunho depois de confirmado zera
   `confirmed`/`confirmedAt` (Req. 9.8).
@@ -310,9 +374,9 @@ Funções chave (assinaturas representativas):
   lança o erro `PROPOSAL_VERSION_LIMIT` sem gravar nada.
 - `upsertMeetingDocument(tx, meetingId, file, actor)` / `getMeetingDocument(meetingId)` / `removeMeetingDocument(...)`
   (D-57): só para `CardMeeting` `type = RD` não oculta do Card; no máximo uma linha com aquele `meetingId`
-  (`@unique`); anexar de novo antes do Fechamento substitui a linha anterior (apaga a antiga e grava a nova, com
-  `CardActivity`); depois do Fechamento a substituição e a remoção são recusadas (`MEETING_DOCUMENT_LOCKED`,
-  orienta ocultar a reunião). O `mimeType` gravado vem da assinatura do conteúdo.
+  (`@unique`); anexar de novo, com o Card aberto e a reunião na rodada atual, substitui a linha anterior (apaga a antiga e grava a nova, com
+  `CardActivity`); com o Card fechado ou a reunião de rodada encerrada (D-73), a substituição e a remoção são recusadas (`MEETING_DOCUMENT_LOCKED`,
+  orienta ocultar a reunião, sem alterar o documento nem gravar `CardActivity`). O `mimeType` gravado vem da assinatura do conteúdo.
 - `getCardCommercial(cardId)` (D-46): monta o `CardCommercialDTO` (eventos em ordem cronológica,
   `ValueHistoryDTO`, `ProjectPlanDTO` e a marca de cancelado) lendo só metadados, sem binário de anexo e sem
   `CardFieldValue` de terceiros.
@@ -341,7 +405,7 @@ cancelProjectByCommercialReversal(
 
 - `createProjectFromCardPlan` é idempotente: se já existe Projeto não cancelado do Card, devolve-o sem criar nada. Lê o plano pela porta `PlanReader.readConfirmedPlan(cardId)` (implementada em `lib/commercial/execucao-ports.ts`) e lança `ExecucaoError` com `NO_CONFIRMED_PLAN` (sem plano confirmado), `UNIT_NOT_FOUND` ou o código de validação do motor. Qualquer erro reverte a transação do Fechamento.
 - `cancelProjectByCommercialReversal` lança `ExecucaoError` com `REVERSAL_BLOCKED_IN_PROGRESS` (Projeto `EM_ANDAMENTO`) ou `REVERSAL_BLOCKED_COMPLETED` (`CONCLUIDO`); com `CANCELADO` aceita sem mudar nada. Esta Spec mapeia os dois códigos para 422 `PROJECT_NOT_REVERSIBLE` e `NO_CONFIRMED_PLAN` para 422 `PHASE_GATE_VALIDATION_FAILED` (pendência de plano).
-- Os tipos `PlanReader`, `CardValueReader` e `ProposalPdfReader` vêm de `lib/execucao/ports.ts`. As implementações reais ficam em `lib/commercial/execucao-ports.ts`; a troca das portas provisórias em `lib/execucao/route-deps.ts` é do dono da Spec de execução (dependência D-1 do `tasks.md`).
+- Os tipos `PlanReader`, `CardValueReader` e `ProposalPdfReader` vêm de `lib/execucao/ports.ts`. As implementações reais ficam em `lib/commercial/execucao-ports.ts`; a troca das portas provisórias em `lib/execucao/route-deps.ts` já foi feita (dependência D-1 do `tasks.md`, resolvida): `getExecucaoService` usa `commercialCardValueReader` e `commercialProposalPdfReader`.
 - **Conflito de `capacity` e alinhamento mínimo (D-61).** Hoje `EngineCapacity = 'OFFICIAL' | 'COVERAGE' | 'DELEGATION'`
   (`lib/execucao/project-engine.ts`) e `EngineActor.capacity` é obrigatório. As duas funções acima passam o ator ao
   motor (`decideProjectCreation` nos eventos `PROJECT_CREATED` e `STAGE_RELEASED`; `cancelProject` com origem
@@ -379,7 +443,7 @@ ter rota própria, por reunião (`meetings/[meetingId]/document`, ver "Rotas de 
 de `PROPOSTA` responde 400 com a orientação em português.
 
 - **GET**: `canViewUnit`; serve somente a versão atual da nova tabela;
-  `?versions=1` lista somente as versões novas (metadados, sem binário, com numeração a partir de 1). Anexos
+  `?meta=1` lista somente as versões novas (metadados, sem binário, com numeração a partir de 1). Anexos
   legados de teste não são lidos nem exibidos.
 - **POST**: `canEditUnit`; aceita com o Card em `RP` **ou em `Ganho_Vigente`** (Req. 6.4, para permitir a correção
   por nova versão depois do Fechamento) e recusa a 21ª versão nova com 422 `PROPOSAL_VERSION_LIMIT` (Req. 6.12,
@@ -390,9 +454,23 @@ de `PROPOSTA` responde 400 com a orientação em português.
 
 ### Ajuste em `app/api/cards/[id]/attachment/extract/route.ts`
 
-Mesma lógica, trocando `isProposalPhaseName`/`phaseKind` pelo `stageType` efetivo da fase (`RP`), e lendo
-o binário da versão atual via `getCurrentAttachment(cardId, 'PROPOSTA')`. Além das sugestões de campos, devolve
-`planDraft: PlanDraftSuggestionDTO` (D-43): só unidades **existentes** e sequência claramente identificável,
+Mesma lógica, trocando `isProposalPhaseName`/`phaseKind` pelo `stageType` da fase, e lendo
+o binário da versão atual via `getCurrentAttachment(cardId, 'PROPOSTA')`.
+
+**Elegibilidade (D-70).** Só vale `stageType === 'RP'` oficial. Etapa `NAO_CLASSIFICADA`, ainda que chamada
+"Proposta", é recusada com 422 `STAGE_NOT_CLASSIFIED_RP`, com `canClassify` (a mesma regra de quem classifica
+Etapas) e a orientação "classifique a Etapa ou peça a quem tem permissão"; essa recusa vem **antes** de reservar
+a cota da IA e antes de gravar `CardActivity`. Etapa classificada que não é RP continua com 400. É uma exceção
+explícita ao Req. 1.3 e 7.8, só para a extração (o anexo e o PDF obrigatório seguem o legado por nome em
+`NAO_CLASSIFICADA`). A interface não mostra o botão de IA nem faz a leitura automática nessas Etapas e exibe a
+orientação, com link para `/pipe` quando `canClassify`; o `dryRun` de `move` devolve `canClassify`.
+
+**Referência da sugestão (D-72).** Depois de validar a Etapa e reservar a cota, a rota grava um `CardActivity`
+(`type: 'COMMENT'`, `metadata.action === 'PROPOSAL_EXTRACTION_REQUESTED'`, sem conteúdo do PDF) e, quando a IA
+devolve `planSuggestions`, atualiza a `metadata` dessa atividade com a lista `[{ unitCode, order }]`. A resposta
+inclui `suggestionRef` (o id da atividade). Se a gravação da `metadata` falhar, devolve `suggestionRef: null`
+(falha segura: o plano aplicado depois será `MANUAL`). Além das sugestões de campos, devolve
+`planSuggestions` (D-43; no código, `PlanUnitSuggestion[]` de `lib/proposal-extraction.ts`, mesmo formato do `PlanDraftSuggestionDTO`): só unidades **existentes** e sequência claramente identificável,
 cada uma com a `evidence` extraída do PDF (trecho curto), **sem prazo e sem tamanho de equipe**. A função
 pura de correspondência recebe a lista de unidades e descarta nomes sem correspondência. O resultado é
 transitório: nada é gravado até uma pessoa aplicar a sugestão ao Plano_Rascunho e salvá-lo.
@@ -405,8 +483,19 @@ transitório: nada é gravado até uma pessoa aplicar a sugestão ao Plano_Rascu
 - **PATCH**: só `isProjectDirector`; corpo `{ generalDueDate?, units: [{ unitCode, order, plannedSize?, dueDate? }], confirm: boolean }`; valida unidade única (Req. 9.5); com `confirm: true`, valida ao menos uma unidade (Req. 9.4) e
   prazo geral, prazo e quantidade de pessoas de cada unidade presentes (Req. 9.3); sem `confirm`, grava o
   Plano_Rascunho com campos em branco; grava
-  `source: 'MANUAL'` por padrão, ou `source: 'IA_SUGERIDO'` quando a entrada vier do botão "Usar sugestão
-  da IA" sem edição.
+  `source: 'MANUAL'` por padrão. O corpo aceita `suggestionRef?` (id devolvido pela rota `extract`, D-72) e cada
+  item pode vir marcado `IA_SUGERIDO` pelo botão "Usar sugestão da IA"; o rótulo do cliente **não basta**. Na
+  mesma transação, `lib/commercial/plan-suggestion-proof.ts` verifica cada item `IA_SUGERIDO`: a atividade
+  `suggestionRef` existe, é do mesmo Card, é `COMMENT` de extração (`metadata.action ===
+  'PROPOSAL_EXTRACTION_REQUESTED'`) e lista aquele `unitCode` (a ordem não é exigida); um plano já gravado do
+  mesmo Card como `IA_SUGERIDO` continua comprovado. Sem prova (referência ausente, de outro Card, de outro tipo
+  de atividade ou sem a unidade), o item é gravado como `MANUAL` (rebaixamento) e a resposta traz `downgraded`
+  com as unidades afetadas; a gravação nunca falha por isso. Itens `MANUAL` ficam `MANUAL`. **Lacuna aberta
+  para revisão:** a prova significa "esta extração do Card sugeriu a unidade"; não amarra a pessoa, a versão do
+  PDF nem a evidência, e nada no banco impede outro código de gravar um `COMMENT` com essa `action`. Menor
+  alteração aditiva proposta (não aplicada): tabela `CardPlanSuggestion { id, cardId, userId, pdfVersion,
+  unitCodes }` com chave estrangeira opcional em `CardProjectPlanUnit`, ou coluna tipada `kind` em
+  `CardActivity`.
 
 ### Rotas de reunião e de leitura comercial (D-41, D-46)
 
@@ -414,12 +503,12 @@ transitório: nada é gravado até uma pessoa aplicar a sugestão ao Plano_Rascu
 |---|---|---|
 | `GET .../meetings` | `canViewUnit` da unidade do Card; omite reuniões ocultas | R4.9 |
 | `POST .../meetings` | `canEditUnit`; janela de `meetingWindow` (agendar em Etapa anterior ou igual; realizada só na Etapa do tipo; RD também na RP criada direto); nunca muda a Etapa | R4.4, R4.9, R4.10, R4.12, R4.13 |
-| `PATCH/DELETE .../meetings/[meetingId]` | `canEditUnit`; exclusão física recusada com fechamento comercial (409 `MEETING_USE_HIDE`) | R4.11 |
+| `PATCH/DELETE .../meetings/[meetingId]` | `canEditUnit`; exclusão física recusada com fechamento comercial (409 `MEETING_USE_HIDE`); depois de Reabrir, reunião de rodada encerrada: `PATCH` 409 `MEETING_CLOSED_ROUND`, `DELETE` 409 `MEETING_USE_HIDE`; Card fechado: `PATCH` 409 sem `code` (D-71) | R4.11 |
 | `POST .../meetings/[meetingId]/hide` | `canEditUnit`; só com `CLOSED_WON` no Card; corpo `{ justification }`; repetir é idempotente | R4.15-R4.17, D-58 |
-| `GET/POST/DELETE .../meetings/[meetingId]/document` | GET `canViewUnit` (download com `nosniff` e `Cache-Control: private, no-store`); POST/DELETE `canEditUnit`; só reunião RD não oculta; POST substitui o documento antes do Fechamento; depois do Fechamento POST (substituir) e DELETE respondem 409 `MEETING_DOCUMENT_LOCKED` | R5.3, R6.1, R6.5, R6.8, D-57 |
+| `GET/POST/DELETE .../meetings/[meetingId]/document` | GET `canViewUnit` (download com `nosniff` e `Cache-Control: private, no-store`); POST/DELETE `canEditUnit`; só reunião RD não oculta; POST substitui o documento com o Card aberto e a reunião na rodada atual; POST (substituir) e DELETE respondem 409 `MEETING_DOCUMENT_LOCKED` para Card fechado (ganho vigente, cancelado, legado em GANHO), reunião de rodada encerrada ou reunião oculta, sem alterar o documento nem gravar `CardActivity`; GET de rodada encerrada segue por `canViewUnit` | R5.3, R6.1, R6.5, R6.8, D-57, D-73 |
 | `GET .../commercial` | `canViewCardCommercialDetail` (`canViewUnit` da unidade do Card ou Papel_Diretoria_de_Projetos); 403 para as demais pessoas, sem revelar dados do Card | R14.8, R10.11 |
 
-Corpo de `POST/PATCH meetings`: `{ type: 'RD' | 'RP', scheduledDate?: 'AAAA-MM-DD', scheduledTime?: 'HH:MM', heldDate?: 'AAAA-MM-DD', heldTime?: 'HH:MM', notes?: string }`; data e hora de um mesmo par vêm juntas ou ausentes. O autor vem da sessão.
+Corpo de `POST/PATCH meetings` (`meetingInputSchema`, `lib/commercial/validations.ts`): `{ type: 'RD' | 'RP', scheduled?: { date: 'AAAA-MM-DD', time: 'HH:MM' } | null, held?: { date: 'AAAA-MM-DD', time: 'HH:MM' } | null, notes?: string }`; ao menos um entre `scheduled` e `held` é obrigatório; data e hora de cada objeto vêm juntas. O autor vem da sessão. O autor vem da sessão.
 
 ### Rotas de valor e reversão
 
@@ -443,6 +532,7 @@ tela do projeto primeiro" (consistente com a tabela de erros da Spec de execuç�
   visível/editável para quem tem o papel), e, em `GANHO`, os dois valores lado a lado com a diferença e o
   campo de justificativa quando diferirem (Req. 10.5). A lista de sugestão de unidades da IA mostra a
   evidência extraída do PDF ao lado de cada unidade (Req. 8.17).
+  `ProposalValueChoice` (`components/commercial`, usado no `CardDetailModal` e no `PhaseTransitionModal`) aparece quando o valor sugerido pelo PDF difere do digitado: mostra os dois valores e exige escolher "Manter o valor digitado" ou "Usar o valor sugerido" (Req. 8.18, D-67); só altera o formulário, quem grava é o Salvar ou o confirmar.
 - `CardAttachmentSection` passa a mostrar só o bloco "PDF da proposta", com o histórico de versões novas
   (somente leitura); anexos legados de teste não são exibidos nem usados (D-59). O
   "Documento do diagnóstico" deixa de ser um bloco do Card: aparece dentro de cada reunião RD em `CardMeetings`
@@ -593,7 +683,7 @@ model CardProjectPlanUnit {
   order       Int
   plannedSize Int?            // nulo no Plano_Rascunho; a confirmação exige valor (Req. 9.2, 9.3)
   dueDate     DateTime?       // nulo no Plano_Rascunho; a confirmação exige valor (Req. 9.3)
-  source      String          @default("MANUAL") // MANUAL | IA_SUGERIDO (Req. 8.13, D-43)
+  source      String          @default("MANUAL") // MANUAL | IA_SUGERIDO (Req. 8.13, D-43); IA_SUGERIDO só com origem verificada (D-72)
 
   @@unique([planId, unitId]) // cada Unidade aparece no máximo uma vez (Req. 9.5)
   @@index([planId, order])
@@ -724,7 +814,7 @@ export interface CardCommercialDTO {
   proposalVersions: { version: number; fileName: string; uploadedAt: string }[]; // só versões novas (1..20), metadados, sem binário
 }
 
-/** Sugestão transitória da IA (D-43); não é gravada pela rota de extração. */
+/** Sugestão transitória da IA (D-43); não é gravada pela rota de extração. A resposta da rota expõe `planSuggestions` (`PlanUnitSuggestion[]`). */
 export interface PlanDraftSuggestionDTO {
   units: { unitCode: string; unitName: string; order: number; evidence: string }[]; // sem prazo e sem tamanho de equipe
 }
@@ -754,6 +844,8 @@ Nenhum funil passa `validatePipeStageTypes` com duas Etapas do mesmo tipo entre 
 
 Exceto a exceção documentada da precificação: para todo par origem/destino em que a origem é anterior a uma Etapa `RD` (ou `RP`) existente e o destino é posterior a ela, e o Card não tem `createdDirectlyInRp = true`, `computeTransition` nunca devolve `ready: true`.
 
+Em funil comercial misto, a origem `NAO_CLASSIFICADA` também não pula uma RD/RP oficial (D-75).
+
 **Validates: Requirements 5.6, 7.3**
 
 ### Property 5: Diagnóstico exigido uma vez, no lugar certo
@@ -764,7 +856,7 @@ Para um Card com `createdDirectlyInRp = true`, o requisito de diagnóstico (regi
 
 ### Property 6: Valor original é congelado uma única vez
 
-Para qualquer sequência de idas e vindas de um Card por `RP`, `Card.originalProposalValue` só é gravado na primeira vez que o Card sai de `RP` para uma Etapa posterior diferente de `PERDIDO`; chamadas seguintes de `moveCard` nunca o sobrescrevem.
+Para qualquer sequência de idas e vindas de um Card por `RP`, `Card.originalProposalValue` só é gravado na primeira vez que o Card sai de `RP` para uma Etapa posterior diferente de `PERDIDO`; chamadas seguintes de `moveCard` nunca o sobrescrevem. Exceção de ponto de congelamento (D-74): `PERDIDO` para `GANHO` classificado também congela o valor quando ainda está vazio (informado no corpo, com `RP_CONCLUDED`).
 
 **Validates: Requirements 10.1, 10.10**
 
@@ -885,33 +977,54 @@ detalhe técnico; `422` para regra de negócio não atendida (mantendo `PHASE_GA
 a Movimentação); `403` sem revelar dados do Card; `409` para conflito de concorrência; `413`/`415` já
 existentes para upload reaproveitados pela nova rota por `purpose`.
 
+### Ajuste em `POST /api/cards` e `app/api/tools/pricing/route.ts` (Req. 1.8, 3.7, 3.11, 4.7; D-62 a D-64)
+
+"Funil classificado" é o funil cujas Etapas têm `stageType ≠ NAO_CLASSIFICADA`; "funil legado" só tem Etapas `NAO_CLASSIFICADA` (Req. 1.3, 1.4, 16.3). "Funil misto" tem Etapas dos dois tipos e, na precificação, segue a regra do classificado (D-64, resolve L-7); `classifyPipe` (`lib/stage-type.ts`) devolve `LEGADO`, `CLASSIFICADO` ou `MISTO`.
+
+- **`POST /api/cards`**: a Etapa de destino é recusada (422, mensagem em português) somente se `stageType === 'GANHO'`. `NAO_CLASSIFICADA` (inclusive de nome "Ganho" ou `isFinal`) e `PERDIDO` seguem aceitas; nada é decidido pelo nome.
+- **Precificação, funil classificado com `RP`**: cria o Card na RP e grava `createdDirectlyInRp = true`.
+- **Precificação, funil classificado ou misto sem `RP`** (D-64): 422 `NO_RP_STAGE` antes de qualquer gravação (nenhum Card, valor de campo ou `PricingProposal` criado pela chamada), com mensagem que orienta configurar a RP. Não há fallback para a primeira Etapa. A interface exibe a orientação, mantém a opção de salvar só a precificação e leva quem tem permissão (`canEditUnit` da unidade do funil, a mesma da rota de classificação) à configuração existente do funil para tentar de novo.
+- **Precificação, funil misto com `RP`**: cria na RP oficial, `createdDirectlyInRp = true`; a coluna legada "Proposta" é ignorada.
+- **Precificação, funil legado** (todas `NAO_CLASSIFICADA`): comportamento atual (Etapa de nome "proposta" ou a primeira), sem `createdDirectlyInRp`. A busca por nome só existe aqui.
+
 ### Tabela de falhas
 
 | Situação | Resposta | Origem |
 |---|---|---|
 | Pular `RD` ou `RP` (sem a exceção da precificação) | 422 `PHASE_GATE_VALIDATION_FAILED` | Req. 5.6, 7.3 |
 | Saída de `RD`/`RP` sem diagnóstico/PDF/plano/valor | 422 `PHASE_GATE_VALIDATION_FAILED` (lista de pendências) | Req. 4-10 |
-| Duas Movimentações simultâneas do mesmo Card | 409 `CARD_PHASE_CONFLICT` | Req. 3.5 |
+| `POST /api/cards` com Etapa de destino `stageType === 'GANHO'` | 422 com mensagem em português, sem campo `code` (`ApiError(422, mensagem)` em `app/api/cards/route.ts` e, como defesa, em `pricing/route.ts`) | Req. 3.11, D-63 |
+| Precificação em funil classificado ou misto sem Etapa `RP` | 422 `NO_RP_STAGE` antes de qualquer gravação, orientando configurar a RP (checado antes da recusa de GANHO) | Req. 3.11, D-62 |
+| Criação direta em Etapa `NAO_CLASSIFICADA` (inclusive "Ganho" ou final) ou `PERDIDO` | Aceita (sem erro) | Req. 3.11, 4.7, D-63 |
+| Movimentação (simulação ou real) de Etapa classificada, inclusive OUTRA, para Etapa `NAO_CLASSIFICADA` no funil comercial | 422 `UNCLASSIFIED_TARGET_STAGE` com `canClassify`, sem gravação; em funil operacional é aceita pelas regras normais | Req. 3.12, D-66 |
+| Reabertura com Etapa de destino `NAO_CLASSIFICADA` no funil comercial | 422 `UNCLASSIFIED_TARGET_STAGE` (com `canClassify`) antes de qualquer gravação: sem evento, atividade, mudança de Etapa/`cancelledAt`/plano nem cancelamento de Projeto | Req. 12.18, D-65 |
+| Duas Movimentações simultâneas do mesmo Card | 409 `CONCURRENT_MODIFICATION` | Req. 3.5 |
 | `PATCH /api/cards/[id]` tentando alterar valor/data de Card já fechado | 409 `USE_VALUE_ADJUSTMENT_ROUTE` | Req. 3.8 |
-| Anexo fora da Etapa/finalidade aceitas | 400 com a Etapa aceita no texto | Req. 6.6 |
+| Anexo fora da Etapa aceita | 400 com a Etapa aceita no texto | Req. 6.6 |
+| Anexo com finalidade diferente de `PROPOSTA` em `attachment/[purpose]` | 400 `UNKNOWN_ATTACHMENT_PURPOSE` (o documento do diagnóstico é anexado à reunião) | Req. 6.1 |
 | Exclusão de `PROPOSTA` com ganho vigente | 409 `PROPOSAL_LOCKED` | Req. 6.9 |
-| Ajuste de valor com Projeto `CONCLUIDO` | 422 `PROJECT_COMPLETED` | Req. 10.9 |
+| Ajuste de valor com Projeto `CONCLUIDO` | 422 `PROJECT_ALREADY_COMPLETED` | Req. 10.9 |
 | Justificativa vazia (ajuste, reabertura, cancelamento, perda, ocultação de reunião) | 400 `BLANK_REQUIRED_TEXT` | Req. 4.16, 10.8, 12.2 |
 | Fechamento, reversão ou ocultação com a hierarquia indisponível (falha de leitura), inclusive Presidência e Vice | 503 `ORG_UNAVAILABLE`, sem recorrer às permissões antigas | Req. 13.1, 13.3 |
 | Reabrir/cancelar com Projeto `EM_ANDAMENTO`/`CONCLUIDO` | 422 `PROJECT_NOT_REVERSIBLE` | Req. 12.3 |
-| Confirmar plano sem unidades, ou com unidade repetida | 400 `INVALID_PROJECT_PLAN` | Req. 9.4, 9.5 |
+| Confirmar plano sem unidades, com unidade ou posição repetida, ou sem prazo (geral ou de unidade) e tamanho da equipe | 400 `INVALID_PROJECT_PLAN` | Req. 9.3, 9.4, 9.5 |
 | Pessoa sem o papel da Diretoria tentando confirmar o plano | 403 | Req. 9.9, 13.5 |
 | Exclusão física de Card com `CommercialEvent` | 409 (bloqueado também pelo `onDelete: Restrict`) | Req. 12.11 |
 | 21ª versão nova do PDF da proposta (o anexo legado não conta) | 422 `PROPOSAL_VERSION_LIMIT` (mensagem informa o limite de 20) | Req. 6.12 |
-| Arquivo do diagnóstico com assinatura fora de PDF/JPEG/PNG/WebP, ou acima de 10 MB | 415 com a lista de formatos aceitos / 413 | Req. 6.2 |
-| Documento do diagnóstico em reunião de tipo RP, em reunião oculta ou em Etapa que não aceita | 422 com a Etapa ou condição aceita no texto | Req. 6.6 |
-| Substituir ou remover o documento de uma reunião de Card com fechamento | 409 `MEETING_DOCUMENT_LOCKED` (orienta ocultar a reunião) | Req. 6.8 |
-| Excluir fisicamente uma reunião de Card com fechamento | 409 `MEETING_USE_HIDE` (orienta ocultar com justificativa) | Req. 4.11 |
+| Arquivo do diagnóstico com assinatura fora de PDF/JPEG/PNG/WebP, ou acima de 10 MB | 415 `UNSUPPORTED_FILE_TYPE` com a lista de formatos aceitos / 413 `FILE_TOO_LARGE` | Req. 6.2 |
+| Documento do diagnóstico em reunião de tipo RP, em reunião oculta ou em Etapa que não aceita | 422 `MEETING_DOCUMENT_NOT_ALLOWED` com a condição aceita no texto | Req. 6.6 |
+| Substituir ou remover o documento de uma reunião de Card fechado (ganho vigente, cancelado ou legado em GANHO), de reunião de rodada encerrada depois de Reabrir ou de reunião oculta | 409 `MEETING_DOCUMENT_LOCKED` (orienta ocultar a reunião; documento e `CardActivity` inalterados) | Req. 6.5, 6.8, D-73 |
+| Excluir fisicamente uma reunião de Card com fechamento, ou de rodada encerrada depois de Reabrir | 409 `MEETING_USE_HIDE` (orienta ocultar com justificativa) | Req. 4.11, D-71 |
+| Editar (`PATCH`) reunião de rodada encerrada em Card reaberto | 409 `MEETING_CLOSED_ROUND` | Req. 4.11, D-71 |
+| Editar (`PATCH`) reunião de Card fechado (ganho vigente, cancelado ou legado em GANHO) | 409 sem `code` | Req. 4.11, D-71 |
+| Registrar reunião em Card fechado | 422 `MEETING_OUT_OF_WINDOW` ou 409 `MEETING_CARD_CLOSED` | Req. 4.13, D-71 |
+| Extração por IA com o Card em Etapa `NAO_CLASSIFICADA` (mesmo chamada "Proposta") | 422 `STAGE_NOT_CLASSIFIED_RP` com `canClassify` e orientação, antes de reservar cota e gravar `CardActivity`; Etapa classificada que não é RP: 400 | Req. 8.2, 8.15, D-70 |
 | Ocultar reunião de Card sem fechamento | 422 `MEETING_HIDE_NOT_ALLOWED` (antes do Fechamento, a reunião pode ser excluída) | Req. 4.16 |
 | Ocultar reunião com justificativa vazia, só de espaços ou acima de 1.000 caracteres | 400 `BLANK_REQUIRED_TEXT` / 400 de tamanho | Req. 4.16 |
-| Card em GANHO sem fechamento (legado): reabrir, cancelar, ajustar valor ou mover | 422 `LEGACY_WON_CARD` | Req. 12.16 |
+| Card em GANHO sem fechamento (legado): reabrir, cancelar ou mover | 409 `LEGACY_WON_CARD`; ajustar o valor: 422 `LEGACY_WON_CARD`, com ou sem Evento_Comercial (o legado é, por definição, `GANHO` sem `CLOSED_WON`) | Req. 12.16 |
+| `PERDIDO` para `GANHO` com alguma validação de fechamento falhando | 422 `PHASE_GATE_VALIDATION_FAILED`; o Card permanece em `PERDIDO`, sem gravação parcial | Req. 11.14, D-74 |
 | Reunião com data inexistente ou horário fora de `HH:MM` | 400 `INVALID_MEETING_DATETIME` | Req. 4.5 |
-| Reunião agendada ou realizada em Etapa fora da janela de `meetingWindow` | 422 com a Etapa aceita no texto | Req. 4.4, 4.10, 4.13 |
+| Reunião agendada ou realizada em Etapa fora da janela de `meetingWindow` | 422 `MEETING_OUT_OF_WINDOW` com a Etapa aceita no texto | Req. 4.4, 4.10, 4.13 |
 | Primeira saída da RP sem valor original informado | 422 `PHASE_GATE_VALIDATION_FAILED` (pendência `originalProposalValue`) | Req. 7.9 |
 | Fechamento sem plano confirmado (inclui `NO_CONFIRMED_PLAN` da execução) | 422 `PHASE_GATE_VALIDATION_FAILED` | Req. 9.6 |
 | Leitura de `GET .../commercial` sem permissão de detalhe | 403, sem revelar dados do Card | Req. 14.8 |

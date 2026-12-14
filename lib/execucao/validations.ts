@@ -230,6 +230,43 @@ export const openPendencySchema = z.object({ reason: requiredText('o motivo da p
 /** `PATCH .../pendencies/[pid]/end`: sem campos (autor e hora vêm da sessão e do servidor). */
 export const endPendencySchema = z.object({}).strict();
 
+// ── Projeto: conclusão e cancelamento (7.4) ────────────────────────────────────────────────────
+
+/** Nota opcional da entrega final: vazia vira `null`; até 1.000 caracteres. */
+const optionalCompletionNote = z
+  .union([z.string(), z.null()])
+  .optional()
+  .transform((value, ctx) => {
+    const text = (value ?? '').trim();
+    if (text.length > MAX_TEXT_LENGTH) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'A nota da entrega final deve ter no máximo 1.000 caracteres.' });
+      return z.NEVER;
+    }
+    return text || null;
+  });
+
+/**
+ * `POST /api/projects/[id]/complete`: nota ou link da entrega final (ao menos um). O valor final NÃO vem do
+ * corpo: o servidor o lê do Card e o congela. Qualquer campo extra (valor, autor) é recusado.
+ */
+export const completeProjectSchema = z
+  .object({ note: optionalCompletionNote, link: optionalLink })
+  .strict()
+  .superRefine((value, ctx) => {
+    if (value.note === null && value.link === null) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Preencha a nota ou o link da entrega final.',
+        params: { code: BLANK },
+      });
+    }
+  });
+
+/** `POST /api/projects/[id]/cancel`: justificativa obrigatória. */
+export const cancelProjectSchema = z
+  .object({ reason: requiredText('a justificativa do cancelamento') })
+  .strict();
+
 // ── Leitura de entrada ─────────────────────────────────────────────────────────────────────────
 
 /**

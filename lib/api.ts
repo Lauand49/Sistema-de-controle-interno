@@ -65,14 +65,21 @@ export function errorResponse(error: unknown) {
     return NextResponse.json({ error: error.message, ...error.extra }, { status: error.status });
   }
   if (error instanceof ZodError) {
+    // Regras com contrato estável marcam a issue com `params: { code }` (ex.: INVALID_PROJECT_PLAN); o campo `error` continua em texto.
+    const params = (error.errors[0] as { params?: { code?: unknown } } | undefined)?.params;
+    const code = typeof params?.code === 'string' ? params.code : undefined;
     return NextResponse.json(
-      { error: error.errors[0]?.message || 'Dados inválidos.', details: error.errors },
+      { error: error.errors[0]?.message || 'Dados inválidos.', ...(code ? { code } : {}), details: error.errors },
       { status: 400 }
     );
   }
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     if (error.code === 'P2025') {
       return NextResponse.json({ error: 'Registro não encontrado.' }, { status: 404 });
+    }
+    if (error.code === 'P2034') {
+      // Transação Serializable abortada por escrita simultânea (ex.: duas Movimentações do mesmo Card, Req. 3.5).
+      return NextResponse.json({ error: 'Outra pessoa alterou estes dados ao mesmo tempo. Atualize e tente novamente.', code: 'CONCURRENT_MODIFICATION' }, { status: 409 });
     }
     if (error.code === 'P2002') {
       return NextResponse.json({ error: 'Registro duplicado ou conflito de unicidade.' }, { status: 409 });

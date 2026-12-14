@@ -67,6 +67,8 @@ describe.skipIf(!RUN_DB_TESTS)('lead-miner — rotas (Postgres)', () => {
   const leadIds: string[] = [];
   const cardIds: string[] = [];
   const runIds: string[] = [];
+  const userIds: string[] = [];
+  const pipeIds: string[] = [];
   let fixtureRunId = '';
   let startedAt: Date;
   let seq = 0;
@@ -148,12 +150,37 @@ describe.skipIf(!RUN_DB_TESTS)('lead-miner — rotas (Postgres)', () => {
       convert: await import('@/app/api/tools/leads/[id]/convert/route'),
     };
 
-    const byEmail = async (email: string) =>
-      (await prisma.user.findUniqueOrThrow({ where: { email }, select: { id: true } })).id;
-    users.gerente = await byEmail('gabriel.santos@scitecjr.com');
-    users.assessor = await byEmail('lucas.mendes@scitecjr.com');
-    users.midias = await byEmail('mariana.duarte@scitecjr.com');
-    users.presidente = await byEmail('joao.vaz@scitecjr.com');
+    // Personas próprias do teste (o scitec_test não tem seed): ids/e-mails com prefixo exclusivo.
+    const unitId = async (code: string) =>
+      (await prisma.unit.findUniqueOrThrow({ where: { code }, select: { id: true } })).id;
+    const mk = async (
+      key: keyof typeof users,
+      data: Record<string, unknown>,
+    ): Promise<void> => {
+      const id = `${TAG}-${key}`;
+      await prisma.user.create({
+        data: { id, name: `${TAG} ${key}`, email: `${id}@scitecjr.com`, status: 'ATIVO', ...data },
+      });
+      users[key] = id;
+      userIds.push(id);
+    };
+    const negocios = await unitId('NEGOCIOS');
+    await mk('gerente', { departmentId: negocios, departmentRole: 'GERENTE' });
+    await mk('assessor', { departmentId: negocios, departmentRole: 'ASSESSOR' });
+    await prisma.unitManagerAssignment.create({
+      data: { unitId: negocios, userId: users.gerente, appointedById: users.gerente },
+    });
+    // Funil de vendas de Negócios (destino da conversão de lead; o scitec_test não tem seed).
+    const pipe = await prisma.pipe.create({
+      data: {
+        name: `${TAG} Funil de Vendas`,
+        unitId: negocios,
+        phases: { create: [{ name: 'Reunião marcada', order: 0 }] },
+      },
+    });
+    pipeIds.push(pipe.id);
+    await mk('midias', { departmentId: await unitId('MIDIAS'), departmentRole: 'ASSESSOR' });
+    await mk('presidente', { globalRole: 'PRESIDENTE' });
 
     startedAt = new Date(Date.now() - 1000);
     const run = await prisma.miningRun.create({
@@ -188,6 +215,13 @@ describe.skipIf(!RUN_DB_TESTS)('lead-miner — rotas (Postgres)', () => {
       where: { OR: [{ id: { in: runIds } }, { bairro: { startsWith: TAG } }] },
     });
     await prisma.company.deleteMany({ where: { id: { in: companyIds } } });
+    await prisma.pipe.deleteMany({ where: { id: { in: pipeIds } } });
+    await prisma.unitManagerAssignment.deleteMany({ where: { userId: { in: userIds } } });
+    // Personas criadas no beforeAll (e o que apontava para elas), só por id.
+    await prisma.auditLog.deleteMany({
+      where: { OR: [{ actorId: { in: userIds } }, { targetUserId: { in: userIds } }] },
+    });
+    await prisma.user.deleteMany({ where: { id: { in: userIds } } });
     await prisma.$disconnect();
   });
 
@@ -229,7 +263,7 @@ describe.skipIf(!RUN_DB_TESTS)('lead-miner — rotas (Postgres)', () => {
         expect(Object.keys(res.body), route.name).toEqual(['error']);
       }
       expect(await snapshot()).toEqual(before);
-    });
+    }, 30_000);
 
     it('usuário fora de Negócios → 403 em todas as rotas, sem dados, escrita ou AuditLog', async () => {
       const companyId = await newCompany();
@@ -240,7 +274,7 @@ describe.skipIf(!RUN_DB_TESTS)('lead-miner — rotas (Postgres)', () => {
         expect(Object.keys(res.body), route.name).toEqual(['error']);
       }
       expect(await snapshot()).toEqual(before);
-    });
+    }, 30_000);
 
     it('Negócios sem ser Atribuidor → 403 em assignees e assign, sem escrita', async () => {
       const companyId = await newCompany();

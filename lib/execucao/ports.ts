@@ -2,9 +2,9 @@
  * Portas de integração com a Spec do fluxo comercial (tarefa 6.1; R1.1, R1.4, R6.4, R8.10).
  *
  * Isomórficas: só tipos, sem Prisma e sem Node. As tabelas `CardProjectPlan`/`CardProjectPlanUnit`,
- * a coluna `Card.finalNegotiatedValue` e `CardDocumentAttachment` pertencem à Spec do fluxo e ainda
- * não existem. As implementações reais entram nas tarefas daquela Spec; até lá, o repositório
- * depende apenas destas interfaces. `ProposalPdfReader` pode, provisoriamente, ler o `CardAttachment`.
+ * a coluna `Card.finalNegotiatedValue` e `CardDocumentAttachment` pertencem à Spec do fluxo; as
+ * implementações reais ficam em `lib/commercial/execucao-ports.ts`, e o repositório depende apenas
+ * destas interfaces. `ProposalPdfReader` lê só `CardDocumentAttachment` (o `CardAttachment` legado é ignorado).
  *
  * Os dados do plano usam `unitCode` (código da Unidade). Quem implementa a porta resolve o código;
  * o repositório converte para `unitId` ao montar `ProjectPlanInput`.

@@ -23,6 +23,9 @@ export const COMMERCIAL_CONFIG = {
     diagnosticConclusions: 'diagnostic_conclusions',
     proposalValue: 'proposal_value',
     finalValue: 'final_value',
+    closingDate: 'closing_date',
+    /** Apelido do funil antigo para a data de fechamento (ver lib/funnel-template.ts). */
+    legacyClosingDate: 'contract_signed_date',
     proposalValidity: 'proposal_validity',
     proposalSentDate: 'proposal_sent_date',
   },
@@ -43,3 +46,10 @@ export const COMMERCIAL_CONFIG = {
     { stageType: 'PERDIDO', name: 'Perdido', isFinal: true },
   ] satisfies readonly { stageType: StageType; name: string; isFinal: boolean }[],
 } as const;
+
+/** Nomes dos campos de fechamento (valor final e data de fechamento, incluindo o apelido antigo). */
+export const CLOSING_FIELD_NAMES: readonly string[] = [
+  COMMERCIAL_CONFIG.fields.finalValue,
+  COMMERCIAL_CONFIG.fields.closingDate,
+  COMMERCIAL_CONFIG.fields.legacyClosingDate,
+];

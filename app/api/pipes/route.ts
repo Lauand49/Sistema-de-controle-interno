@@ -7,6 +7,7 @@ import { getUnitByCode, serializePipe } from '@/lib/units';
 import { validatePipeStageTypes } from '@/lib/stage-type';
 import { COMMERCIAL_CONFIG } from '@/lib/commercial/config';
 
+export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const pipeListInclude = {

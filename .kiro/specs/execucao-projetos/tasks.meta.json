@@ -970,6 +970,16 @@
         "executionId": "44f23114-dd6c-41d7-b2c8-545da3d54934",
         "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
         "timestamp": 1796505960076
+      },
+      {
+        "executionId": "d766dc19-4cd6-4b70-a600-ba96201a0fd3",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796563175742
+      },
+      {
+        "executionId": "d766dc19-4cd6-4b70-a600-ba96201a0fd3",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796563403943
       }
     ],
     "7.2 Criar as rotas de etapa": [
@@ -1047,6 +1057,26 @@
         "executionId": "55fa55d5-1eff-4eb1-8c6a-1b4e2fa09db4",
         "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
         "timestamp": 1796506438613
+      },
+      {
+        "executionId": "27baa4e7-6078-4072-971d-cb2cb7f0403d",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796564525019
+      },
+      {
+        "executionId": "27baa4e7-6078-4072-971d-cb2cb7f0403d",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796564697568
+      },
+      {
+        "executionId": "d56755e2-5747-4106-bd43-67b7a63081bf",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796564901221
+      },
+      {
+        "executionId": "d56755e2-5747-4106-bd43-67b7a63081bf",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796565174682
       }
     ],
     "9.2 Criar a lista `/projetos`": [
@@ -1095,6 +1125,18 @@
         "executionId": "bbd5068e-49b5-4d7f-b84e-2fe460343294",
         "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
         "timestamp": 1796506871347
+      }
+    ],
+    "7.4 Criar as rotas de conclusão e cancelamento do projeto": [
+      {
+        "executionId": "b949f947-691c-4aa7-8d80-b516180e8a0f",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796563920380
+      },
+      {
+        "executionId": "b949f947-691c-4aa7-8d80-b516180e8a0f",
+        "chatSessionId": "sess_fef3b30e-b990-4372-9a56-3d3ce87c121d",
+        "timestamp": 1796564170056
       }
     ]
   }

@@ -23,7 +23,7 @@ const person = (over: Partial<Person> = {}): Person => ({
 });
 
 const ids = (nodes: { id: string }[]) => nodes.map((n) => n.id);
-const unitsOf = (nodes: ReturnType<typeof buildNavigation>) => nodes.find((n) => n.id === 'units')?.children ?? [];
+const unitsOf = (nodes: ReturnType<typeof buildNavigation>) => nodes.flatMap((n) => ['departments', 'sectors'].includes(n.id) ? n.children ?? [] : []);
 
 describe('navegação: unidades', () => {
   it('assessor vê só o seu departamento e os setores de que participa, a unidade principal primeiro', () => {
@@ -38,48 +38,45 @@ describe('navegação: unidades', () => {
     expect(JSON.stringify(nodes)).not.toContain('/setores/negocios');
   });
 
-  it('o grupo Unidades só abre/fecha (sem rota); a unidade principal é o 1º filho e o setor aponta para o painel', () => {
+  it('separa Departamentos e Setores; a unidade principal é marcada e o setor aponta para o painel', () => {
     const p = person({ sectors: [{ code: 'TEC_SOFTWARE', name: 'Tecnologia e Software', role: 'GERENTE' }] });
     const nodes = buildNavigation({ profile: p, units: UNITS });
-    const group = nodes.find((n) => n.id === 'units')!;
-    expect(group.href).toBeUndefined();
-    expect(group.children![0].href).toBe('/setores/midias');
-    expect(group.children!.find((c) => c.id === 'unit:TEC_SOFTWARE')!.href).toBe('/paineis/unidades/TEC_SOFTWARE');
-    expect(group.children![0].primary).toBe(true);
+    const departments = nodes.find((n) => n.id === 'departments')!;
+    const sectors = nodes.find((n) => n.id === 'sectors')!;
+    expect(departments.href).toBeUndefined();
+    expect(departments.children![0].href).toBe('/setores/midias');
+    expect(sectors.children!.find((c) => c.id === 'unit:TEC_SOFTWARE')!.href).toBe('/paineis/unidades/TEC_SOFTWARE');
+    expect(departments.children![0].primary).toBe(true);
   });
 
-  it('presidência vê todas as unidades; sem departamento próprio, o grupo só expande (sem href)', () => {
+  it('presidência vê todas as unidades vindas de /api/units; sem departamento próprio, o grupo só expande (sem href)', () => {
     const nodes = buildNavigation({ profile: person({ globalRole: 'PRESIDENTE', departmentCode: null, departmentRole: null }), units: UNITS });
-    const group = nodes.find((n) => n.id === 'units')!;
-    expect(group.href).toBeUndefined();
-    expect(group.children).toHaveLength(UNITS.length);
-    expect(group.children!.some((c) => c.primary)).toBe(false);
+    expect(unitsOf(nodes)).toHaveLength(UNITS.length);
+    expect(unitsOf(nodes).some((c) => c.primary)).toBe(false);
   });
-
-  it('usa as unidades do próprio perfil se /api/units não trouxe nada', () => {
+  it('não cria unidades a partir do perfil: sem /api/units, a lista fica vazia', () => {
     const p = person({ sectors: [{ code: 'TEC_SOFTWARE', name: 'Tecnologia e Software', role: 'MEMBRO' }] });
-    expect(ids(unitsOf(buildNavigation({ profile: p, units: [] })))).toEqual(['unit:MIDIAS', 'unit:TEC_SOFTWARE']);
+    expect(unitsOf(buildNavigation({ profile: p, units: [] }))).toEqual([]);
   });
-
-  it('funciona com unidades de outra EJ (nomes e códigos vindos dos dados)', () => {
+  it('funciona com unidades de outra EJ (nomes e códigos vindos dos dados), só elas, inclusive para a presidência', () => {
     const other: NavUnit[] = [
       { code: 'OPERACOES', name: 'Operações', type: 'DEPARTAMENTO' },
       { code: 'LAB', name: 'Laboratório', type: 'SETOR' },
     ];
-    const nodes = buildNavigation({ profile: person({ globalRole: 'PRESIDENTE', departmentCode: null }), units: other });
+    const nodes = buildNavigation({ profile: person({ globalRole: 'PRESIDENTE', departmentCode: null, departmentRole: null }), units: other });
     const children = unitsOf(nodes);
     expect(children.map((c) => c.label)).toEqual(['Operações', 'Laboratório']);
     expect(children[0].icon).toBe(DEFAULT_NAV_CONFIG.unitIconsByType.DEPARTAMENTO);
     expect(children[1].icon).toBe(DEFAULT_NAV_CONFIG.unitIconsByType.SETOR);
+    expect(JSON.stringify(nodes)).not.toMatch(/NEGOCIOS|MIDIAS|TEC_SOFTWARE/);
   });
-
   it('rótulos e ícones vêm da configuração', () => {
     const cfg: NavConfig = {
       ...DEFAULT_NAV_CONFIG,
-      labels: { ...DEFAULT_NAV_CONFIG.labels, units: 'Áreas' },
+      labels: { ...DEFAULT_NAV_CONFIG.labels, departments: 'Áreas' },
       unitHref: (u) => `/areas/${u.code}`,
     };
-    const group = buildNavigation({ profile: person(), units: UNITS, config: cfg }).find((n) => n.id === 'units')!;
+    const group = buildNavigation({ profile: person(), units: UNITS, config: cfg }).find((n) => n.id === 'departments')!;
     expect(group.label).toBe('Áreas');
     expect(group.children![0].href).toBe('/areas/MIDIAS');
   });
@@ -92,8 +89,8 @@ describe('navegação: unidades', () => {
 
 describe('navegação: destinos e permissões', () => {
   it('ordem dos destinos principais', () => {
-    const nodes = buildNavigation({ profile: person(), units: UNITS });
-    expect(ids(nodes)).toEqual(['home', 'panels', 'projects', 'units', 'tasks', 'requests', 'tools', 'team']);
+    const nodes = buildNavigation({ profile: person({ sectors: [{ code: 'TEC_SOFTWARE', name: 'Tecnologia e Software', role: 'MEMBRO' }] }), units: UNITS });
+    expect(ids(nodes)).toEqual(['home', 'panels', 'projects', 'departments', 'sectors', 'tasks', 'requests', 'tools', 'team']);
   });
 
   it('ferramentas de Negócios só aparecem para Negócios e Presidência', () => {
@@ -150,8 +147,47 @@ describe('navegação: item ativo', () => {
 
   it('rota desconhecida não marca nada; o grupo contém o filho ativo', () => {
     expect(resolveActiveId(nodes, '/nada')).toBeNull();
-    const units = nodes.find((n) => n.id === 'units')!;
-    expect(containsActive(units, 'unit:NEGOCIOS')).toBe(true);
-    expect(containsActive(units, 'tasks')).toBe(false);
+    const departments = nodes.find((n) => n.id === 'departments')!;
+    expect(containsActive(departments, 'unit:NEGOCIOS')).toBe(true);
+    expect(containsActive(departments, 'tasks')).toBe(false);
+  });
+});
+
+describe('navegação: /api/units é a única fonte das unidades', () => {
+  const presidente = person({ globalRole: 'PRESIDENTE', departmentCode: null, departmentRole: null });
+  const vice = person({ globalRole: 'VICE_PRESIDENTE', departmentCode: null, departmentRole: null });
+  const sciTecMember = person({ departmentCode: 'NEGOCIOS', sectors: [{ code: 'TEC_SOFTWARE', name: 'Tecnologia e Software', role: 'MEMBRO' }] });
+  const OTHER: NavUnit[] = [
+    { code: 'OPERACOES', name: 'Operações', type: 'DEPARTAMENTO' },
+    { code: 'LAB', name: 'Laboratório', type: 'SETOR' },
+  ];
+  const SCITEC = /NEGOCIOS|MIDIAS|GENTE|ADMJURFIN|TEC_SOFTWARE|DADOS_INTELIGENCIA|ENGENHARIA|DESIGN|CIENCIA/;
+  it('outra EJ: aparecem só as unidades devolvidas, inclusive para Presidência e Vice', () => {
+    for (const p of [presidente, vice]) {
+      const nodes = buildNavigation({ profile: p, units: OTHER });
+      expect(ids(unitsOf(nodes))).toEqual(['unit:OPERACOES', 'unit:LAB']);
+      expect(JSON.stringify(nodes)).not.toMatch(SCITEC);
+    }
+  });
+  it('lista vazia válida: ninguém ganha unidades, nem quem tem departamento e setores da SciTec', () => {
+    for (const p of [presidente, vice, sciTecMember]) {
+      expect(unitsOf(buildNavigation({ profile: p, units: [] }))).toEqual([]);
+      expect(JSON.stringify(buildNavigation({ profile: p, units: [] }))).not.toMatch(SCITEC);
+    }
+  });
+  it('pessoa com departamento da SciTec e API de outra EJ: nenhuma unidade da SciTec é inventada', () => {
+    const nodes = buildNavigation({ profile: sciTecMember, units: OTHER });
+    expect(unitsOf(nodes)).toEqual([]);
+    expect(JSON.stringify(nodes)).not.toMatch(SCITEC);
+  });
+  it('acesso preservado: membro vê só o que canViewUnit permite', () => {
+    expect(accessibleUnits(sciTecMember, UNITS).map((u) => u.code)).toEqual(['NEGOCIOS', 'TEC_SOFTWARE']);
+    expect(accessibleUnits(person(), UNITS).map((u) => u.code)).toEqual(['MIDIAS']);
+    expect(accessibleUnits(person({ departmentCode: 'OPERACOES' }), OTHER)).toEqual([]);
+  });
+  it('unidade desconhecida usa o ícone genérico do tipo', () => {
+    const children = unitsOf(buildNavigation({ profile: presidente, units: OTHER }));
+    expect(children[0].icon).toBe(DEFAULT_NAV_CONFIG.unitIconsByType.DEPARTAMENTO);
+    expect(children[1].icon).toBe(DEFAULT_NAV_CONFIG.unitIconsByType.SETOR);
   });
 });
