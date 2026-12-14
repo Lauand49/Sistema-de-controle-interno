@@ -10,10 +10,10 @@ Três lotes com verificação ao fim de cada um. Branch `etapa-12-redesign-paine
   - [x] 1.1 Funções de permissão em `lib/permissions.ts`
     - `canViewPanelGeral`, `canViewPanelProjetos`, `canViewPanelNegocios`, `canViewCommercialInGeral`
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5_
-  - [ ] 1.2 Parser de filtros e períodos
+  - [x] 1.2 Parser de filtros e períodos
     - `lib/paineis/params.ts` e ampliação de `lib/dashboards/period.ts` (intervalo personalizado, Periodo_Anterior)
     - _Requirements: 5.1, 5.4, 5.8_
-  - [ ] 1.3 Escrever property tests do parser e do período
+  - [x] 1.3 Escrever property tests do parser e do período
     - **Property 4: Comparação com o período anterior**
     - **Property 5: Filtros na URL são ida e volta**
     - **Validates: Requirements 5.1, 5.4, 5.8**
