@@ -39,7 +39,9 @@ describe('WeeklySeries', () => {
     render(<WeeklySeries title="Ganhos" periodLabel="Últimos 30 dias" weeks={WEEKS} valueHeader="Ganhos" />);
     expect(screen.getByText('No período: Últimos 30 dias')).toBeTruthy();
     const table = screen.getByRole('table', { name: 'Ganhos. No período: Últimos 30 dias' });
-    expect(table.className).toContain('sr-only');
+    // sr-only no contêiner, não na <table>: a tabela ignora width: 1px e alargava a página no celular (T3.3).
+    expect(table.className).not.toContain('sr-only');
+    expect(table.parentElement!.className).toContain('sr-only');
     const rows = within(table).getAllByRole('row').slice(1).map((r) => r.textContent);
     expect(rows).toEqual(['Semana de 11/09/20262', 'Semana de 18/09/20260', 'Semana de 25/09/20261']);
   });

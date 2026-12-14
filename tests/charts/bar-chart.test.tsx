@@ -33,7 +33,9 @@ describe('BarChart', () => {
   it('tem tabela equivalente sr-only com legenda (título + escopo) e uma linha por item', () => {
     render(<BarChart title="Leads por status" scope="ATUAL" items={ITEMS} itemHeader="Status" valueHeader="Leads" />);
     const table = screen.getByRole('table', { name: 'Leads por status. Situação atual' });
-    expect(table.className).toContain('sr-only');
+    // sr-only no contêiner, não na <table>: a tabela ignora width: 1px e alargava a página no celular (T3.3).
+    expect(table.className).not.toContain('sr-only');
+    expect(table.parentElement!.className).toContain('sr-only');
     expect(within(table).getAllByRole('columnheader').map((th) => th.textContent)).toEqual(['Status', 'Leads']);
     const rows = within(table).getAllByRole('row').slice(1);
     expect(rows.map((r) => r.textContent)).toEqual(['Contato1.234', 'Proposta0', 'Atrasado617']);

@@ -82,25 +82,28 @@ export function WeeklySeries({
             </ol>
           </div>
           <p className="mt-1 text-xs text-fg-muted">Cada coluna é uma semana, identificada pelo dia em que começa.</p>
-          <table className="sr-only">
-            <caption>
-              {title}. {chartScopeText('PERIODO', periodLabel)}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Semana</th>
-                <th scope="col">{valueHeader}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {weeks.map((w) => (
-                <tr key={w.weekStart}>
-                  <th scope="row">Semana de {formatDayKey(w.weekStart)}</th>
-                  <td>{formatInt(w.count)}</td>
+          {/* O sr-only fica no div: uma <table> ignora width: 1px e, mesmo invisível, alargava a página no celular. */}
+          <div className="sr-only">
+            <table>
+              <caption>
+                {title}. {chartScopeText('PERIODO', periodLabel)}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Semana</th>
+                  <th scope="col">{valueHeader}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {weeks.map((w) => (
+                  <tr key={w.weekStart}>
+                    <th scope="row">Semana de {formatDayKey(w.weekStart)}</th>
+                    <td>{formatInt(w.count)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </>
       )}
     </div>

@@ -106,28 +106,31 @@ export function BarChart({
               );
             })}
           </List>
-          <table className="sr-only">
-            <caption>
-              {title}. {chartScopeText(scope, periodLabel)}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">{itemHeader}</th>
-                <th scope="col">{valueHeader}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item) => (
-                <tr key={item.key ?? item.label}>
-                  <th scope="row">
-                    {item.label}
-                    {item.note ? ` ${item.note}` : ''}
-                  </th>
-                  <td>{formatInt(item.value)}</td>
+          {/* O sr-only fica no div: uma <table> ignora width: 1px e, mesmo invisível, alargava a página no celular. */}
+          <div className="sr-only">
+            <table>
+              <caption>
+                {title}. {chartScopeText(scope, periodLabel)}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">{itemHeader}</th>
+                  <th scope="col">{valueHeader}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {items.map((item) => (
+                  <tr key={item.key ?? item.label}>
+                    <th scope="row">
+                      {item.label}
+                      {item.note ? ` ${item.note}` : ''}
+                    </th>
+                    <td>{formatInt(item.value)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </>
       )}
     </div>
