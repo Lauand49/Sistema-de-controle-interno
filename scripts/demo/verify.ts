@@ -12,6 +12,7 @@ import { demoDatabaseName, openDemoDb } from './env';
 import fs from 'node:fs';
 import { Prisma, type PrismaClient } from '@prisma/client';
 import { demoId } from './lib';
+import { verifyPaineis, type CheckRow } from './verify-paineis';
 
 type Row = { indicador: string; servico: string; sql: string; ok: boolean };
 const rows: Row[] = [];
@@ -49,6 +50,7 @@ const unitParams = (units: string[]) => (units.includes(ALL) ? [] : [units]);
 
 async function main() {
   const { url, db } = await openDemoDb('conferência (somente leitura)');
+  let paineisRows: CheckRow[] = [];
   const out: string[] = [`Conferência da demonstração — banco ${demoDatabaseName(url)} — ${new Date().toISOString()}`];
   const { prisma } = await import('@/lib/prisma');
   const { findUserDTO } = await import('@/lib/users');
@@ -193,6 +195,8 @@ async function main() {
       check(`${p} Execução: etapas atrasadas`, exe.detail?.lateStages.length ?? null, units.includes(ALL) ? lateStagesSql : seesDetail ? 'n/d' : null);
       check(`${p} Execução: pendências do cliente abertas`, exe.detail?.clientPendencies.length ?? null, units.includes(ALL) ? pendSql : seesDetail ? 'n/d' : null);
     }
+    // Área de análise /paineis (Etapa 12): totais, séries e listas filtradas × fatos lidos por SQL.
+    paineisRows = await verifyPaineis(db, (line) => out.push(line));
   } finally {
     await db.$disconnect();
     await prisma.$disconnect();
@@ -208,7 +212,27 @@ async function main() {
   const text = out.join('\n');
   console.log(text);
   fs.writeFileSync('/tmp/demo-verify.txt', `${text}\n`);
-  if (bad > 0) process.exit(1);
+  const t = (rs: CheckRow[]) => {
+    const wa = Math.max(...rs.map((r) => r.indicador.length), 'indicador'.length);
+    const wb = Math.max(...rs.map((r) => r.servico.length), 'serviço'.length);
+    const wc = Math.max(...rs.map((r) => r.sql.length), 'SQL'.length);
+    return [
+      `${'indicador'.padEnd(wa)} | ${'serviço'.padEnd(wb)} | ${'SQL'.padEnd(wc)} | ok`,
+      `${'-'.repeat(wa)}-|-${'-'.repeat(wb)}-|-${'-'.repeat(wc)}-|---`,
+      ...rs.map((r) => `${r.indicador.padEnd(wa)} | ${r.servico.padEnd(wb)} | ${r.sql.padEnd(wc)} | ${r.ok ? 'ok' : 'DIVERGE'}`),
+    ];
+  };
+  const bad12 = paineisRows.filter((r) => !r.ok).length;
+  const text12 = [
+    `Conferência da área de análise /paineis (Etapa 12) — banco ${demoDatabaseName(url)} — ${new Date().toISOString()}`,
+    '',
+    ...t(paineisRows),
+    '',
+    bad12 === 0 ? `Todos os ${paineisRows.length} indicadores da Etapa 12 batem.` : `${bad12} de ${paineisRows.length} indicadores da Etapa 12 divergem.`,
+  ].join('\n');
+  fs.writeFileSync('/tmp/demo-verify-etapa12.txt', `${text12}\n`);
+  console.log(`\n${bad12 === 0 ? 'OK' : 'DIVERGÊNCIA'}: Etapa 12, ${paineisRows.length - bad12}/${paineisRows.length} indicadores batem (tabela em /tmp/demo-verify-etapa12.txt).`);
+  if (bad > 0 || bad12 > 0) process.exit(1);
 }
 
 main().catch((error) => {
