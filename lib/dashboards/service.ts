@@ -57,6 +57,7 @@ import type {
 } from './types';
 import { COMMERCIAL_CONFIG } from '@/lib/commercial/config';
 import { calculateCommercialMetrics } from './commercial-metrics';
+import { buildWonSeries } from './commercial-series';
 
 export const INVALID_PERIOD_MESSAGE = 'Parâmetro "periodo" inválido: use 7d, 30d, 90d ou tudo.';
 export const NOT_FOUND_MESSAGE = 'Painel não encontrado.';
@@ -253,7 +254,10 @@ export async function getUnitDashboard(
     return { user: toBrief(m), open: s.open, overdue: s.overdue, doneInPeriod: s.doneInPeriod };
   });
 
-  const commercial = commercialRows ? calculateCommercialMetrics({ rows: commercialRows, period: ctx.window }) : undefined;
+  // Mesmas linhas para os indicadores e para a série semanal: a soma das semanas é `wins` (R3.4).
+  const commercial = commercialRows
+    ? { ...calculateCommercialMetrics({ rows: commercialRows, period: ctx.window }), wonSeries: buildWonSeries(commercialRows, ctx.window) }
+    : undefined;
   return {
     unit: { code: unit.code, name: unit.name, type: unit.type },
     referenceDate: ctx.todayKey,

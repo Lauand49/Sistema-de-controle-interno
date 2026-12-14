@@ -3,7 +3,8 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { OrgUnavailableError } from '@/lib/org/errors';
 import { withAuth, withUnitOrg, badRequest, type Actor } from '@/lib/api';
-import { canViewUnit, isDepartmentCode, isGlobal, managerUnitCodes } from '@/lib/permissions';
+import { canViewUnit, isDepartmentCode, isGlobal } from '@/lib/permissions';
+import { requestVisibility, requestVisibilityWhere } from '@/lib/request-visibility';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,21 +29,9 @@ export const GET = withAuth(async (request, { actor: base }) => {
 
   const and: Prisma.CrossDeptRequestWhereInput[] = [];
 
-  // Visibilidade: Presidência vê tudo; demais veem o que envolve seu departamento ou a si.
-  if (!isGlobal(actor)) {
-    const or: Prisma.CrossDeptRequestWhereInput[] = [
-      { requesterId: actor.id },
-      { handlerId: actor.id },
-    ];
-    if (actor.departmentCode) {
-      or.push({ fromDept: actor.departmentCode }, { toDept: actor.departmentCode });
-    }
-    const managedDepartments = [...managerUnitCodes(actor)].filter(isDepartmentCode);
-    if (managedDepartments.length > 0) {
-      or.push({ fromDept: { in: managedDepartments } }, { toDept: { in: managedDepartments } });
-    }
-    and.push({ OR: or });
-  }
+  // Visibilidade: Presidência vê tudo; demais veem o que envolve seu departamento ou a si (lib/request-visibility.ts).
+  const visibility = requestVisibility(actor);
+  if (visibility) and.push(requestVisibilityWhere(visibility));
 
   if (toDept && toDept !== 'ALL') and.push({ toDept: toDept.toUpperCase() });
   if (fromDept && fromDept !== 'ALL') and.push({ fromDept: fromDept.toUpperCase() });

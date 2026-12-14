@@ -5,6 +5,7 @@ import { Target, TrendingUp } from 'lucide-react';
 import { LEAD_STATUS_LABEL, formatConversion, formatInt } from '@/lib/dashboards/format';
 import { LEAD_STATUSES } from '@/lib/dashboards/metrics';
 import type { Conversion, LeadStatusCounts, LeadsByAssigneeDTO } from '@/lib/dashboards/types';
+import { BarChart } from '@/components/charts/BarChart';
 import { DashboardSection, SectionEmpty } from './DashboardSection';
 
 function sumLeads(c: LeadStatusCounts): number {
@@ -14,7 +15,7 @@ function sumLeads(c: LeadStatusCounts): number {
 /**
  * Leads de triagem por status (com zeros), Taxa_Conversao no período com numerador e
  * denominador e, quando informado, leads por responsável com a linha "Sem responsável"
- * (Req. 6.1–6.3, 8.6, 10.4). Barras são `aria-hidden`; status e número ficam em texto (Req. 11.6).
+ * (Req. 6.1–6.3, 8.6, 10.4). Por status é Situação atual, em `BarChart` com status e número em texto (R3.2, R5).
  */
 export function LeadsSummary({
   byStatus,
@@ -28,7 +29,6 @@ export function LeadsSummary({
   title?: string;
 }) {
   const total = sumLeads(byStatus);
-  const max = LEAD_STATUSES.reduce((m, st) => Math.max(m, byStatus[st]), 0);
 
   return (
     <DashboardSection title={title} icon={Target} description="Leads de triagem do minerador">
@@ -46,24 +46,14 @@ export function LeadsSummary({
             </p>
           ) : null}
 
-          <div className="rounded-control border border-border bg-surface-sunken/40 p-4">
-            <h3 className="mb-3 text-sm font-semibold text-fg">Por status</h3>
-            <ul className="space-y-2">
-              {LEAD_STATUSES.map((status) => (
-                <li key={status}>
-                  <div className="flex items-center justify-between gap-3 text-xs">
-                    <span className="text-fg">{LEAD_STATUS_LABEL[status]}</span>
-                    <span className="font-semibold text-fg">{formatInt(byStatus[status])}</span>
-                  </div>
-                  <div aria-hidden="true" className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-hover">
-                    <div
-                      className="h-full rounded-full bg-primary"
-                      style={{ width: max > 0 ? `${(byStatus[status] / max) * 100}%` : '0%' }}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
+          <div className="min-w-0 rounded-control border border-border bg-surface-sunken/40 p-4">
+            <BarChart
+              title="Por status"
+              scope="ATUAL"
+              itemHeader="Status"
+              valueHeader="Leads"
+              items={LEAD_STATUSES.map((status) => ({ key: status, label: LEAD_STATUS_LABEL[status], value: byStatus[status] }))}
+            />
           </div>
 
           {byAssignee ? <LeadsByAssigneeTable rows={byAssignee} /> : null}
