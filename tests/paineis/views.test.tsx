@@ -72,11 +72,23 @@ describe('Visão Negócios', () => {
     expect(await screen.findByRole('group', { name: 'Propostas, ganhos e perdas' })).toBeTruthy();
     // valor da coluna em texto (aria-label do botão) e tabela sr-only com os mesmos números
     expect(screen.getByRole('button', { name: 'Ganhos comerciais, 19/05: 2' })).toBeTruthy();
+    // os três totais ficam no cabeçalho, na ordem fixa
+    const frame = screen.getByRole('region', { name: 'Propostas, ganhos e perdas' });
+    expect(Array.from(frame.querySelectorAll('header ~ div > p')).map((p) => p.textContent)).toEqual(['5Propostas concluídas', '2Ganhos comerciais', '1Perdas']);
+    fireEvent.click(within(frame).getByRole('button', { name: 'Ver dados' }));
     const table = screen.getByRole('table', { name: /Propostas, ganhos e perdas\. No período/ });
     const rows = within(table).getAllByRole('row').slice(1).map((r) => Array.from(r.querySelectorAll('th,td')).map((c) => c.textContent));
-    expect(rows).toEqual([['19/05', '3', '2', '0'], ['26/05', '0', '0', '0'], ['02/06', '2', '0', '1']]);
-    expect(screen.getByTestId('series-totals').textContent).toContain('5 propostas concluídas');
-    const pipeline = screen.getByRole('table', { name: /Pipeline por etapa\. Situação atual/ });
+    expect(rows).toEqual([
+      ['19/05 (19/05/2026 a 25/05/2026)', '3', '2', '0'],
+      ['26/05 (26/05/2026 a 01/06/2026)', '0', '0', '0'],
+      ['02/06 (02/06/2026 a 08/06/2026)', '2', '0', '1'],
+    ]);
+    // a soma de cada coluna da tabela é o total do cabeçalho
+    expect([1, 2, 3].map((c) => rows.reduce((a, r) => a + Number(r[c]), 0))).toEqual([5, 2, 1]);
+    const cards = screen.getByRole('region', { name: 'Cards por etapa' });
+    expect(within(cards).getByText('Situação atual')).toBeTruthy();
+    fireEvent.click(within(cards).getByRole('button', { name: 'Ver dados' }));
+    const pipeline = within(cards).getByRole('table', { name: /Cards por etapa\. Situação atual/ });
     expect(within(pipeline).getAllByRole('row').slice(1).map((r) => r.textContent)).toEqual(['Reunião marcada4', 'Proposta3']);
   });
   it('ganho comercial vem com rótulo, selo "Não é faturamento" e nota em texto', async () => {
@@ -89,9 +101,8 @@ describe('Visão Negócios', () => {
     bodies['/api/paineis/negocios'] = () =>
       json(200, { ...NEGOCIOS, leadsByOrigin: null, unavailable: { leadsByOrigin: 'Indisponível: nenhum lead tem origem registrada.' } });
     render(<PainelNegociosPage />);
-    expect(await screen.findByText(/2 de 8 cards da coorte/)).toBeTruthy();
-    expect(screen.getByText(/Coorte: cards criados no período/)).toBeTruthy();
-    expect(screen.getByText(/Denominador: 8/)).toBeTruthy();
+    expect((await screen.findByTestId('conversion-value')).textContent).toBe('25% · 2 de 8 cards');
+    expect(screen.getByText(/Cards criados de 19\/05\/2026 a 15\/06\/2026/)).toBeTruthy();
     expect(screen.getByText('Indisponível: nenhum lead tem origem registrada.')).toBeTruthy();
   });
   it('sem coorte: a taxa não aparece e o motivo é mostrado', async () => {
@@ -129,7 +140,7 @@ describe('Visão Negócios', () => {
   });
   it('botão "Fechar" fecha a lista e o foco volta ao elemento que a abriu', async () => {
     const view = render(<PainelNegociosPage />);
-    const pipelineBtn = await screen.findByRole('button', { name: 'Proposta: 3' });
+    const pipelineBtn = await screen.findByRole('button', { name: 'Proposta 3' });
     pipelineBtn.focus();
     nav.search = 'fase=rp';
     view.rerender(<PainelNegociosPage />);
@@ -141,11 +152,11 @@ describe('Visão Negócios', () => {
     nav.search = '';
     view.rerender(<PainelNegociosPage />);
     await waitFor(() => expect(screen.queryByRole('region', { name: /Etapa/ })).toBeNull());
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Proposta: 3' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Proposta 3' }));
   });
   it('clicar numa etapa do pipeline grava `fase` na URL', async () => {
     render(<PainelNegociosPage />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Reunião marcada: 4' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Reunião marcada 4' }));
     expect(nav.push.mock.calls[0][0]).toBe('/paineis/negocios?fase=rd');
   });
   it('seletor Semana/Mês grava `agrupar` e descarta a seleção; teclado move o foco entre colunas', async () => {
@@ -213,11 +224,11 @@ describe('Visão Negócios', () => {
   });
   it('mudar o período não transforma a situação atual em série: o pipeline segue rotulado e igual', async () => {
     const first = render(<PainelNegociosPage />);
-    const before = (await screen.findByRole('table', { name: /Pipeline por etapa/ })).textContent;
+    const before = (await screen.findByRole('region', { name: 'Cards por etapa' })).textContent;
     first.unmount();
     nav.search = 'periodo=custom&de=2026-01-01&ate=2026-01-31';
     render(<PainelNegociosPage />);
-    const after = (await screen.findByRole('table', { name: /Pipeline por etapa/ })).textContent;
+    const after = (await screen.findByRole('region', { name: 'Cards por etapa' })).textContent;
     expect(after).toBe(before);
     expect(after).toContain('Situação atual');
     expect(after).not.toContain('No período');
@@ -250,6 +261,69 @@ describe('Visão Negócios', () => {
     bodies['/api/paineis/negocios/cards'] = () => json(200, { view: 'negocios', total: 0, items: [] });
     render(<PainelNegociosPage />);
     expect(await screen.findByText('Nenhum item neste recorte.')).toBeTruthy();
+  });
+});
+describe('Visão Negócios: gráficos refinados (Lote 4)', () => {
+  const withPhases = (phases: { id: string; name: string; stageType: string; count: number }[]) => ({
+    ...NEGOCIOS,
+    pipelineByPhase: { scope: 'ATUAL', phases, total: phases.reduce((a, p) => a + p.count, 0) },
+  });
+  const FUNIL = [
+    { id: 'rd', name: 'Reunião marcada', stageType: 'RD', count: 4 },
+    { id: 'rp', name: 'Proposta', stageType: 'RP', count: 3 },
+    { id: 'g', name: 'Ganho', stageType: 'GANHO', count: 5 },
+    { id: 'p', name: 'Perdido', stageType: 'PERDIDO', count: 0 },
+  ];
+  it('"Cards por etapa": etapas abertas em ordem, subtotal só com abertas e bloco Desfechos com os mesmos links', async () => {
+    bodies['/api/paineis/negocios'] = () => json(200, withPhases(FUNIL));
+    render(<PainelNegociosPage />);
+    const frame = await screen.findByRole('region', { name: 'Cards por etapa' });
+    expect(frame.textContent).toContain('7Cards em andamento');
+    const open = within(frame).getByRole('list', { name: /Cards em andamento por etapa/ });
+    expect(within(open).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Reunião marcada4', 'Proposta3']);
+    expect(within(frame).getByRole('heading', { name: 'Desfechos' })).toBeTruthy();
+    // Perdido com 0 aparece como zero observado
+    expect(within(frame).getByRole('button', { name: 'Perdido 0' })).toBeTruthy();
+    fireEvent.click(within(frame).getByRole('button', { name: 'Ganho 5' }));
+    expect(nav.push.mock.calls[0][0]).toBe('/paineis/negocios?fase=g');
+  });
+  it('leads por origem e por responsável: ordem decrescente, números à direita, "Sem origem registrada" e "Sem responsável" preservados', async () => {
+    bodies['/api/paineis/negocios'] = () =>
+      json(200, {
+        ...NEGOCIOS,
+        leadsByOrigin: { scope: 'PERIODO', total: 6, items: [{ key: 'SEM_ORIGEM', label: 'Sem origem registrada', count: 1 }, { key: 'GOOGLE', label: 'Google (minerador)', count: 5 }] },
+        leadsByAssignee: { scope: 'PERIODO', total: 7, items: [{ key: 'u1', label: 'Maria', count: 2 }, { key: '', label: 'Sem responsável', count: 5 }] },
+      });
+    render(<PainelNegociosPage />);
+    const origem = within(await screen.findByRole('region', { name: 'Leads por origem' })).getByRole('list', { name: 'Leads por origem' });
+    expect(within(origem).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Google (minerador)5', 'Sem origem registrada1']);
+    const resp = within(screen.getByRole('region', { name: 'Leads por responsável' })).getByRole('list', { name: 'Leads por responsável' });
+    expect(within(resp).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Sem responsável5', 'Maria2']);
+  });
+  it('zero observado não é indisponível: 0% com "0 de N cards" e lista de leads vazia dizem zero; null mostra o motivo', async () => {
+    bodies['/api/paineis/negocios'] = () =>
+      json(200, {
+        ...NEGOCIOS,
+        conversion: { ...NEGOCIOS.conversion, numerator: 0, denominator: 15, rate: 0 },
+        leadsByAssignee: { scope: 'PERIODO', total: 0, items: [] },
+      });
+    render(<PainelNegociosPage />);
+    expect((await screen.findByTestId('conversion-value')).textContent).toBe('0% · 0 de 15 cards');
+    expect(screen.getByText('Nenhum lead no período.')).toBeTruthy();
+    expect(screen.queryByText(/Indisponível/)).toBeNull();
+  });
+  it('comparação identifica o período atual e o anterior', async () => {
+    nav.search = 'comparar=1';
+    bodies['/api/paineis/negocios'] = () => json(200, { ...NEGOCIOS, period: PERIOD_COMPARE });
+    render(<PainelNegociosPage />);
+    const text = (await screen.findByTestId('compare-ranges')).textContent as string;
+    expect(text).toContain('19/05/2026 a 15/06/2026');
+    expect(text).toContain('21/04/2026 a 18/05/2026');
+  });
+  it('sem comparação não há frase de comparação', async () => {
+    render(<PainelNegociosPage />);
+    await screen.findByText('Propostas em aberto');
+    expect(screen.queryByTestId('compare-ranges')).toBeNull();
   });
 });
 describe('Visão Projetos', () => {

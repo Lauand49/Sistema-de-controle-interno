@@ -23,38 +23,50 @@ function expectSrTable(container: HTMLElement) {
 }
 
 const SERIES = [
-  { key: 'propostas', label: 'Propostas', tone: 1 as const },
-  { key: 'ganhos', label: 'Ganhos', tone: 2 as const },
-  { key: 'perdas', label: 'Perdas', tone: 3 as const },
+  { key: 'propostas', label: 'Propostas', tone: 'info' as const },
+  { key: 'ganhos', label: 'Ganhos', tone: 'success' as const },
+  { key: 'perdas', label: 'Perdas', tone: 'danger' as const },
 ];
 const BUCKETS = [
   { key: '2026-03-01', label: '01/03', values: { propostas: 3, ganhos: 1, perdas: 0 } },
   { key: '2026-03-08', label: '08/03', values: { propostas: 0, ganhos: 0, perdas: 0 } },
 ];
 
+function mockNarrow(matches: boolean) {
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches, media: query, addEventListener: () => {}, removeEventListener: () => {} }));
+}
+
 describe('GroupedColumns', () => {
-  it('escreve cada valor, mostra o escopo, a legenda e a tabela; semana sem eventos vale 0', () => {
-    const { container } = render(<GroupedColumns title="Propostas, ganhos e perdas" scope="PERIODO" periodLabel="30 dias" buckets={BUCKETS} series={SERIES} />);
-    expect(screen.getByText('No período: 30 dias')).toBeTruthy();
-    expect(screen.getByLabelText('Propostas, 01/03: 3')).toBeTruthy();
-    expect(screen.getByLabelText('Perdas, 08/03: 0')).toBeTruthy();
-    expect(screen.getByRole('list', { name: 'Legenda' }).textContent).toContain('Ganhos');
-    expectSrTable(container);
-    expect(container.querySelectorAll('tbody tr')).toHaveLength(2);
+  afterEach(() => vi.unstubAllGlobals());
+  it('escreve o valor das colunas positivas, a legenda na ordem das séries e o eixo inteiro a partir de zero', () => {
+    const { container } = render(<GroupedColumns ariaLabel="Propostas, ganhos e perdas" buckets={BUCKETS} series={SERIES} />);
+    expect(screen.getByLabelText('Propostas, 01/03: 3').textContent).toBe('3');
+    expect(screen.getByLabelText('Ganhos, 01/03: 1').textContent).toBe('1');
+    // coluna zerada não tem barra nem número
+    expect(screen.queryByLabelText('Perdas, 01/03: 0')).toBeNull();
+    expect(screen.getByRole('list', { name: 'Legenda' }).textContent).toBe('PropostasGanhosPerdas');
+    // maior valor 3 -> topo 4 (acima do maior), linhas inteiras 0 a 4
+    expect(Array.from(container.querySelectorAll('[aria-hidden="true"] span.leading-none')).map((e) => e.textContent)).toEqual(['0', '1', '2', '3', '4']);
   });
-  it('cada coluna é um botão: seleciona série+bucket, o rótulo seleciona o grupo, aria-pressed acompanha', () => {
+  it('preenchimento sólido: sem hachura, gradiente, sombra nem trilha', () => {
+    const { container } = render(<GroupedColumns ariaLabel="G" buckets={BUCKETS} series={SERIES} />);
+    expect(container.querySelector('svg, pattern')).toBeNull();
+    expect(container.innerHTML).not.toMatch(/gradient|shadow|url\(#/);
+    expect(container.querySelector('.bg-info, .bg-success')).not.toBeNull();
+  });
+  it('cada coluna positiva é um botão: seleciona série+bucket, o rótulo seleciona o grupo, aria-pressed acompanha', () => {
     const onSelect = vi.fn();
-    const { rerender } = render(<GroupedColumns title="G" scope="PERIODO" buckets={BUCKETS} series={SERIES} onSelect={onSelect} />);
+    const { rerender } = render(<GroupedColumns ariaLabel="G" buckets={BUCKETS} series={SERIES} onSelect={onSelect} />);
     fireEvent.click(screen.getByRole('button', { name: 'Ganhos, 01/03: 1' }));
     expect(onSelect).toHaveBeenLastCalledWith({ serie: 'ganhos', bucket: '2026-03-01' });
     fireEvent.click(screen.getByRole('button', { name: 'Todas as séries, 08/03' }));
     expect(onSelect).toHaveBeenLastCalledWith({ bucket: '2026-03-08' });
-    rerender(<GroupedColumns title="G" scope="PERIODO" buckets={BUCKETS} series={SERIES} onSelect={onSelect} selected={{ serie: 'ganhos', bucket: '2026-03-01' }} />);
+    rerender(<GroupedColumns ariaLabel="G" buckets={BUCKETS} series={SERIES} onSelect={onSelect} selected={{ serie: 'ganhos', bucket: '2026-03-01' }} />);
     expect(screen.getByRole('button', { name: 'Ganhos, 01/03: 1' }).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('button', { name: 'Perdas, 01/03: 0' }).getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByRole('button', { name: 'Propostas, 01/03: 3' }).getAttribute('aria-pressed')).toBe('false');
   });
   it('as setas movem o foco entre as colunas', () => {
-    render(<GroupedColumns title="G" scope="PERIODO" buckets={BUCKETS} series={SERIES} onSelect={() => {}} />);
+    render(<GroupedColumns ariaLabel="G" buckets={BUCKETS} series={SERIES} onSelect={() => {}} />);
     const first = screen.getByRole('button', { name: 'Propostas, 01/03: 3' });
     first.focus();
     fireEvent.keyDown(first, { key: 'ArrowRight' });
@@ -62,8 +74,31 @@ describe('GroupedColumns', () => {
     fireEvent.keyDown(document.activeElement!, { key: 'ArrowLeft' });
     expect(document.activeElement).toBe(first);
   });
+  it('no celular mostra uma série por vez, com seletor rotulado e a mesma escala das três séries', () => {
+    mockNarrow(true);
+    const buckets = [{ key: 'a', label: '01/03', values: { propostas: 1, ganhos: 9, perdas: 0 } }];
+    const { container } = render(<GroupedColumns ariaLabel="G" buckets={buckets} series={SERIES} />);
+    const selector = screen.getByRole('group', { name: 'Série exibida' });
+    expect(within(selector).getAllByRole('button').map((b) => b.textContent)).toEqual(['Propostas', 'Ganhos', 'Perdas']);
+    expect(screen.getByLabelText('Propostas, 01/03: 1')).toBeTruthy();
+    expect(screen.queryByLabelText('Ganhos, 01/03: 9')).toBeNull();
+    // escala comum: o 1 da série visível é desenhado contra o topo da série de 9 (topo 10), não contra 2
+    const height = (container.querySelector('[aria-label="Propostas, 01/03: 1"] > span > span') as HTMLElement).style.height;
+    expect(height).toBe('10%');
+    fireEvent.click(within(selector).getByRole('button', { name: 'Ganhos' }));
+    expect(screen.getByLabelText('Ganhos, 01/03: 9')).toBeTruthy();
+    expect(screen.queryByLabelText('Propostas, 01/03: 1')).toBeNull();
+    expect(within(selector).getByRole('button', { name: 'Ganhos' }).getAttribute('aria-pressed')).toBe('true');
+  });
+  it('no computador mostra as três séries juntas e não há seletor', () => {
+    mockNarrow(false);
+    render(<GroupedColumns ariaLabel="G" buckets={BUCKETS} series={SERIES} />);
+    expect(screen.queryByRole('group', { name: 'Série exibida' })).toBeNull();
+    expect(screen.getByLabelText('Propostas, 01/03: 3')).toBeTruthy();
+    expect(screen.getByLabelText('Ganhos, 01/03: 1')).toBeTruthy();
+  });
   it('sem buckets mostra o texto de vazio', () => {
-    render(<GroupedColumns title="G" scope="PERIODO" buckets={[]} series={SERIES} emptyMessage="Sem dados" />);
+    render(<GroupedColumns ariaLabel="G" buckets={[]} series={SERIES} emptyMessage="Sem dados" />);
     expect(screen.getByText('Sem dados')).toBeTruthy();
   });
 });

@@ -1,12 +1,13 @@
 'use client';
 import React from 'react';
-import { BarChart3, Filter, Percent, Rows3, UserRound, Workflow } from 'lucide-react';
-import { BarChart } from '@/components/charts/BarChart';
+import { Filter, Percent, Rows3 } from 'lucide-react';
+import { ChartFrame } from '@/components/charts/ChartFrame';
+import { HorizontalBars } from '@/components/charts/HorizontalBars';
 import { GroupedColumns, type GroupedSelection } from '@/components/charts/GroupedColumns';
 import { DashboardSection } from '@/components/dashboards/DashboardSection';
 import { formatDayKey } from '@/lib/dashboards/format';
 import { filterChips } from '@/lib/paineis/filter-chips';
-import { SERIE_LABEL, SERIES, type NegociosListItem } from '@/lib/paineis/negocios-aggregate';
+import { SERIE_LABEL, SERIES, type NegociosListItem, type VolumeDTO } from '@/lib/paineis/negocios-aggregate';
 import { serializePanelQuery, type PanelQuery, type Serie } from '@/lib/paineis/params';
 import {
   clearAllFilters,
@@ -25,7 +26,7 @@ import { GanhoNote, SegmentedToggle, periodText } from './shared';
 import { usePanelQuery } from './usePanelQuery';
 type CardItem = Omit<NegociosListItem, 'phaseId'> & { href: string };
 const SERIES_DEFS = [
-  { key: 'propostas', label: SERIE_LABEL.propostas, tone: 5 },
+  { key: 'propostas', label: SERIE_LABEL.propostas, tone: 'info' },
   { key: 'ganhos', label: SERIE_LABEL.ganhos, tone: 'success' },
   { key: 'perdas', label: SERIE_LABEL.perdas, tone: 'danger' },
 ] as const;
@@ -72,6 +73,13 @@ export function NegociosView({ data, query }: { data: NegociosDTO; query: PanelQ
     filters.bucket !== undefined ? { serie: filters.serie, bucket: filters.bucket } : null;
   const group = data.groupedSeries;
   const pipeline = data.pipelineByPhase;
+  const isOutcome = (stageType: string) => stageType === 'GANHO' || stageType === 'PERDIDO';
+  const openPhases = pipeline.phases.filter((p) => !isOutcome(p.stageType));
+  const outcomePhases = pipeline.phases.filter((p) => isOutcome(p.stageType));
+  /** "Cards em andamento": só etapas abertas; Ganho e Perdido ficam de fora. */
+  const openTotal = openPhases.reduce((a, p) => a + p.count, 0);
+  const barMax = Math.max(1, ...pipeline.phases.map((p) => p.count));
+  const previous = data.period.previous;
   return (
     <div className="space-y-6">
       <section aria-label="Filtros" className="space-y-3 rounded-card border border-border bg-surface-raised p-3 sm:p-4">
@@ -105,62 +113,95 @@ export function NegociosView({ data, query }: { data: NegociosDTO; query: PanelQ
       </section>
       <div className="space-y-3">
         <IndicatorGrid indicators={data.indicators.map(({ note: _note, ...i }) => i)} />
+        {previous ? (
+          <p className="text-xs text-fg-muted" data-testid="compare-ranges">
+            Comparando {periodLabel} com o período anterior, {formatDayKey(previous.de)} a {formatDayKey(previous.ate)}.
+          </p>
+        ) : null}
         <GanhoNote note={data.note} />
       </div>
-      <div className="grid gap-6 lg:grid-cols-3">
-        <DashboardSection
-          title="Propostas, ganhos e perdas"
-          icon={BarChart3}
-          description={`${SCOPE_LABEL.PERIODO}: ${periodLabel}`}
-          className="min-w-0 lg:col-span-2"
-          actions={
-            <SegmentedToggle
-              label="Agrupar por"
-              value={filters.agrupar}
-              options={AGRUPAR_OPTIONS}
-              onChange={(v) => nav.navigate(withAgrupar(query, v))}
-            />
-          }
-        >
-          <GroupedColumns
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <div className="min-w-0 lg:col-span-2">
+          <ChartFrame
             title="Propostas, ganhos e perdas"
-            hideTitle
             scope="PERIODO"
             periodLabel={periodLabel}
-            buckets={group.buckets.map((b) => ({
-              key: b.start,
-              label: b.label,
-              values: { propostas: b.propostas, ganhos: b.ganhos, perdas: b.perdas },
-            }))}
-            series={SERIES_DEFS}
-            selected={selected}
-            onSelect={(s) => select({ serie: s.serie as Serie | undefined, bucket: s.bucket })}
-            bucketHeader={filters.agrupar === 'mes' ? 'Mês' : 'Semana'}
-            emptyMessage="Nenhum evento no período."
-          />
-          <p className="mt-3 text-xs text-fg-muted" data-testid="series-totals">
-            Total no período: {SERIES.map((s) => `${group.totals[s]} ${SERIE_LABEL[s].toLowerCase()}`).join(' · ')}
-          </p>
-        </DashboardSection>
-        <DashboardSection
-          title="Pipeline por etapa"
-          icon={Workflow}
-          description={`${SCOPE_LABEL.ATUAL}: cards abertos agora (${pipeline.total})`}
-          className="min-w-0"
-        >
-          <BarChart
-            title="Pipeline por etapa"
-            hideTitle
-            ordered
+            total={SERIES.map((s) => ({ value: group.totals[s], label: SERIE_LABEL[s] }))}
+            dataTable={{
+              headers: [filters.agrupar === 'mes' ? 'Mês' : 'Semana', ...SERIES.map((s) => SERIE_LABEL[s])],
+              rows: group.buckets.map((b) => ({
+                key: b.start,
+                cells: [`${b.label} (${formatDayKey(b.start)} a ${formatDayKey(b.end)})`, b.propostas, b.ganhos, b.perdas],
+              })),
+            }}
+          >
+            <div className="mb-3">
+              <SegmentedToggle
+                label="Agrupar por"
+                value={filters.agrupar}
+                options={AGRUPAR_OPTIONS}
+                onChange={(v) => nav.navigate(withAgrupar(query, v))}
+              />
+            </div>
+            <GroupedColumns
+              ariaLabel="Propostas, ganhos e perdas"
+              buckets={group.buckets.map((b) => ({
+                key: b.start,
+                label: b.label,
+                context: `${formatDayKey(b.start)} a ${formatDayKey(b.end)}`,
+                values: { propostas: b.propostas, ganhos: b.ganhos, perdas: b.perdas },
+              }))}
+              series={SERIES_DEFS}
+              selected={selected}
+              onSelect={(s) => select({ serie: s.serie as Serie | undefined, bucket: s.bucket })}
+              emptyMessage="Nenhum evento no período."
+            />
+          </ChartFrame>
+        </div>
+        <div className="min-w-0">
+          <ChartFrame
+            title="Cards por etapa"
             scope="ATUAL"
-            items={pipeline.phases.map((p) => ({ key: p.id, label: p.name, value: p.count }))}
-            itemHeader="Etapa"
-            valueHeader="Cards"
-            selectedKey={filters.fase ?? null}
-            onSelect={(fase) => select({ fase })}
-            emptyMessage="Nenhuma etapa no funil."
-          />
-        </DashboardSection>
+            total={{ value: openTotal, label: 'Cards em andamento' }}
+            dataTable={{
+              headers: ['Etapa', 'Cards'],
+              rows: pipeline.phases.map((p) => ({ key: p.id, cells: [p.name, p.count] })),
+            }}
+          >
+            {pipeline.phases.length === 0 ? (
+              <p className="text-sm text-fg-muted">Nenhuma etapa no funil.</p>
+            ) : (
+              <div className="space-y-5">
+                <HorizontalBars
+                  ariaLabel="Cards em andamento por etapa, na ordem do funil"
+                  items={openPhases.map((p) => ({ key: p.id, label: p.name, value: p.count, onSelect: () => select({ fase: p.id }) }))}
+                  max={barMax}
+                />
+                <div>
+                  <h4 className="mb-1.5 border-t border-border pt-3 text-sm font-semibold text-fg">Desfechos</h4>
+                  {outcomePhases.length === 0 ? (
+                    <p className="text-sm text-fg-muted">Nenhuma etapa de desfecho no funil.</p>
+                  ) : (
+                    <>
+                      <HorizontalBars
+                        ariaLabel="Desfechos: ganho"
+                        tone="success"
+                        items={outcomePhases.filter((p) => p.stageType === 'GANHO').map((p) => ({ key: p.id, label: p.name, value: p.count, onSelect: () => select({ fase: p.id }) }))}
+                        max={barMax}
+                      />
+                      <HorizontalBars
+                        ariaLabel="Desfechos: perdido"
+                        tone="danger"
+                        items={outcomePhases.filter((p) => p.stageType !== 'GANHO').map((p) => ({ key: p.id, label: p.name, value: p.count, onSelect: () => select({ fase: p.id }) }))}
+                        max={barMax}
+                      />
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+          </ChartFrame>
+        </div>
       </div>
       {drillOpen ? (
         <DrillDownPanel<CardItem>
@@ -179,7 +220,7 @@ export function NegociosView({ data, query }: { data: NegociosDTO; query: PanelQ
           })}
         />
       ) : null}
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid items-start gap-6 lg:grid-cols-3">
         <DashboardSection
           title="Taxa de conversão"
           icon={Percent}
@@ -188,48 +229,62 @@ export function NegociosView({ data, query }: { data: NegociosDTO; query: PanelQ
         >
           {data.conversion ? (
             <div>
-              <p className="text-3xl font-semibold tabular-nums text-fg">{Math.round(data.conversion.rate * 100)}%</p>
-              <p className="mt-1 text-sm text-fg">
-                {data.conversion.numerator} de {data.conversion.denominator} cards da coorte viraram ganho comercial
+              <p className="text-3xl font-semibold tabular-nums text-fg" data-testid="conversion-value">
+                {Math.round(data.conversion.rate * 100)}% · {data.conversion.numerator} de {data.conversion.denominator} cards
               </p>
-              <p className="mt-1 text-xs text-fg-muted">
-                Coorte: {data.conversion.cohort.toLowerCase()} ({formatDayKey(data.conversion.de)} a {formatDayKey(data.conversion.ate)}). Denominador:{' '}
-                {data.conversion.denominator}.
+              <p className="mt-1 text-sm text-fg-muted">
+                Cards criados de {formatDayKey(data.conversion.de)} a {formatDayKey(data.conversion.ate)} que hoje são ganho comercial.
               </p>
             </div>
           ) : (
             <p className="text-sm text-fg-muted">{data.unavailable.conversion ?? 'Indisponível.'}</p>
           )}
         </DashboardSection>
-        <DashboardSection title="Leads por origem" icon={Rows3} description={`${SCOPE_LABEL.PERIODO}: leads criados em ${periodLabel}`} className="min-w-0">
+        <div className="min-w-0">
           {data.leadsByOrigin ? (
-            <BarChart
-              title="Leads por origem"
-              hideTitle
-              scope="PERIODO"
-              periodLabel={periodLabel}
-              items={data.leadsByOrigin.items.map((i) => ({ key: i.key, label: i.label, value: i.count }))}
-              itemHeader="Origem"
-              valueHeader="Leads"
-              emptyMessage="Nenhum lead no período."
-            />
+            <VolumeBars title="Leads por origem" noun="Origem" volume={data.leadsByOrigin} periodLabel={periodLabel} empty="Nenhum lead no período." />
           ) : (
-            <p className="text-sm text-fg-muted">{data.unavailable.leadsByOrigin ?? 'Indisponível.'}</p>
+            <DashboardSection title="Leads por origem" icon={Rows3} description={`${SCOPE_LABEL.PERIODO}: leads criados em ${periodLabel}`}>
+              <p className="text-sm text-fg-muted">{data.unavailable.leadsByOrigin ?? 'Indisponível.'}</p>
+            </DashboardSection>
           )}
-        </DashboardSection>
-        <DashboardSection title="Leads por responsável" icon={UserRound} description={`${SCOPE_LABEL.PERIODO}: leads criados em ${periodLabel}`} className="min-w-0">
-          <BarChart
-            title="Leads por responsável"
-            hideTitle
-            scope="PERIODO"
-            periodLabel={periodLabel}
-            items={data.leadsByAssignee.items.map((i) => ({ key: i.key || 'sem', label: i.label, value: i.count }))}
-            itemHeader="Responsável"
-            valueHeader="Leads"
-            emptyMessage="Nenhum lead no período."
-          />
-        </DashboardSection>
+        </div>
+        <div className="min-w-0">
+          <VolumeBars title="Leads por responsável" noun="Responsável" volume={data.leadsByAssignee} periodLabel={periodLabel} empty="Nenhum lead no período." />
+        </div>
       </div>
     </div>
+  );
+}
+
+/** Leads por origem ou por responsável: barras horizontais em ordem decrescente, números à direita, zero é dado observado. */
+function VolumeBars({
+  title,
+  noun,
+  volume,
+  periodLabel,
+  empty,
+}: {
+  title: string;
+  noun: string;
+  volume: VolumeDTO;
+  periodLabel: string;
+  empty: string;
+}) {
+  const items = [...volume.items].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'pt-BR'));
+  return (
+    <ChartFrame
+      title={title}
+      scope="PERIODO"
+      periodLabel={periodLabel}
+      total={{ value: volume.total, label: 'leads criados no período' }}
+      dataTable={{ headers: [noun, 'Leads'], rows: items.map((i) => ({ key: i.key || 'sem', cells: [i.label, i.count] })) }}
+    >
+      {items.length === 0 ? (
+        <p className="text-sm text-fg-muted">{empty}</p>
+      ) : (
+        <HorizontalBars ariaLabel={title} items={items.map((i) => ({ key: i.key || 'sem', label: i.label, value: i.count }))} />
+      )}
+    </ChartFrame>
   );
 }
