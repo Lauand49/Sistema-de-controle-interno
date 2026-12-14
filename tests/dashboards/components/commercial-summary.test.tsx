@@ -36,6 +36,32 @@ describe('CommercialSummary', () => {
     expect(screen.getByText(/não é faturamento recebido/)).toBeTruthy();
   });
 
+  const M = { wins: 3, reopened: 0, cancelled: 0, lost: 0, proposalsCompleted: 0, proposalsOpenNow: 0 };
+
+  it('mostra a série semanal de ganhos como Atividade no período, com número e tabela', () => {
+    const wonSeries = [
+      { weekStart: '2026-09-11', count: 2 },
+      { weekStart: '2026-09-18', count: 1 },
+    ];
+    render(<CommercialSummary metrics={{ ...M, wonSeries }} periodo="30d" />);
+    expect(screen.getByRole('heading', { level: 3, name: 'Ganhos comerciais por semana' })).toBeTruthy();
+    expect(screen.getByText('No período: Últimos 30 dias')).toBeTruthy();
+    expect(screen.getByRole('table', { name: /Ganhos comerciais por semana\. No período/ })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Ganhos comerciais por semana' }).textContent).toContain('11/09');
+  });
+
+  it('período "tudo" omite a série e explica em texto', () => {
+    render(<CommercialSummary metrics={{ ...M, wonSeries: null }} periodo="tudo" />);
+    expect(screen.getByText('Escolha 7, 30 ou 90 dias para ver os ganhos por semana')).toBeTruthy();
+    expect(screen.queryByRole('group', { name: 'Ganhos comerciais por semana' })).toBeNull();
+  });
+
+  it('sem ganhos no período omite a série e explica em texto', () => {
+    render(<CommercialSummary metrics={{ ...M, wins: 0, lost: 1, wonSeries: null }} periodo="7d" />);
+    expect(screen.getByText('Sem ganhos no período')).toBeTruthy();
+    expect(screen.queryByRole('group', { name: 'Ganhos comerciais por semana' })).toBeNull();
+  });
+
   it('sem indicadores na resposta mostra o aviso de indisponibilidade (role alert)', () => {
     render(<CommercialSummary metrics={undefined} />);
     expect(screen.getByRole('alert').textContent).toContain('não estão disponíveis');

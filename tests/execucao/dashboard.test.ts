@@ -71,8 +71,8 @@ const org = (managedUnits: string[] = [], projectAuthority = false) => ({
 });
 const loadWith =
   (o: ReturnType<typeof org>): LoadActorOrg =>
-  async (_db, actor) =>
-    ({ ...actor, org: o }) as Person;
+    async (_db, actor) =>
+      ({ ...actor, org: o }) as Person;
 
 const base: Fake = {
   counts: { AGUARDANDO_ALOCACAO: 1, EM_ANDAMENTO: 2, CONCLUIDO: 3, CANCELADO: 1 },
@@ -252,5 +252,35 @@ describe('getExecutionDashboard — período e valor concluído', () => {
     );
     expect(dto.detail).toBeNull();
     expect(JSON.stringify(dto)).not.toMatch(/MIDIAS|NEGOCIOS|effectiveDueDate|byDeadline|projectName|Projeto /);
+  });
+});
+
+describe('getExecutionDashboard: pendências do cliente (home-paineis-demo 2.5, R4.2)', () => {
+  const withPendencies = (): Fake => {
+    const p = openProject('p', 'EM_ANDAMENTO', '2026-07-30', [stage('p1', 1, 'MIDIAS', 'INICIADA', '2026-07-01')]);
+    p.pendencies = [
+      { stageId: 'p1', startedAt: new Date('2026-06-12T12:00:00Z'), endedAt: null, reason: 'Cliente não enviou o logo' },
+      { stageId: 'p1', startedAt: new Date('2026-06-01T12:00:00Z'), endedAt: new Date('2026-06-03T12:00:00Z'), reason: 'encerrada' },
+    ] as typeof p.pendencies;
+    const q = openProject('q', 'EM_ANDAMENTO', '2026-07-30', [stage('q1', 1, 'NEGOCIOS', 'INICIADA', '2026-07-01')]);
+    q.pendencies = [{ stageId: 'q1', startedAt: new Date('2026-06-05T12:00:00Z'), endedAt: null, reason: 'Aguardando acesso' }] as typeof q.pendencies;
+    return { ...base, open: [p, q] };
+  };
+
+  it('só pendências abertas, mais antigas primeiro, com projeto, unidade, início e motivo', async () => {
+    const { db } = fakeDb(withPendencies());
+    const dto = await getExecutionDashboard(db, person({ globalRole: 'PRESIDENTE' }), 'tudo', NOW, loadWith(org()));
+    expect(dto.detail!.clientPendencies).toEqual([
+      { projectId: 'q', projectName: 'Projeto q', unit: { code: 'NEGOCIOS', name: 'NEGOCIOS' }, startedAt: '2026-06-05T12:00:00.000Z', reason: 'Aguardando acesso' },
+      { projectId: 'p', projectName: 'Projeto p', unit: { code: 'MIDIAS', name: 'MIDIAS' }, startedAt: '2026-06-12T12:00:00.000Z', reason: 'Cliente não enviou o logo' },
+    ]);
+  });
+
+  it('só de projetos com detalhe visível; sem detalhe, nenhuma pendência na resposta', async () => {
+    const manager = await getExecutionDashboard(fakeDb(withPendencies()).db, person(), 'tudo', NOW, loadWith(org(['MIDIAS'])));
+    expect(manager.detail!.clientPendencies.map((p) => p.projectId)).toEqual(['p']);
+    const none = await getExecutionDashboard(fakeDb(withPendencies()).db, person(), 'tudo', NOW, loadWith(org()));
+    expect(none.detail).toBeNull();
+    expect(JSON.stringify(none)).not.toMatch(/Aguardando acesso|logo/);
   });
 });

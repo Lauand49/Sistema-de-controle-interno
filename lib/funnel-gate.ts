@@ -52,12 +52,21 @@ export interface TransitionRequirements {
 
 const isEmpty = (v: unknown) => v === undefined || v === null || String(v).trim() === '';
 
-function effectiveKind(phase: FlowPhase): PhaseKind {
+const STAGE_TYPE_KIND: Record<Exclude<StageType, 'NAO_CLASSIFICADA'>, PhaseKind> = {
+  REUNIAO_MARCADA: 'reuniao', RD: 'diagnostico', RP: 'proposta', GANHO: 'ganho', PERDIDO: 'perdido', OUTRA: 'other',
+};
+
+/**
+ * Tipo efetivo de uma Etapa: o mapeamento 1:1 de `stageType` quando classificada; `phaseKind(nome)` quando
+ * NAO_CLASSIFICADA ou sem tipo (regra legada). Ponto único usado pelo gate e pela Home.
+ */
+export function stageEffectiveKind(phase: { name: string; stageType?: StageType | null }): PhaseKind {
   if (!phase.stageType || phase.stageType === 'NAO_CLASSIFICADA') return phaseKind(phase.name);
-  const kinds: Record<Exclude<StageType, 'NAO_CLASSIFICADA'>, PhaseKind> = {
-    REUNIAO_MARCADA: 'reuniao', RD: 'diagnostico', RP: 'proposta', GANHO: 'ganho', PERDIDO: 'perdido', OUTRA: 'other',
-  };
-  return kinds[phase.stageType];
+  return STAGE_TYPE_KIND[phase.stageType] ?? 'other';
+}
+
+function effectiveKind(phase: FlowPhase): PhaseKind {
+  return stageEffectiveKind(phase);
 }
 
 function explicitType(phase: FlowPhase, type: StageType): boolean {

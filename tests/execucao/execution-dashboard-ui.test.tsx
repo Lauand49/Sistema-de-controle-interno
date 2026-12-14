@@ -29,6 +29,9 @@ const DETAIL = {
   lateStages: [
     { projectId: 'p9', projectName: 'Projeto Atrasado', unit: { code: 'MIDIAS', name: 'Mídias' }, order: 2, effectiveDueDate: '2026-03-05' },
   ],
+  clientPendencies: [
+    { projectId: 'p7', projectName: 'Projeto Pausado', unit: { code: 'MIDIAS', name: 'Mídias' }, startedAt: '2026-03-02T02:30:00.000Z', reason: 'Cliente não enviou o logo' },
+  ],
 };
 
 function mockFetch(status: number, body: unknown) {
@@ -57,6 +60,36 @@ describe('seção Execução de projetos', () => {
     expect(screen.getByText(/separado dos ganhos comerciais/)).toBeTruthy();
     expect(screen.getByRole('list', { name: 'Projetos por situação' })).toBeTruthy();
     expect(screen.queryByText('Projetos por prazo')).toBeNull();
+  });
+
+  it('projetos por situação em gráfico (Situação atual), com número em texto e tabela equivalente', async () => {
+    mockFetch(200, DTO());
+    render(<ExecutionDashboardSection />);
+    const list = await screen.findByRole('list', { name: 'Projetos por situação' });
+    const items = Array.from(list.querySelectorAll('li')).map((li) => li.textContent);
+    expect(items.length).toBe(5);
+    expect(items.some((t) => /3$/.test(t ?? '') && /trasad/.test(t ?? ''))).toBe(true);
+    expect(screen.getByText('Situação atual')).toBeTruthy();
+    expect(screen.getByRole('table', { name: 'Projetos por situação. Situação atual' })).toBeTruthy();
+  });
+
+  it('lista as pendências do cliente em aberto com link, unidade, início (São Paulo) e motivo', async () => {
+    mockFetch(200, DTO({ detail: DETAIL }));
+    render(<ExecutionDashboardSection />);
+    expect(await screen.findByText('Pendências do cliente em aberto')).toBeTruthy();
+    const link = screen.getByRole('link', { name: 'Projeto Pausado' });
+    expect(link.getAttribute('href')).toBe('/projetos/p7');
+    const row = link.closest('li')!;
+    expect(row.textContent).toContain('Mídias');
+    expect(row.textContent).toContain('Cliente não enviou o logo');
+    // 02:30 UTC de 02/03 ainda é 01/03 em São Paulo.
+    expect(row.textContent).toContain('Desde 01/03/2026');
+  });
+
+  it('sem pendências abertas mostra o estado vazio da lista', async () => {
+    mockFetch(200, DTO({ detail: { ...DETAIL, clientPendencies: [] } }));
+    render(<ExecutionDashboardSection />);
+    expect(await screen.findByText('Nenhuma pendência do cliente em aberto.')).toBeTruthy();
   });
 
   it('mostra o detalhe somente quando a API o devolve', async () => {

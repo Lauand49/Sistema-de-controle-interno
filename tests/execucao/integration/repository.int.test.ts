@@ -83,7 +83,10 @@ describe.skipIf(!RUN_INTEGRATION)('execucao-projetos — repositório (Postgres)
   }
 
   const eventTypes = async (projectId: string) =>
-    (await db.projectEvent.findMany({ where: { projectId }, orderBy: { createdAt: 'asc' } })).map((e) => e.type);
+    // Eventos da mesma operação têm o mesmo createdAt; o tipo desempata para a ordem não depender do id (uuid).
+    (
+      await db.projectEvent.findMany({ where: { projectId }, orderBy: [{ createdAt: 'asc' }, { type: 'asc' }] })
+    ).map((e) => e.type);
 
   beforeAll(async () => {
     const url = assertTestDatabase(testDatabaseUrl(), 'repositório de execução (TEST_DATABASE_URL)');

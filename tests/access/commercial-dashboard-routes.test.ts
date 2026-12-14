@@ -107,18 +107,25 @@ describe('painel comercial: unidade de vendas', () => {
     const r = await chamar(SALES.toLowerCase(), '?periodo=tudo');
     expect(r.status).toBe(200);
     const body = await r.json();
-    expect(body.commercial).toEqual({ wins: 1, reopened: 1, cancelled: 1, lost: 1, proposalsCompleted: 1, proposalsOpenNow: 3 });
+    // Período "tudo" não tem início: a série semanal é omitida (null).
+    expect(body.commercial).toEqual({ wins: 1, reopened: 1, cancelled: 1, lost: 1, proposalsCompleted: 1, proposalsOpenNow: 3, wonSeries: null });
     expect(aggregateCalls).toBe(1);
     const keys = [...keysOf(body)];
     expect(keys.filter((k) => /value|valor|price|preco|fields?$|description|contact|email|amount|revenue|faturamento/i.test(k))).toEqual([]);
-    expect(Object.keys(body.commercial).sort()).toEqual(['cancelled', 'lost', 'proposalsCompleted', 'proposalsOpenNow', 'reopened', 'wins']);
-    expect(Object.values(body.commercial).every((v) => typeof v === 'number')).toBe(true);
+    expect(Object.keys(body.commercial).sort()).toEqual(['cancelled', 'lost', 'proposalsCompleted', 'proposalsOpenNow', 'reopened', 'wins', 'wonSeries']);
+    const { wonSeries, ...counts } = body.commercial;
+    expect(wonSeries).toBeNull();
+    expect(Object.values(counts).every((v) => typeof v === 'number')).toBe(true);
   });
   it('o escopo de membros do painel não muda: assessor vê só a própria linha', async () => {
     entrar('ass');
     const body = await (await chamar(SALES)).json();
     expect(body.members.map((m: { user: { id: string } }) => m.user.id)).toEqual(['ass']);
     expect(body.commercial.wins).toBe(1);
+    // Período padrão (30 dias): a série semanal só traz datas e contagens, e soma o mesmo `wins`.
+    const weeks = body.commercial.wonSeries as { weekStart: string; count: number }[];
+    expect(weeks.reduce((s, w) => s + w.count, 0)).toBe(1);
+    expect(weeks.every((w) => Object.keys(w).sort().join() === 'count,weekStart')).toBe(true);
   });
   it('período inválido → 400 antes de qualquer indicador', async () => {
     entrar('pres');

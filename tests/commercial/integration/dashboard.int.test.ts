@@ -235,7 +235,11 @@ describe.skipIf(!RUN_INTEGRATION)('fluxo comercial — indicadores do painel de 
     for (const periodo of ['7d', '30d', 'tudo'] as const) {
       const dto = await service.getUnitDashboard(repoForScenario, person, 'NEGOCIOS', periodo, NOW);
       const rows = await dash.loadCommercialAggregates(db, UNIT);
-      expect(dto.commercial, periodo).toEqual(metrics(rows, periodo));
+      const { wonSeries, ...counts } = dto.commercial!;
+      expect(counts, periodo).toEqual(metrics(rows, periodo));
+      // Série semanal (home-paineis-demo R3.4/R3.5): mesmas linhas, soma = ganhos; omitida em "tudo" ou sem ganhos.
+      if (periodo === 'tudo' || counts.wins === 0) expect(wonSeries, periodo).toBeNull();
+      else expect(wonSeries!.reduce((s, w) => s + w.count, 0), periodo).toBe(counts.wins);
       expect(dto.period.key).toBe(periodo);
     }
     const sevenDays = await service.getUnitDashboard(repoForScenario, person, 'NEGOCIOS', '7d', NOW);

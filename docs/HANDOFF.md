@@ -1,3 +1,71 @@
+# Etapa 11 — Home, gráficos e demonstração (2026-12-13)
+Este bloco é o estado mais recente. Spec: `.kiro/specs/home-paineis-demo/`. Nenhum push nem PR foi feito; `tasks.meta.json` não foi editado; nenhum seed nem `prisma migrate reset` foi rodado; `scitec_dev` e `DATABASE_URL` não foram tocados. Sem migração e sem alteração de schema nesta etapa.
+
+## Branch e commits
+Branch `etapa-11-home-paineis`, a partir de `cc15836`. Commits (`git log --oneline cc15836..HEAD`, do mais antigo ao mais novo):
+- `0d0f53a` T1.1-T1.3: cards ativos e próximas reuniões da Home (puros) com Properties 2 e 3
+- `477b4d6` T1.4-T1.5: `GET /api/home` com métricas comerciais oficiais e escopo por permissões; Property 1
+- `0b49e89` T1.6-T1.7: Home sobre `/api/home` (indicadores, ações, estados) e testes de acesso e de componente
+- `8fd281b` T1.8: integração da Home (comercial igual ao painel, cards ativos, regra legada e escopo)
+- `a585df2` T1.x: spec com o Lote 1 marcado
+- `eebe77e` T2.1: `BarChart` e `WeeklySeries` (valor em texto, tabela sr-only, rótulo de escopo, tokens, 360 px)
+- `1cbd1b2` T2.2-T2.3: série semanal de ganhos (`wonSeries`) no painel de Negócios; Property 4
+- `7eae5b7` T2.4: gráficos em `PipePhases`, `LeadsSummary` e `CommercialSummary`
+- `26601c3` T2.5: painel de execução com projetos por situação em gráfico e pendências do cliente abertas
+- `8ed83f9` T2.6: Visão da Presidência em `/paineis` (comercial e execução, mesmo período)
+- `ece90a0` T2.7: integração das pendências do cliente em `scitec_test`
+- `c5c4882` T3.1: fixtures da demonstração (`scripts/demo`, `demo:fixtures`, `demo:fixtures:clean`)
+- `52e6b37` T3.2: conferência da demonstração (serviço × SQL, 102 indicadores)
+- `cf9f682` T3.3: tabela sr-only dos gráficos dentro de um `div` sr-only (a `<table>` alargava a página para 495 px no celular de 390 px)
+- `926e7ef` T3.3: funil da demonstração com o campo `final_value` na etapa Ganho
+- commits `[kiro] T3.4: ...` deste bloco (desempate da ordem de eventos no teste de integração; HANDOFF, roteiro do piloto e `tasks.md`)
+
+## O que mudou, por lote
+- **Home sobre `/api/home`** (`app/api/home/route.ts`, `lib/home/*`, `components/home/HomeOverview.tsx`, `app/page.tsx`): indicadores comerciais calculados pelas mesmas regras oficiais do painel de Negócios (`lib/home/commercial.ts`), cards ativos e próximas reuniões (funções puras), ações e estados de carregamento/erro, escopo pelas permissões do servidor (`lib/permissions.ts`), não pela interface.
+- **Gráficos** (`components/charts/BarChart.tsx`, `WeeklySeries.tsx`, `ChartScope.tsx`): sem biblioteca; cada barra traz o valor em texto, há tabela equivalente só para leitor de tela e rótulo de escopo; só tokens do Tailwind; funcionam em 360 px. Usados em `PipePhases`, `LeadsSummary`, `CommercialSummary` e no painel de execução.
+- **Série semanal** (`lib/dashboards/commercial-series.ts`, `wonSeries` em `lib/dashboards/service.ts`): ganhos por semana no painel de Negócios; quando omitida, o painel diz o motivo.
+- **Pendências do cliente** (`lib/execucao/dashboard.ts`, `components/execucao/ExecutionDashboardSection.tsx`): projetos por situação em gráfico e lista de pendências do cliente abertas.
+- **Visão da Presidência** (`app/paineis/page.tsx`): comercial e execução no mesmo período, só para quem tem o escopo.
+- **Demonstração** (`scripts/demo/`): `fixtures.ts`, `clean.ts`, `verify.ts`, `env.ts`, `lib.ts`; só `TEST_DATABASE_URL` de banco `*_test` (`assertTestDatabase`), idempotente, prefixo `[DEMO]`.
+- Ajustes de apoio: `lib/request-visibility.ts` e `app/api/requests/route.ts` (visibilidade de solicitações reaproveitada pela Home), `lib/funnel-gate.ts` (exporta `stageEffectiveKind`, tipo efetivo da etapa usado pelo gate e pela Home).
+
+## Decisões
+- **Sem biblioteca de gráficos.** Barras em HTML/CSS com tokens; menos peso e controle de acessibilidade e tema.
+- **Série semanal só com período com início** (7/30/90 dias). Em "todo o período" a série é omitida com o motivo na tela.
+- **Seção de projetos com falha isolada.** Se a parte de execução falhar, a Home responde com `projectsUnavailable` e mostra o restante; o comercial não cai junto.
+- **"Propostas em aberto" × "lista de propostas pendentes" podem diferir.** O indicador do painel conta Cards na etapa RP **classificada** do funil de Negócios. A lista da Home usa o tipo efetivo RP em **qualquer** unidade visível ao usuário. Números diferentes entre os dois não são erro.
+
+## Resultados da verificação (2026-12-13)
+- `npx tsc --noEmit`: exit 0.
+- `npm test`: exit 0; 380 arquivos aprovados e 22 pulados (402); 4.137 testes aprovados e 165 pulados (4.302); 0 falhas.
+- `npm run build`: exit 0.
+- `npm run demo:fixtures:clean`: exit 0, nenhum registro da demonstração restou.
+- `npm run test:int` (só `scitec_test`): 1ª rodada com 1 falha em `tests/execucao/integration/repository.int.test.ts` ("é idempotente por Card…"): os eventos `PROJECT_CREATED` e `STAGE_RELEASED` são gravados com o mesmo `createdAt` e a ordem vinha do uuid. **Classe: teste instável (não é desta etapa).** Correção: a consulta do teste desempata por `type` depois de `createdAt` (asserções não relaxadas). 2ª rodada: **22 arquivos e 165 testes aprovados, 0 falhas, 0 pulados.** Observação: a linha do tempo do produto também ordena só por `createdAt`; eventos da mesma operação podem aparecer em ordem variável (cosmético, não corrigido).
+- `npm run demo:fixtures` e `npm run demo:verify`: exit 0; **"Todos os 102 indicadores batem"** (100%). Saída em `/tmp/demo-verify-final.txt` (fora do Git).
+
+## Conferência visual (T3.3)
+Capturas em `/tmp/demo-shots/` (**não commitadas**): `a-home-presidente-desktop-claro.png`, `a2-home-gerente-negocios-desktop.png`, `b-home-presidente-desktop-escuro.png`, `c-home-presidente-celular-390.png`, `d-painel-negocios-presidente-desktop.png`, `d2-painel-negocios-gerente-desktop.png`, `e-painel-negocios-celular-390.png`, `f-projetos-presidente-desktop.png`, `f2-projetos-gerente-negocios-desktop.png`, `f3-projetos-diretoria-desktop.png`, `fluxo-1-janela-transicao-pendencias.png`, `fluxo-2-janela-fechamento-pendencias.png`, `fluxo-3-confirmacao-fechamento.png`, `fluxo-4-projetos-lista-diretoria.png`, `fluxo-5-projeto-criado-detalhe-diretoria.png`, `fluxo-6-projeto-detalhe-gerente-negocios.png`, `fluxo-7-home-presidente-apos-fechamento.png`, `fluxo-8-painel-negocios-apos-fechamento.png`, `g-paineis-visao-presidencia-desktop.png`, `h-home-assessor-midias-desktop.png`, `h2-painel-negocios-negado-assessor-midias.png`. Notas de apoio na mesma pasta: `teclado-home-painel.txt`, `teclado-modal.txt`, `prova-banco.txt`, `demo-verify-apos-fluxo.txt`, `sql-antes-do-fluxo.json`, `extract.json`.
+
+## Como carregar, conferir e limpar a demonstração
+```bash
+npm run demo:fixtures        # carrega/atualiza os registros [DEMO] em scitec_test (idempotente)
+npm run demo:verify          # compara os indicadores do serviço com SQL direto; deve terminar em "Todos os N indicadores batem"
+npm run demo:fixtures:clean  # apaga só os registros [DEMO] e confere que nada restou
+```
+Os três usam só `TEST_DATABASE_URL` (de `.env.test`) e recusam banco que não termine em `_test`.
+**Atenção:** a demonstração nomeia gerentes oficiais (`UnitManagerAssignment`) que conflitam com os testes de integração. **Rode `npm run demo:fixtures:clean` antes de `npm run test:int`** e recarregue a demonstração depois, se precisar.
+
+## Pendências de validação
+1. **Diretoria de Projetos não abre o Card do funil de Negócios pela interface.** No fluxo da conferência, o plano foi confirmado pela API, de dentro da sessão dela. Decisão de produto pendente: dar à Diretoria acesso de leitura ao Card (ou um atalho a partir do plano) ou manter assim.
+2. **Leitor de tela real (VoiceOver/NVDA) não executado.** A tabela sr-only faz o leitor ler a lista das barras e também a tabela (conteúdo repetido); avaliar com leitor real.
+3. **Bug antigo, fora do escopo:** CSV UTF-8 sem BOM na Triagem Rápida quebra os acentos.
+4. No celular, títulos longos ficam truncados com reticências.
+5. Campos nativos de data/hora sem contorno de foco nas subpartes, no Chrome.
+6. Migrações `20261206034814_fluxo_comercial` e `20261211201100_tem_contato_tab_vertical` só aplicadas em `scitec_test`; o carimbo da segunda ainda precisa da confirmação do dono (ver bloco da Etapa 10 abaixo).
+7. `prisma/seed-demo.ts` (pré-existente, sem commit, autor não identificado) lê `DATABASE_URL` e é seed: **não foi usado** nem commitado, assim como a linha `db:seed:demo` do `package.json`.
+
+Roteiro do piloto: `docs/PILOTO-NEGOCIOS-PROJETOS.md`.
+
 # Etapa 10 — Lote 5: integração executada em `scitec_test` (2026-12-11)
 
 Este bloco é o estado mais recente. Onde os blocos abaixo dizem que a integração "não foi executada", vale este bloco. Nenhum commit, branch, push ou PR foi criado; o diff local foi preservado; `tasks.meta.json` não foi editado; nenhum seed nem `prisma migrate reset` foi rodado. `scitec_dev` não foi tocado.
