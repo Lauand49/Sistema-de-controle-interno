@@ -30,8 +30,8 @@ export default function PaineisHubPage() {
 
   return (
     <DashboardShell
-      title="Painéis"
-      subtitle="Acompanhe departamentos, setores e membros"
+      title="Diretório"
+      subtitle="Painéis de departamentos, setores e membros"
       icon={LayoutDashboard}
       showPeriod={false}
       actions={

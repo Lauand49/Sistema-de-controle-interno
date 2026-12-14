@@ -18,7 +18,7 @@ vi.mock('next/link', () => ({ default: ({ children, ...p }: any) => <a {...p}>{c
 vi.mock('@/components/navigation/SciTecNavbar', () => ({ SciTecNavbar: () => <nav aria-label="Navegação principal" /> }));
 vi.mock('@/contexts/ProfileContext', () => ({ useProfile: () => ({ currentProfile: state.profile, loading: false }) }));
 
-import PaineisHubPage from '@/app/paineis/page';
+import PaineisHubPage from '@/app/paineis/diretorio/page';
 import { COMMERCIAL_CONFIG } from '@/lib/commercial/config';
 
 const SALES = COMMERCIAL_CONFIG.salesUnitCode;

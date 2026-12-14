@@ -17,10 +17,10 @@ Três lotes com verificação ao fim de cada um. Branch `etapa-12-redesign-paine
     - **Property 4: Comparação com o período anterior**
     - **Property 5: Filtros na URL são ida e volta**
     - **Validates: Requirements 5.1, 5.4, 5.8**
-  - [ ] 1.4 Navegação e rotas das visões
+  - [x] 1.4 Navegação e rotas das visões
     - `PanelNav`, `/paineis`, `/paineis/negocios`, `/paineis/projetos`, `/paineis/diretorio`, menu lateral, acesso negado
     - _Requirements: 1.6, 6.1_
-  - [ ] 1.5 APIs `GET /api/paineis/{geral,negocios,projetos}` com indicadores do topo
+  - [x] 1.5 APIs `GET /api/paineis/{geral,negocios,projetos}` com indicadores do topo
     - Indicadores, escopo por permissão, 403, 400
     - _Requirements: 1.5, 1.7, 1.8, 2.1, 2.3, 2.4, 3.6, 4.5_
   - [ ] 1.6 Escrever testes de acesso por persona e property test de ausência de dados de Negócios
