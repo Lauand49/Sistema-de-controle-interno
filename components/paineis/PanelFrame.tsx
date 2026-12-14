@@ -44,21 +44,23 @@ export function PanelFrame<T>({
         action={<ButtonLink href={clearHref}>Limpar filtros</ButtonLink>}
       />
     );
-  } else if (state.status === 'ok') {
-    body = children(state.data, query);
-  } else if (state.status === 'loading') {
-    body =
-      last.current !== null ? (
-        <div aria-busy="true" className="space-y-3">
+  } else if (state.status === 'ok' || (state.status === 'loading' && last.current !== null)) {
+    // Mesma estrutura nos dois casos: os controles não são recriados e o foco do teclado se mantém.
+    const loading = state.status === 'loading';
+    const shown = (state.status === 'ok' ? state.data : last.current) as T;
+    body = (
+      <div aria-busy={loading || undefined} className="space-y-3">
+        {loading ? (
           <p role="status" className="flex items-center gap-2 text-xs text-fg-muted">
             <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none text-primary-soft" aria-hidden="true" />
             Atualizando
           </p>
-          <div className="opacity-60 transition-opacity">{children(last.current, query)}</div>
-        </div>
-      ) : (
-        <DashboardLoading />
-      );
+        ) : null}
+        <div className={loading ? 'opacity-60 transition-opacity' : undefined}>{children(shown, query)}</div>
+      </div>
+    );
+  } else if (state.status === 'loading') {
+    body = <DashboardLoading />;
   } else if (state.status === 'denied') {
     body = <DashboardDenied />;
   } else if (state.status === 'notFound') {

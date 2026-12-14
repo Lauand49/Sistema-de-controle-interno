@@ -6,7 +6,6 @@ import { ChartScopeLabel, type ChartScope } from '@/components/charts/ChartScope
 import { Button } from '@/components/ui/Button';
 import { ErrorState, LoadingState } from '@/components/ui/Display';
 import { useDashboard } from '@/components/dashboards/useDashboard';
-import { formatInt } from '@/lib/dashboards/format';
 import { pluralize } from '@/lib/ui/format';
 export interface DrillRow {
   key: string;
@@ -113,7 +112,7 @@ export function DrillDownPanel<T>({
         ) : (
           <>
             <p className="text-sm font-semibold text-fg" data-testid="drill-count">
-              {formatInt(state.data.total)} {pluralize(state.data.total, noun[0], noun[1])}
+              {pluralize(state.data.total, noun[0], noun[1])}
             </p>
             {state.data.items.length === 0 && hidden === 0 ? (
               <p className="mt-2 text-sm text-fg-muted">Nenhum item neste recorte.</p>
@@ -152,8 +151,7 @@ export function DrillDownPanel<T>({
               <p className="mt-3 flex items-start gap-2 rounded-control bg-surface-sunken p-3 text-xs text-fg-muted">
                 <EyeOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
-                  {formatInt(hidden)} {pluralize(hidden, 'item que você não tem', 'itens que você não tem')} permissão de detalhar. Eles contam no total, mas
-                  não aparecem na lista.
+                  {pluralize(hidden, 'item', 'itens')} que você não tem permissão de detalhar. Eles contam no total, mas não aparecem na lista.
                 </span>
               </p>
             ) : null}

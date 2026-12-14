@@ -43,7 +43,7 @@ Três lotes com verificação ao fim de cada um. Branch `etapa-12-redesign-paine
   - [x] 2.4 Visões completas com filtros, chips, "Limpar filtros", comparação e drill-down
     - `ActiveFilters`, `PeriodControls`, `DrillDownPanel`
     - _Requirements: 2.2, 3.1, 3.2, 3.3, 4.4, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 6.2, 6.6_
-  - [ ] 2.5 Testes de componentes e de integração
+  - [x] 2.5 Testes de componentes e de integração
     - jsdom (valor, tabela, teclado, vazio, erro, filtros na URL) e `tests/paineis/integration/*.int.test.ts`
     - _Requirements: 6.4, 7.1, 7.3_
   - [ ] 2.6 Checkpoint do Lote 2
