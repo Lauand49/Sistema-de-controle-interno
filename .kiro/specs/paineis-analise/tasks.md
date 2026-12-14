@@ -23,7 +23,7 @@ Três lotes com verificação ao fim de cada um. Branch `etapa-12-redesign-paine
   - [x] 1.5 APIs `GET /api/paineis/{geral,negocios,projetos}` com indicadores do topo
     - Indicadores, escopo por permissão, 403, 400
     - _Requirements: 1.5, 1.7, 1.8, 2.1, 2.3, 2.4, 3.6, 4.5_
-  - [ ] 1.6 Escrever testes de acesso por persona e property test de ausência de dados de Negócios
+  - [x] 1.6 Escrever testes de acesso por persona e property test de ausência de dados de Negócios
     - **Property 3: Sem dados de Negócios para quem não pode ver**
     - **Validates: Requirements 1.5, 1.8**
   - [ ] 1.7 Checkpoint do Lote 1
