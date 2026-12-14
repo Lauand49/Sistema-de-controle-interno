@@ -12,6 +12,16 @@ export const DEMO_PREFIX = '[DEMO]';
 export const DEMO_EMAIL_DOMAIN = '@scitecjr.com';
 export const DEMO_PIPE_NAME = '[DEMO] Funil de Vendas';
 
+/**
+ * Campos do funil de demonstração, por etapa. `final_value` na etapa GANHO é o que a janela de Fechamento usa para o
+ * valor final negociado (mesmo nome de `lib/funnel-template.ts`); sem ele nenhum Card pode ser fechado pela interface.
+ * Não é obrigatório como campo porque a regra comercial já exige valor final > 0 no Fechamento.
+ */
+export const DEMO_FUNNEL_FIELDS = [
+  { key: 'diagnostic_conclusions', stage: 'RD', name: 'diagnostic_conclusions', label: 'Conclusão do diagnóstico', type: 'TEXTAREA', required: false },
+  { key: 'final_value', stage: 'GANHO', name: 'final_value', label: 'Valor final fechado (R$)', type: 'CURRENCY', required: false },
+] as const;
+
 /** UUID (formato v5) derivado de `scitec-demo-fixture:<chave>`: o mesmo id em toda execução. */
 export function demoId(key: string): string {
   const h = createHash('sha1').update(`scitec-demo-fixture:${key}`).digest();

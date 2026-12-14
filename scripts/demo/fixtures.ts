@@ -18,7 +18,7 @@ import { assertGlobalPrismaIsTest, demoDatabaseName, openDemoDb } from './env';
 import type { PrismaClient } from '@prisma/client';
 import { assertTestDatabase } from '../../tests/support/assert-test-db';
 import { addDays, saoPauloDayKey, startOfSaoPauloDay } from '@/lib/dashboards/period';
-import { DEMO_PIPE_NAME, deleteDemoActivity, demoCounts, demoId, demoUserWhere, printCounts } from './lib';
+import { DEMO_FUNNEL_FIELDS, DEMO_PIPE_NAME, deleteDemoActivity, demoCounts, demoId, demoUserWhere, printCounts } from './lib';
 
 type StageKey = 'REUNIAO_MARCADA' | 'RD' | 'RP' | 'GANHO' | 'PERDIDO';
 type Repo = typeof import('@/lib/commercial/repository');
@@ -142,10 +142,12 @@ async function upsertFunnel(db: PrismaClient, unitIds: Map<string, string>): Pro
     await db.phase.upsert({ where: { id }, create: { id, ...data }, update: data });
     phases[s.key] = id;
   }
-  const diagnosticFieldId = demoId('field:diagnostic_conclusions');
-  const field = { name: 'diagnostic_conclusions', label: 'Conclusão do diagnóstico', type: 'TEXTAREA', phaseId: phases.RD };
-  await db.field.upsert({ where: { id: diagnosticFieldId }, create: { id: diagnosticFieldId, ...field }, update: field });
-  return { pipeId, phases, diagnosticFieldId };
+  for (const f of DEMO_FUNNEL_FIELDS) {
+    const id = demoId(`field:${f.key}`);
+    const field = { name: f.name, label: f.label, type: f.type, required: f.required, phaseId: phases[f.stage] };
+    await db.field.upsert({ where: { id }, create: { id, ...field }, update: field });
+  }
+  return { pipeId, phases, diagnosticFieldId: demoId('field:diagnostic_conclusions') };
 }
 
 // ───────────────────────────── Cards ─────────────────────────────
@@ -156,9 +158,9 @@ function demoPdf(title: string): Buffer {
   const stream = `BT /F1 14 Tf 72 720 Td (${text}) Tj ET`;
   return Buffer.from(
     `%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n` +
-      `3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n` +
-      `4 0 obj << /Length ${stream.length} >> stream\n${stream}\nendstream endobj\n5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n` +
-      `trailer << /Root 1 0 R >>\n%%EOF\n`,
+    `3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n` +
+    `4 0 obj << /Length ${stream.length} >> stream\n${stream}\nendstream endobj\n5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n` +
+    `trailer << /Root 1 0 R >>\n%%EOF\n`,
     'latin1',
   );
 }
