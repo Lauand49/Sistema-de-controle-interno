@@ -1,3 +1,27 @@
+# Etapa 12 — Área de análise em /paineis, Lote 1 (estrutura e acesso)
+Este bloco é o estado mais recente. Spec: `.kiro/specs/paineis-analise/`. Branch `etapa-12-redesign-paineis` (a partir de `11beef08`). Sem migração, sem campo novo no schema, sem push nem PR.
+## O que o Lote 1 entregou
+- **Rotas:** `/paineis` = Geral; `/paineis/negocios`; `/paineis/projetos`; `/paineis/diretorio` (antigo hub, com a Visão da Presidência de antes). `/paineis/unidades/[code]` e `/paineis/membros/[userId]` seguem. `app/paineis/layout.tsx` agora monta a barra superior e o `PanelNav`; o `DashboardShell` deixou de renderizar a barra.
+- **APIs:** `GET /api/paineis/{geral,negocios,projetos}` (`lib/paineis/*`). Cada indicador traz `scope` `ATUAL` ou `PERIODO`. Parâmetros inválidos → 400; Negócios sem acesso → 403 (decidido antes de ler os parâmetros); hierarquia indisponível → 503 para todos que dependem dela, inclusive Presidência em Geral e Projetos.
+- **Período e filtros:** `lib/paineis/params.ts` (parser e serialização) e `analysisWindow` em `lib/dashboards/period.ts` (7d, 30d, 90d, `custom` com `de`/`ate`, no máximo 366 dias, `comparar=1`). Os presets terminam hoje e cobrem N dias inteiros em America/Sao_Paulo; o período anterior tem os mesmos dias e termina um milissegundo antes do início do atual. `parsePeriodo`/`periodWindow` (usados pelos painéis antigos, com "tudo") não mudaram.
+- **Filtros ainda não alteram números.** O Lote 1 só valida e devolve `filters` com `appliedFilters: []`; o Agregador único com filtros é do Lote 2 (tarefa 2.2).
+## Matriz de acesso (decidida no servidor por `lib/permissions.ts`)
+| Perfil | Geral | Negócios | Projetos |
+|---|---|---|---|
+| Presidência, Vice | tudo, com resumo comercial | sim | agregados e detalhe de todos |
+| Gerente e assessor de Negócios | agregados, resumo comercial, propostas e reuniões | sim | agregados; detalhe só dos projetos de que participa |
+| Titular da Diretoria de Projetos | agregados, sem comercial | 403 | agregados e detalhe de todos |
+| Demais membros ativos (Gente, Mídias, AdmJurFin, sem vínculo) | agregados e tarefas próprias; a chave `commercial` não existe | 403 | agregados; detalhe só dos projetos de que participa |
+| Pendente, inativo, sem sessão | 403, 403, 401 | idem | idem |
+## Pontos de decisão do dono
+- **DIREX.** Não existe papel DIREX no código nem no schema (papéis semeados: PRESIDENCIA e VICE_PRESIDENCIA com `globalRole`; DIRETORIA_PROJETOS e DIRETORIA_COMERCIAL, esta sem permissão). Nada foi ampliado: a Visão Negócios é de membros de Negócios, Presidência e Vice. Para incluir a DIREX, diga quem é (por exemplo titulares de DIRETORIA_PROJETOS e DIRETORIA_COMERCIAL, ou um papel novo).
+- **Filtro "responsável" em Projetos.** O schema não tem responsável do projeto. O único vínculo confiável é a equipe da etapa (`ProjectStageMember`, o mesmo usado por `canViewProjectDetail`). O parser aceita `resp` em Projetos com esse significado ("pessoa na equipe de alguma etapa"); a tela deve rotulá-lo assim, não como "responsável" (Lote 2).
+- **Diretoria de Projetos e o plano comercial** continua pendente (bloco da Etapa 11).
+## Limites do Lote 1
+- Os indicadores de projetos usam só os projetos abertos para "ativos", "atrasados" e prazos; "entregues" conta `CONCLUIDO` com `completedAt` na janela. Nenhum gráfico novo: prazos e situação aparecem como cartões; os gráficos são do Lote 2.
+- `detail` em Projetos (etapas atrasadas, pendências, valor concluído) só existe para quem vê detalhe de algum projeto; para os demais vale `null`.
+- A demonstração `[DEMO]` foi limpa com `npm run demo:fixtures:clean` antes de `npm run test:int`; recarregue com `npm run demo:fixtures` se precisar dela.
+---
 # Etapa 11 — Home, gráficos e demonstração (2026-12-13)
 Este bloco é o estado mais recente. Spec: `.kiro/specs/home-paineis-demo/`. Nenhum push nem PR foi feito; `tasks.meta.json` não foi editado; nenhum seed nem `prisma migrate reset` foi rodado; `scitec_dev` e `DATABASE_URL` não foram tocados. Sem migração e sem alteração de schema nesta etapa.
 

@@ -6,7 +6,7 @@ Três lotes com verificação ao fim de cada um. Branch `etapa-12-redesign-paine
 
 ## Tasks
 
-- [ ] 1. Lote 1: estrutura e acesso
+- [x] 1. Lote 1: estrutura e acesso
   - [x] 1.1 Funções de permissão em `lib/permissions.ts`
     - `canViewPanelGeral`, `canViewPanelProjetos`, `canViewPanelNegocios`, `canViewCommercialInGeral`
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5_
@@ -26,7 +26,7 @@ Três lotes com verificação ao fim de cada um. Branch `etapa-12-redesign-paine
   - [x] 1.6 Escrever testes de acesso por persona e property test de ausência de dados de Negócios
     - **Property 3: Sem dados de Negócios para quem não pode ver**
     - **Validates: Requirements 1.5, 1.8**
-  - [ ] 1.7 Checkpoint do Lote 1
+  - [x] 1.7 Checkpoint do Lote 1
     - `npx tsc --noEmit`, `npm test`, `npm run build`
 
 - [ ] 2. Lote 2: gráficos e interações
