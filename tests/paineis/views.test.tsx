@@ -292,6 +292,19 @@ describe('Visão Projetos', () => {
     render(<PainelProjetosPage />);
     expect(await screen.findByText(/1 item que você não tem permissão de detalhar/)).toBeTruthy();
   });
+  it('usa o singular quando há um só projeto nas descrições (1 projeto concluído, 1 projeto)', async () => {
+    nav.pathname = '/paineis/projetos';
+    const one = JSON.parse(JSON.stringify(PROJETOS));
+    one.charts.deliveriesSeries.total = 1;
+    one.charts.statusDistribution.total = 1;
+    one.detail = { lateStages: 0, openClientPendencies: 0, completedValue: { label: 'Valor de projetos concluídos', total: '100.00', projects: 1, note: 'nota' } };
+    bodies['/api/paineis/projetos'] = () => json(200, one);
+    render(<PainelProjetosPage />);
+    await screen.findByText(/1 projeto concluído em/);
+    expect(screen.getByText(/Situação atual: 1 projeto$/)).toBeTruthy();
+    expect(screen.getByText(/· 1 projeto(?! )/)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/\b1 projetos\b/);
+  });
   it('célula com valor 0 não abre lista; filtros específicos viram chips', async () => {
     nav.pathname = '/paineis/projetos';
     nav.search = 'setor=DESIGN&prazo=7d';

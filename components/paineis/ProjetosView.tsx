@@ -15,7 +15,7 @@ import { PRAZO_VALUES, SITUACAO_VALUES, serializePanelQuery, type EtapasSituacao
 import { STATUS_LABEL, type ProjetoListItem } from '@/lib/paineis/projetos-aggregate';
 import { clearAllFilters, withFilter, type FilterKey } from '@/lib/paineis/query-edit';
 import { PRAZO_LABEL, SCOPE_LABEL, type ProjetosDTO } from '@/lib/paineis/types';
-import { formatBRL } from '@/lib/ui/format';
+import { formatBRL, pluralize } from '@/lib/ui/format';
 import { ActiveFilters } from './ActiveFilters';
 import { DrillDownPanel } from './DrillDownPanel';
 import { FilterSelect } from './FilterSelect';
@@ -128,7 +128,7 @@ export function ProjetosView({ data, query }: { data: ProjetosDTO; query: PanelQ
         <DashboardSection
           title="Projetos por situação"
           icon={PieChart}
-          description={`${SCOPE_LABEL.ATUAL}: ${formatInt(charts.statusDistribution.total)} projetos`}
+          description={`${SCOPE_LABEL.ATUAL}: ${pluralize(charts.statusDistribution.total, 'projeto', 'projetos')}`}
           className="min-w-0"
         >
           <DonutChart
@@ -180,7 +180,7 @@ export function ProjetosView({ data, query }: { data: ProjetosDTO; query: PanelQ
         <DashboardSection
           title="Entregas por período"
           icon={PackageCheck}
-          description={`${SCOPE_LABEL.PERIODO}: ${formatInt(charts.deliveriesSeries.total)} projetos concluídos em ${periodLabel}`}
+          description={`${SCOPE_LABEL.PERIODO}: ${pluralize(charts.deliveriesSeries.total, 'projeto concluído', 'projetos concluídos')} em ${periodLabel}`}
           className={`min-w-0 ${data.detail ? 'lg:col-span-2' : 'lg:col-span-3'}`}
         >
           <LineSeries
@@ -212,7 +212,7 @@ export function ProjetosView({ data, query }: { data: ProjetosDTO; query: PanelQ
                 <StatCard
                   label={data.detail.completedValue.label}
                   value={formatBRL(data.detail.completedValue.total)}
-                  hint={`${SCOPE_LABEL.PERIODO} · ${formatInt(data.detail.completedValue.projects)} projetos${
+                  hint={`${SCOPE_LABEL.PERIODO} · ${pluralize(data.detail.completedValue.projects, 'projeto', 'projetos')}${
                     data.detail.completedValue.previousTotal === undefined ? '' : ` · período anterior: ${formatBRL(data.detail.completedValue.previousTotal)}`
                   }`}
                   className="h-full"

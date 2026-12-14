@@ -55,7 +55,7 @@ Três lotes com verificação ao fim de cada um. Branch `etapa-12-redesign-paine
   - [x] 3.2 Conferir totais e listas filtradas contra o banco
     - `scripts/demo/verify.ts` ampliado
     - _Requirements: 7.3_
-  - [ ] 3.3 Capturas de Geral, Negócios e Projetos em desktop e celular, temas claro e escuro, teclado e perfis
+  - [x] 3.3 Capturas de Geral, Negócios e Projetos em desktop e celular, temas claro e escuro, teclado e perfis
     - _Requirements: 6.4, 6.5, 7.4_
   - [ ] 3.4 Atualizar `docs/HANDOFF.md`, `docs/DESIGN.md`, e abrir o PR da Etapa 12
     - Matriz de acesso, escolha da biblioteca, ponto de decisão DIREX, pendência da Diretoria de Projetos
