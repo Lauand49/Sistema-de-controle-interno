@@ -7,7 +7,7 @@ Três lotes com verificação ao fim de cada um. Branch `etapa-12-redesign-paine
 ## Tasks
 
 - [ ] 1. Lote 1: estrutura e acesso
-  - [ ] 1.1 Funções de permissão em `lib/permissions.ts`
+  - [x] 1.1 Funções de permissão em `lib/permissions.ts`
     - `canViewPanelGeral`, `canViewPanelProjetos`, `canViewPanelNegocios`, `canViewCommercialInGeral`
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5_
   - [ ] 1.2 Parser de filtros e períodos
