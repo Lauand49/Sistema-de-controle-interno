@@ -50,7 +50,7 @@ Três lotes com verificação ao fim de cada um. Branch `etapa-12-redesign-paine
     - `npx tsc --noEmit`, `npm test`, `npm run test:int`, `npm run build`
 
 - [ ] 3. Lote 3: validação visual e entrega
-  - [ ] 3.1 Ampliar `scripts/demo/` com volumes por semana e setor, semanas vazias e prazos variados
+  - [-] 3.1 Ampliar `scripts/demo/` com volumes por semana e setor, semanas vazias e prazos variados
     - _Requirements: 7.2_
   - [ ] 3.2 Conferir totais e listas filtradas contra o banco
     - `scripts/demo/verify.ts` ampliado

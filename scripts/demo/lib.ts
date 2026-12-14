@@ -59,6 +59,7 @@ export async function deleteDemoActivity(db: PrismaClient, url: string): Promise
     await db.card.deleteMany({ where: { id: { in: cardIds } } }); // cascata: valores, atividades, anexos, plano
   }
   await db.prospectLead.deleteMany({ where: { companyName: titled } });
+  await db.company.deleteMany({ where: { nome: titled } }); // empresas mineradas fictícias (origem dos leads); cascata: análises
   await db.task.deleteMany({ where: { title: titled } });
   await db.crossDeptRequest.deleteMany({ where: { title: titled } });
 }
@@ -113,6 +114,8 @@ export async function demoCounts(db: PrismaClient): Promise<Record<string, numbe
   out['Eventos de projeto'] = await db.projectEvent.count({ where: { project } });
   const leads = await db.prospectLead.groupBy({ by: ['status'], where: { companyName: titled }, _count: { _all: true } });
   for (const l of leads.sort((a, b) => a.status.localeCompare(b.status))) out[`Leads ${l.status}`] = l._count._all;
+  const companies = await db.company.groupBy({ by: ['fonte'], where: { nome: titled }, _count: { _all: true } });
+  for (const c of companies.sort((a, b) => a.fonte.localeCompare(b.fonte))) out[`Empresas (origem ${c.fonte})`] = c._count._all;
   out['Tarefas'] = await db.task.count({ where: { title: titled } });
   out['Solicitações'] = await db.crossDeptRequest.count({ where: { title: titled } });
   return out;

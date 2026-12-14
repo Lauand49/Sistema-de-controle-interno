@@ -53,12 +53,16 @@ const PEOPLE: PersonSpec[] = [
   { key: 'gerente-negocios', name: '[DEMO] Gerente de Negócios', email: 'demo.gerente.negocios@scitecjr.com', dept: 'NEGOCIOS', deptRole: 'GERENTE', cargo: 'Gerente de Negócios' },
   { key: 'assessor-negocios-1', name: '[DEMO] Assessor de Negócios 1', email: 'demo.assessor.negocios1@scitecjr.com', dept: 'NEGOCIOS', deptRole: 'ASSESSOR', cargo: 'Assessor de Negócios' },
   { key: 'assessor-negocios-2', name: '[DEMO] Assessor de Negócios 2', email: 'demo.assessor.negocios2@scitecjr.com', dept: 'NEGOCIOS', deptRole: 'ASSESSOR', cargo: 'Assessor de Negócios' },
+  { key: 'assessor-negocios-3', name: '[DEMO] Assessor de Negócios 3', email: 'demo.assessor.negocios3@scitecjr.com', dept: 'NEGOCIOS', deptRole: 'ASSESSOR', cargo: 'Assessor de Negócios' },
   { key: 'gerente-tec', name: '[DEMO] Gerente de Tecnologia', email: 'demo.gerente.tecnologia@scitecjr.com', dept: 'ADMJURFIN', deptRole: 'ASSESSOR', sectors: [['TEC_SOFTWARE', 'GERENTE']], cargo: 'Gerente de Tecnologia e Software' },
   { key: 'membro-tec', name: '[DEMO] Membro de Tecnologia', email: 'demo.membro.tecnologia@scitecjr.com', dept: 'GENTE', deptRole: 'ASSESSOR', sectors: [['TEC_SOFTWARE', 'MEMBRO']], cargo: 'Desenvolvedor' },
+  { key: 'membro-tec-2', name: '[DEMO] Membro de Tecnologia 2', email: 'demo.membro.tecnologia2@scitecjr.com', dept: 'GENTE', deptRole: 'ASSESSOR', sectors: [['TEC_SOFTWARE', 'MEMBRO']], cargo: 'Desenvolvedora' },
   { key: 'gerente-dados', name: '[DEMO] Gerente de Dados', email: 'demo.gerente.dados@scitecjr.com', dept: 'GENTE', deptRole: 'ASSESSOR', sectors: [['DADOS_INTELIGENCIA', 'GERENTE']], cargo: 'Gerente de Dados e Inteligência' },
   { key: 'membro-dados', name: '[DEMO] Membro de Dados', email: 'demo.membro.dados@scitecjr.com', dept: 'ADMJURFIN', deptRole: 'ASSESSOR', sectors: [['DADOS_INTELIGENCIA', 'MEMBRO']], cargo: 'Analista de dados' },
+  { key: 'membro-dados-2', name: '[DEMO] Membro de Dados 2', email: 'demo.membro.dados2@scitecjr.com', dept: 'GENTE', deptRole: 'ASSESSOR', sectors: [['DADOS_INTELIGENCIA', 'MEMBRO']], cargo: 'Cientista de dados' },
   { key: 'gerente-design', name: '[DEMO] Gerente de Design', email: 'demo.gerente.design@scitecjr.com', dept: 'GENTE', deptRole: 'ASSESSOR', sectors: [['DESIGN_CONCEPCAO', 'GERENTE']], cargo: 'Gerente de Design e Concepção' },
   { key: 'membro-design', name: '[DEMO] Membro de Design', email: 'demo.membro.design@scitecjr.com', dept: 'ADMJURFIN', deptRole: 'ASSESSOR', sectors: [['DESIGN_CONCEPCAO', 'MEMBRO'], ['TEC_SOFTWARE', 'MEMBRO']], cargo: 'Designer' },
+  { key: 'membro-design-2', name: '[DEMO] Membro de Design 2', email: 'demo.membro.design2@scitecjr.com', dept: 'ADMJURFIN', deptRole: 'ASSESSOR', sectors: [['DESIGN_CONCEPCAO', 'MEMBRO']], cargo: 'Designer de interface' },
   { key: 'assessor-midias', name: '[DEMO] Assessor de Mídias', email: 'demo.assessor.midias@scitecjr.com', dept: 'MIDIAS', deptRole: 'ASSESSOR', cargo: 'Assessor de Mídias' },
 ];
 
@@ -254,147 +258,237 @@ async function completeStage(ctx: Ctx, stageId: string, manager: string, now: Da
 
 // ───────────────────────────── Cenário ─────────────────────────────
 
+type Fonte = 'GOOGLE' | 'OSM' | 'MISTA' | null;
+
+/** Empresa minerada fictícia (origem do lead = `Company.fonte`). */
+async function company(ctx: Ctx, key: string, name: string, fonte: Exclude<Fonte, null>, createdDay: number): Promise<string> {
+  const id = demoId(`company:${key}`);
+  await ctx.db.company.create({
+    data: { id, nome: name, nomeNormalizado: name.toLowerCase(), nomeExibicao: name, nicho: 'comercio', cidade: 'Cidade Fictícia', uf: 'SP', fonte, createdAt: at(createdDay, 8) },
+  });
+  return id;
+}
+
+async function addLead(ctx: Ctx, key: string, name: string, status: string, assignee: string | null, createdDay: number, cardKey: string | null, fonte: Fonte) {
+  const companyId = fonte ? await company(ctx, key, name, fonte, createdDay) : null;
+  await ctx.db.prospectLead.create({
+    data: {
+      id: demoId(`lead:${key}`), companyName: name, contactName: '[DEMO] Contato fictício', contactInfo: 'contato@exemplo.invalid',
+      actionPlan: '[DEMO] Apresentar os serviços da SciTec jr.', segment: 'Comércio local', status,
+      assignedTo: assignee ? actorOf(ctx, assignee).id : null, pipeCardId: cardKey ? demoId(`card:${cardKey}`) : null,
+      companyId, createdAt: at(createdDay, 9),
+    },
+  });
+}
+
+interface StageStep {
+  /** Índice da etapa (0 = primeira). */
+  idx: number;
+  team: string[];
+  mgr: string;
+  start: number;
+  /** Pendência do cliente aberta (e encerrada se `close` vier). Aberta e sem `close`: fica aberta. */
+  pendency?: { open: number; close?: number; reason: string };
+  complete?: number;
+}
+
+/** Executa etapas pelas funções reais, com `now` controlado; `finish` conclui o Projeto. */
+async function runStages(ctx: Ctx, cardKey: string, steps: StageStep[], finish?: number) {
+  const p = await projectOf(ctx, cardKey);
+  for (const s of steps) {
+    const stage = (await projectOf(ctx, cardKey)).stages[s.idx];
+    await startStage(ctx, stage.id, s.team, s.mgr, at(s.start));
+    if (s.pendency) {
+      const { open, close, reason } = s.pendency;
+      const pend = await ctx.exec.runInTransaction((tx) => ctx.exec.openClientPendency(tx, stage.id, reason, engineActor(ctx, s.mgr), at(open, 11)));
+      if (close !== undefined) await ctx.exec.runInTransaction((tx) => ctx.exec.endClientPendency(tx, pend.id, engineActor(ctx, s.mgr), at(close, 11)));
+    }
+    if (s.complete !== undefined) await completeStage(ctx, stage.id, s.mgr, at(s.complete), '[DEMO] Etapa entregue e validada.');
+  }
+  if (finish !== undefined) {
+    await ctx.exec.runInTransaction((tx) =>
+      ctx.exec.completeProject(tx, { values: { readFinalNegotiatedValue: async (cardId) => (await tx.card.findUnique({ where: { id: cardId }, select: { finalNegotiatedValue: true } }))?.finalNegotiatedValue?.toFixed(2) ?? null } }, p.id, '[DEMO] Entrega final aceita.', null, engineActor(ctx, 'diretoria'), at(finish)),
+    );
+  }
+}
+
+type Unit3 = { code: string; size: number; dueDays: number };
+const DS = 'DESIGN_CONCEPCAO';
+const TEC = 'TEC_SOFTWARE';
+const DAD = 'DADOS_INTELIGENCIA';
+
+/**
+ * Janelas SEM nenhum evento comercial (propostas, ganhos, perdas, planos, reaberturas, cancelamentos): dias -22 a -10 e
+ * -6 a 0. Todas as datas abaixo respeitam isso; 90 dias em semanas a partir de -89 dão 13 buckets, com os de -19..-13
+ * (meio) e -5..0 (recente) vazios; no período de 30 dias, [-22..-16] e [-1..0] ficam vazios.
+ */
 async function buildScenario(ctx: Ctx): Promise<void> {
   const { db } = ctx;
+  const A1 = 'assessor-negocios-1';
+  const A2 = 'assessor-negocios-2';
+  const A3 = 'assessor-negocios-3';
+  const GN = 'gerente-negocios';
 
-  // Reunião marcada: RD agendada nos próximos dias (aparece em "Próximas reuniões").
-  const marcadas: [string, string, number, string][] = [
-    ['marcada-1', '[DEMO] Consultório Odontológico Sorriso Fictício', 1, 'assessor-negocios-1'],
-    ['marcada-2', '[DEMO] Mercado Bairro Modelo', 4, 'assessor-negocios-2'],
-    ['marcada-3', '[DEMO] Escola de Idiomas Exemplo', 9, 'gerente-negocios'],
+  // ── Funil aberto: reunião marcada (4), RD (3), RP (4 + 1 reaberto = 5) ──
+  const marcadas: [string, string, number, string, Fonte][] = [
+    ['marcada-1', '[DEMO] Consultório Odontológico Sorriso Fictício', 1, A1, 'GOOGLE'],
+    ['marcada-2', '[DEMO] Mercado Bairro Modelo', 4, A2, null],
+    ['marcada-3', '[DEMO] Escola de Idiomas Exemplo', 9, GN, 'OSM'],
+    ['marcada-4', '[DEMO] Padaria Estrela Fictícia', 12, A3, 'MISTA'],
   ];
-  for (const [key, title, rdDay, by] of marcadas) {
+  for (const [key, title, rdDay, by, fonte] of marcadas) {
     await createCard(ctx, key, title, { createdDaysAgo: 5, assignee: by });
     await meeting(ctx, key, 'RD', by, { scheduled: at(rdDay, 14) });
+    await addLead(ctx, `conv-${key}`, title, 'CONVERTED_TO_PIPE', by, -8, key, fonte);
   }
-
-  // RD: diagnóstico realizado, aguardando a proposta.
-  const rds: [string, string, number, string][] = [
-    ['rd-1', '[DEMO] Oficina Mecânica Rota Fictícia', -2, 'assessor-negocios-1'],
-    ['rd-2', '[DEMO] Associação de Moradores Modelo', -5, 'assessor-negocios-2'],
-    ['rd-3', '[DEMO] Laboratório Análises Exemplo', -8, 'gerente-negocios'],
+  const rds: [string, string, number, string, Fonte][] = [
+    ['rd-1', '[DEMO] Oficina Mecânica Rota Fictícia', -2, A1, 'GOOGLE'],
+    ['rd-2', '[DEMO] Associação de Moradores Modelo', -5, A2, null],
+    ['rd-3', '[DEMO] Laboratório Análises Exemplo', -8, GN, 'OSM'],
   ];
-  for (const [key, title, heldDay, by] of rds) {
+  for (const [key, title, heldDay, by, fonte] of rds) {
     await createCard(ctx, key, title, { createdDaysAgo: -heldDay + 6, assignee: by });
     await meeting(ctx, key, 'RD', by, { scheduled: at(heldDay - 3, 10), held: at(heldDay, 10), notes: '[DEMO] Reunião de diagnóstico.' });
     await move(ctx, key, 'RD', by, at(heldDay, 11));
+    await addLead(ctx, `conv-${key}`, title, 'CONVERTED_TO_PIPE', by, heldDay - 8, key, fonte);
   }
-
-  // RP: proposta em aberto (PDF demonstrativo + plano); duas com RP agendada à frente.
-  const rps: [string, string, number, number | null, number | undefined, boolean][] = [
-    ['rp-1', '[DEMO] Site institucional — Imobiliária Fictícia', -10, null, 3, true],
-    ['rp-2', '[DEMO] Sistema de agendamento — Salão Modelo', -12, null, 7, true],
-    ['rp-3', '[DEMO] Painel de indicadores — Distribuidora Exemplo', -9, -1, undefined, false],
+  // [chave, título, dia da RD, dia da RP realizada, dia da RP agendada, plano (dia, confirmado), setores, responsável, origem]
+  const rps: [string, string, number, number | null, number | undefined, { day: number; confirm: boolean }, Unit3[], string, Fonte][] = [
+    ['rp-1', '[DEMO] Site institucional — Imobiliária Fictícia', -10, null, 3, { day: -8, confirm: true }, [{ code: DS, size: 1, dueDays: 25 }, { code: TEC, size: 2, dueDays: 45 }], GN, 'GOOGLE'],
+    ['rp-2', '[DEMO] Sistema de agendamento — Salão Modelo', -12, null, 7, { day: -9, confirm: true }, [{ code: DS, size: 1, dueDays: 25 }, { code: TEC, size: 2, dueDays: 45 }], A1, 'OSM'],
+    ['rp-3', '[DEMO] Painel de indicadores — Distribuidora Exemplo', -9, -1, undefined, { day: -9, confirm: false }, [{ code: DAD, size: 2, dueDays: 40 }], GN, null],
+    ['rp-4', '[DEMO] Identidade visual — Boutique Fictícia', -14, null, 10, { day: -9, confirm: false }, [{ code: DS, size: 1, dueDays: 30 }], A3, 'MISTA'],
   ];
-  for (const [key, title, rdDay, rpHeld, rpScheduled, confirmed] of rps) {
-    await createCard(ctx, key, title, { createdDaysAgo: -rdDay + 6, assignee: 'gerente-negocios' });
-    await toRp(ctx, key, title, 'gerente-negocios', rdDay, rpHeld, rpScheduled);
-    await plan(ctx, key, 'gerente-negocios', at(rdDay + 2, 12), key === 'rp-3' ? [{ code: 'DADOS_INTELIGENCIA', size: 2, dueDays: 40 }] : [{ code: 'DESIGN_CONCEPCAO', size: 1, dueDays: 25 }, { code: 'TEC_SOFTWARE', size: 2, dueDays: 45 }], { confirm: confirmed });
+  for (const [key, title, rdDay, rpHeld, rpScheduled, pl, units, by, fonte] of rps) {
+    await createCard(ctx, key, title, { createdDaysAgo: -rdDay + 6, assignee: by });
+    await toRp(ctx, key, title, by, rdDay, rpHeld, rpScheduled);
+    await plan(ctx, key, GN, at(pl.day, 12), units, { confirm: pl.confirm });
+    await addLead(ctx, `conv-${key}`, title, 'CONVERTED_TO_PIPE', by, rdDay - 9, key, fonte);
   }
 
-  // Ganhos: fechamento comercial (CLOSED_WON + RP_CONCLUDED) e Projeto criado pelas funções reais.
-  interface Won { key: string; title: string; wonDay: number; units: { code: string; size: number; dueDays: number }[]; original: string; final: string; justification?: string; by: string }
+  // ── Ganhos: fechamento comercial (CLOSED_WON + RP_CONCLUDED) e Projeto criado pelas funções reais ──
+  interface Won { key: string; title: string; wonDay: number; units: Unit3[]; original: string; final: string; justification?: string; by: string; origin: Fonte }
   const won: Won[] = [
-    { key: 'ganho-site-padaria', title: '[DEMO] Site institucional — Padaria Exemplo', wonDay: -52, units: [{ code: 'DESIGN_CONCEPCAO', size: 1, dueDays: -38 }, { code: 'TEC_SOFTWARE', size: 2, dueDays: -12 }], original: '4800.00', final: '4800.00', by: 'gerente-negocios' },
-    { key: 'ganho-agenda-clinica', title: '[DEMO] Sistema de agendamento — Clínica Fictícia', wonDay: -27, units: [{ code: 'TEC_SOFTWARE', size: 2, dueDays: -5 }, { code: 'DESIGN_CONCEPCAO', size: 1, dueDays: 20 }], original: '12500.00', final: '11800.00', justification: '[DEMO] Desconto de 5,6% negociado para pagamento à vista.', by: 'assessor-negocios-1' },
-    { key: 'ganho-painel-escolas', title: '[DEMO] Painel de indicadores — Rede Escolar Modelo', wonDay: -20, units: [{ code: 'DADOS_INTELIGENCIA', size: 2, dueDays: 10 }], original: '9000.00', final: '9000.00', by: 'gerente-negocios' },
-    { key: 'ganho-site-escritorio', title: '[DEMO] Site institucional — Escritório Alfa Fictício', wonDay: -13, units: [{ code: 'DESIGN_CONCEPCAO', size: 1, dueDays: 15 }, { code: 'TEC_SOFTWARE', size: 1, dueDays: 35 }], original: '5200.00', final: '5000.00', justification: '[DEMO] Ajuste de escopo: sem blog.', by: 'assessor-negocios-2' },
-    { key: 'ganho-agenda-academia', title: '[DEMO] Sistema de agendamento — Academia Beta Fictícia', wonDay: -3, units: [{ code: 'TEC_SOFTWARE', size: 2, dueDays: 30 }], original: '15000.00', final: '15000.00', by: 'gerente-negocios' },
-    { key: 'ganho-painel-cooperativa', title: '[DEMO] Painel de indicadores — Cooperativa Gama Fictícia', wonDay: -45, units: [{ code: 'DADOS_INTELIGENCIA', size: 1, dueDays: 25 }], original: '7000.00', final: '7000.00', by: 'gerente-negocios' },
-    { key: 'ganho-site-loja', title: '[DEMO] Site institucional — Loja Delta Fictícia', wonDay: -35, units: [{ code: 'DESIGN_CONCEPCAO', size: 1, dueDays: 20 }], original: '3900.00', final: '3900.00', by: 'assessor-negocios-1' },
+    { key: 'ganho-site-padaria', title: '[DEMO] Site institucional — Padaria Exemplo', wonDay: -85, units: [{ code: DS, size: 1, dueDays: -72 }, { code: TEC, size: 2, dueDays: -64 }], original: '4800.00', final: '4800.00', by: GN, origin: 'GOOGLE' },
+    { key: 'ganho-agenda-clinica', title: '[DEMO] Sistema de agendamento — Clínica Fictícia', wonDay: -80, units: [{ code: TEC, size: 2, dueDays: -58 }], original: '12500.00', final: '11800.00', justification: '[DEMO] Desconto de 5,6% negociado para pagamento à vista.', by: A1, origin: 'OSM' },
+    { key: 'ganho-painel-escolas', title: '[DEMO] Painel de indicadores — Rede Escolar Modelo', wonDay: -78, units: [{ code: DAD, size: 2, dueDays: -56 }], original: '9000.00', final: '9000.00', by: GN, origin: null },
+    { key: 'ganho-site-escritorio', title: '[DEMO] Identidade visual — Escritório Alfa Fictício', wonDay: -74, units: [{ code: DS, size: 1, dueDays: -36 }], original: '5200.00', final: '5000.00', justification: '[DEMO] Ajuste de escopo: sem manual de aplicação.', by: A2, origin: 'MISTA' },
+    { key: 'ganho-site-loja', title: '[DEMO] Site institucional — Loja Delta Fictícia', wonDay: -70, units: [{ code: DS, size: 1, dueDays: -45 }, { code: TEC, size: 1, dueDays: -30 }], original: '3900.00', final: '3900.00', by: A1, origin: 'OSM' },
+    { key: 'ganho-painel-cooperativa', title: '[DEMO] Painel de indicadores — Cooperativa Gama Fictícia', wonDay: -58, units: [{ code: DAD, size: 1, dueDays: -4 }], original: '7000.00', final: '7000.00', by: GN, origin: 'GOOGLE' },
+    { key: 'ganho-site-hotel', title: '[DEMO] Site institucional — Hotel Beta Fictício', wonDay: -51, units: [{ code: DS, size: 1, dueDays: -3 }, { code: TEC, size: 2, dueDays: 20 }], original: '8200.00', final: '8200.00', by: A3, origin: 'OSM' },
+    { key: 'ganho-agenda-academia', title: '[DEMO] Sistema de agendamento — Academia Beta Fictícia', wonDay: -45, units: [{ code: TEC, size: 2, dueDays: 30 }], original: '15000.00', final: '15000.00', by: GN, origin: 'GOOGLE' },
+    { key: 'ganho-identidade-visual', title: '[DEMO] Identidade visual — Cafeteria Fictícia', wonDay: -43, units: [{ code: DS, size: 1, dueDays: 2 }], original: '4100.00', final: '4100.00', by: A2, origin: null },
+    { key: 'ganho-sistema-pedidos', title: '[DEMO] Sistema de pedidos — Restaurante Gama Fictício', wonDay: -37, units: [{ code: TEC, size: 2, dueDays: 25 }, { code: DAD, size: 1, dueDays: 28 }], original: '13000.00', final: '13000.00', by: A1, origin: 'MISTA' },
+    { key: 'ganho-site-restaurante', title: '[DEMO] Site com cardápio — Bistrô Fictício', wonDay: -32, units: [{ code: TEC, size: 1, dueDays: -12 }, { code: DAD, size: 1, dueDays: -6 }], original: '6100.00', final: '6100.00', by: A3, origin: 'GOOGLE' },
+    { key: 'ganho-painel-vendas', title: '[DEMO] Painel de vendas — Atacadista Fictício', wonDay: -25, units: [{ code: DAD, size: 2, dueDays: 0 }], original: '8800.00', final: '8800.00', by: A2, origin: 'OSM' },
+    { key: 'ganho-app-entregas', title: '[DEMO] Aplicativo de entregas — Mercearia Fictícia', wonDay: -9, units: [{ code: TEC, size: 3, dueDays: -2 }, { code: DS, size: 1, dueDays: 10 }], original: '21000.00', final: '19500.00', justification: '[DEMO] Escopo reduzido: sem módulo de fidelidade.', by: GN, origin: null },
+    { key: 'ganho-portal-clientes', title: '[DEMO] Portal de clientes — Transportadora Fictícia', wonDay: -8, units: [{ code: TEC, size: 2, dueDays: 45 }, { code: DS, size: 1, dueDays: 52 }], original: '17000.00', final: '17000.00', by: A1, origin: 'GOOGLE' },
+    { key: 'ganho-dashboard-rh', title: '[DEMO] Dashboard de RH — Indústria Modelo', wonDay: -7, units: [{ code: DAD, size: 2, dueDays: -1 }], original: '9500.00', final: '9500.00', by: A3, origin: 'MISTA' },
   ];
   for (const w of won) {
     await createCard(ctx, w.key, w.title, { createdDaysAgo: -w.wonDay + 20, assignee: w.by });
     await toRp(ctx, w.key, w.title, w.by, w.wonDay - 14, w.wonDay - 2);
-    await plan(ctx, w.key, 'gerente-negocios', at(w.wonDay - 1, 12), w.units);
+    await plan(ctx, w.key, GN, at(w.wonDay, 8), w.units);
     await move(ctx, w.key, 'GANHO', w.by, at(w.wonDay, 16), { original: w.original, final: w.final, justification: w.justification });
+    await addLead(ctx, `conv-${w.key}`, w.title, 'CONVERTED_TO_PIPE', w.by, w.wonDay - 16, w.key, w.origin);
   }
 
-  // Reabertura (REOPENED) e novo fechamento: o primeiro Projeto é cancelado pela reversão; o novo nasce do 2º fechamento.
-  await ctx.repo.reverseCommercialCard({ cardId: demoId('card:ganho-painel-cooperativa'), action: 'REOPEN', targetPhaseId: ctx.f.phases.RP, justification: '[DEMO] Cliente pediu revisão do escopo antes de começar.', actor: actorOf(ctx, 'gerente-negocios'), now: at(-25, 10) });
-  await plan(ctx, 'ganho-painel-cooperativa', 'gerente-negocios', at(-11, 10), [{ code: 'DADOS_INTELIGENCIA', size: 1, dueDays: 25 }]);
-  await move(ctx, 'ganho-painel-cooperativa', 'GANHO', 'gerente-negocios', at(-10, 16), { final: '7600.00', justification: '[DEMO] Escopo ampliado com um relatório extra.' });
-
+  // Reabertura (REOPENED) seguida de novo fechamento: o 1º Projeto é cancelado pela reversão; o novo nasce do 2º fechamento.
+  await ctx.repo.reverseCommercialCard({ cardId: demoId('card:ganho-sistema-pedidos'), action: 'REOPEN', targetPhaseId: ctx.f.phases.RP, justification: '[DEMO] Cliente pediu revisão do escopo antes de começar.', actor: actorOf(ctx, GN), now: at(-30, 10) });
+  await plan(ctx, 'ganho-sistema-pedidos', GN, at(-9, 8), [{ code: TEC, size: 2, dueDays: 25 }, { code: DAD, size: 1, dueDays: 28 }]);
+  await move(ctx, 'ganho-sistema-pedidos', 'GANHO', GN, at(-9, 16), { final: '13400.00', justification: '[DEMO] Escopo ampliado com um relatório extra.' });
+  // Reabertura sem novo fechamento: o Card volta para a RP (a proposta concluída continua contando) e o Projeto é cancelado.
+  await ctx.repo.reverseCommercialCard({ cardId: demoId('card:ganho-agenda-academia'), action: 'REOPEN', targetPhaseId: ctx.f.phases.RP, justification: '[DEMO] Cliente pediu nova proposta com outro escopo.', actor: actorOf(ctx, GN), now: at(-40, 10) });
   // Cancelamento comercial (CANCELLED): o Card fica em Ganho com cancelledAt e o Projeto é cancelado.
-  await ctx.repo.reverseCommercialCard({ cardId: demoId('card:ganho-site-loja'), action: 'CANCEL', justification: '[DEMO] Cliente desistiu antes do início do projeto.', actor: actorOf(ctx, 'gerente-negocios'), now: at(-29, 10) });
+  await ctx.repo.reverseCommercialCard({ cardId: demoId('card:ganho-site-loja'), action: 'CANCEL', justification: '[DEMO] Cliente desistiu antes do início do projeto.', actor: actorOf(ctx, GN), now: at(-66, 10) });
 
-  // Perdidos (LOST).
-  const lost: [string, string, number, 'RD' | 'RP', string][] = [
-    ['perdido-1', '[DEMO] Restaurante Sabor Fictício', -50, 'RP', 'Preço acima do orçamento do cliente.'],
-    ['perdido-2', '[DEMO] Clube Esportivo Modelo', -20, 'RD', 'Cliente adiou o projeto para o próximo ano.'],
-    ['perdido-3', '[DEMO] Farmácia Exemplo', -6, 'RP', 'Escolheu outra empresa.'],
+  // ── Perdidos (LOST): 12, em semanas diferentes ──
+  const lost: [string, string, number, 'RD' | 'RP', string, string, Fonte][] = [
+    ['perdido-1', '[DEMO] Restaurante Sabor Fictício', -86, 'RP', 'Preço acima do orçamento do cliente.', A2, 'GOOGLE'],
+    ['perdido-2', '[DEMO] Clube Esportivo Modelo', -81, 'RD', 'Cliente adiou o projeto para o próximo ano.', A1, null],
+    ['perdido-3', '[DEMO] Farmácia Exemplo', -77, 'RD', 'Escolheu outra empresa.', A3, 'OSM'],
+    ['perdido-4', '[DEMO] Livraria Central Fictícia', -72, 'RP', 'Sem orçamento disponível.', GN, 'GOOGLE'],
+    ['perdido-5', '[DEMO] Academia Forma Fictícia', -65, 'RD', 'Sem retorno do cliente.', A2, null],
+    ['perdido-6', '[DEMO] Ótica Visão Fictícia', -52, 'RP', 'Preço acima do orçamento do cliente.', A1, 'OSM'],
+    ['perdido-7', '[DEMO] Consultoria Contábil Modelo', -50, 'RD', 'Cliente internalizou o serviço.', GN, null],
+    ['perdido-8', '[DEMO] Clínica Veterinária Exemplo', -42, 'RP', 'Escolheu outra empresa.', A2, 'GOOGLE'],
+    ['perdido-9', '[DEMO] Gráfica Rápida Fictícia', -31, 'RD', 'Cliente adiou o projeto.', A3, 'OSM'],
+    ['perdido-10', '[DEMO] Escola de Dança Modelo', -29, 'RP', 'Sem orçamento disponível.', A1, null],
+    ['perdido-11', '[DEMO] Mecânica Turbo Fictícia', -23, 'RD', 'Sem retorno do cliente.', A2, 'GOOGLE'],
+    ['perdido-12', '[DEMO] Floricultura Jardim Fictícia', -8, 'RP', 'Escolheu outra empresa.', A3, 'MISTA'],
   ];
-  for (const [key, title, lostDay, from, reason] of lost) {
-    await createCard(ctx, key, title, { createdDaysAgo: -lostDay + 18, assignee: 'assessor-negocios-2' });
+  for (const [key, title, lostDay, from, reason, by, fonte] of lost) {
+    await createCard(ctx, key, title, { createdDaysAgo: -lostDay + 18, assignee: by });
     if (from === 'RD') {
-      await meeting(ctx, key, 'RD', 'assessor-negocios-2', { scheduled: at(lostDay - 5, 10), held: at(lostDay - 3, 10) });
-      await move(ctx, key, 'RD', 'assessor-negocios-2', at(lostDay - 3, 11));
+      await meeting(ctx, key, 'RD', by, { scheduled: at(lostDay - 5, 10), held: at(lostDay - 3, 10) });
+      await move(ctx, key, 'RD', by, at(lostDay - 3, 11));
     } else {
-      await toRp(ctx, key, title, 'assessor-negocios-2', lostDay - 10, lostDay - 1);
+      await toRp(ctx, key, title, by, lostDay - 10, lostDay - 1);
     }
-    await move(ctx, key, 'PERDIDO', 'assessor-negocios-2', at(lostDay, 17), { lossReason: `[DEMO] ${reason}` });
+    await move(ctx, key, 'PERDIDO', by, at(lostDay, 17), { lossReason: `[DEMO] ${reason}` });
+    await addLead(ctx, `conv-${key}`, title, 'CONVERTED_TO_PIPE', by, lostDay - 18, key, fonte);
   }
 
   // ── Execução ──
-  // Site da padaria: CONCLUIDO (as duas etapas concluídas, valor congelado na conclusão).
+  // Concluídos (entregas em semanas diferentes: -66, -57, -56, -33 e -5; pendências já encerradas).
+  await runStages(ctx, 'ganho-site-padaria', [
+    { idx: 0, team: ['membro-design'], mgr: 'gerente-design', start: -84, complete: -75 },
+    { idx: 1, team: ['membro-tec', 'gerente-tec'], mgr: 'gerente-tec', start: -74, pendency: { open: -72, close: -69, reason: '[DEMO] Aguardando o cliente enviar as fotos.' }, complete: -67 },
+  ], -66);
+  await runStages(ctx, 'ganho-agenda-clinica', [{ idx: 0, team: ['membro-tec-2'], mgr: 'gerente-tec', start: -79, complete: -58 }], -57);
+  await runStages(ctx, 'ganho-painel-escolas', [{ idx: 0, team: ['membro-dados', 'gerente-dados'], mgr: 'gerente-dados', start: -77, complete: -57 }], -56);
+  await runStages(ctx, 'ganho-site-escritorio', [
+    { idx: 0, team: ['membro-design-2'], mgr: 'gerente-design', start: -73, pendency: { open: -60, close: -52, reason: '[DEMO] Aguardando a aprovação da paleta de cores.' }, complete: -34 },
+  ], -33);
+  await runStages(ctx, 'ganho-site-restaurante', [
+    { idx: 0, team: ['membro-tec'], mgr: 'gerente-tec', start: -31, complete: -12 },
+    { idx: 1, team: ['membro-dados-2'], mgr: 'gerente-dados', start: -11, complete: -6 },
+  ], -5);
+  // Em andamento: atrasados (DADOS cooperativa, DESIGN hotel), no prazo (identidade visual: 7 dias; pedidos: 30 dias com
+  // pendência aberta; vendas: vence hoje).
+  await runStages(ctx, 'ganho-painel-cooperativa', [{ idx: 0, team: ['membro-dados', 'membro-dados-2'], mgr: 'gerente-dados', start: -57 }]);
+  await runStages(ctx, 'ganho-site-hotel', [{ idx: 0, team: ['membro-design', 'membro-design-2'], mgr: 'gerente-design', start: -50 }]);
+  await runStages(ctx, 'ganho-identidade-visual', [{ idx: 0, team: ['membro-design-2'], mgr: 'gerente-design', start: -42 }]);
+  await runStages(ctx, 'ganho-sistema-pedidos', [
+    { idx: 0, team: ['membro-tec', 'membro-tec-2'], mgr: 'gerente-tec', start: -8, pendency: { open: -3, reason: '[DEMO] Aguardando o cliente validar o cardápio.' } },
+  ]);
+  await runStages(ctx, 'ganho-painel-vendas', [{ idx: 0, team: ['membro-dados-2', 'gerente-dados'], mgr: 'gerente-dados', start: -24 }]);
+  // Aguardando alocação: atrasados (app de entregas, dashboard de RH) e no prazo com pendência aberta (portal).
   {
-    const p = await projectOf(ctx, 'ganho-site-padaria');
-    await startStage(ctx, p.stages[0].id, ['membro-design'], 'gerente-design', at(-50));
-    await completeStage(ctx, p.stages[0].id, 'gerente-design', at(-39), '[DEMO] Layout aprovado pelo cliente.');
-    await startStage(ctx, p.stages[1].id, ['membro-tec', 'gerente-tec'], 'gerente-tec', at(-38));
-    await completeStage(ctx, p.stages[1].id, 'gerente-tec', at(-13), '[DEMO] Site publicado.');
-    await ctx.exec.runInTransaction((tx) =>
-      ctx.exec.completeProject(tx, { values: { readFinalNegotiatedValue: async (cardId) => (await tx.card.findUnique({ where: { id: cardId }, select: { finalNegotiatedValue: true } }))?.finalNegotiatedValue?.toFixed(2) ?? null } }, p.id, '[DEMO] Entrega final aceita.', null, engineActor(ctx, 'diretoria'), at(-8)),
-    );
-  }
-  // Agendamento da clínica: EM_ANDAMENTO com a etapa de Tecnologia atrasada (prazo há 5 dias).
-  {
-    const p = await projectOf(ctx, 'ganho-agenda-clinica');
-    await startStage(ctx, p.stages[0].id, ['membro-tec', 'membro-design'], 'gerente-tec', at(-25));
-  }
-  // Painel da rede escolar: EM_ANDAMENTO com pendência do cliente aberta (prazo pausado).
-  {
-    const p = await projectOf(ctx, 'ganho-painel-escolas');
-    await startStage(ctx, p.stages[0].id, ['membro-dados', 'gerente-dados'], 'gerente-dados', at(-18));
-    await ctx.exec.runInTransaction((tx) => ctx.exec.openClientPendency(tx, p.stages[0].id, '[DEMO] Aguardando o cliente enviar a base de dados das escolas.', engineActor(ctx, 'gerente-dados'), at(-4, 11)));
-  }
-  // Painel da cooperativa (refechado): EM_ANDAMENTO no prazo.
-  {
-    const p = await projectOf(ctx, 'ganho-painel-cooperativa');
-    await startStage(ctx, p.stages[0].id, ['membro-dados'], 'gerente-dados', at(-8));
-  }
-  // Agendamento da academia: AGUARDANDO_ALOCACAO com pendência do cliente aberta.
-  {
-    const p = await projectOf(ctx, 'ganho-agenda-academia');
+    const p = await projectOf(ctx, 'ganho-portal-clientes');
     await ctx.exec.runInTransaction((tx) => ctx.exec.openClientPendency(tx, p.stages[0].id, '[DEMO] Aguardando o contrato assinado.', engineActor(ctx, 'gerente-tec'), at(-1, 15)));
   }
-  // Site do escritório: AGUARDANDO_ALOCACAO, sem pendência.
 
-  // ── Leads ──
-  const leads: [string, string, string, string | null, number, string | null][] = [
-    ['raw-1', '[DEMO] Pet Shop Patas Fictício', 'RAW', null, -1, null],
-    ['raw-2', '[DEMO] Auto Escola Modelo', 'RAW', null, -2, null],
-    ['raw-3', '[DEMO] Gráfica Exemplo', 'RAW', null, -3, null],
-    ['pend-1', '[DEMO] Pousada Serra Fictícia', 'PENDING', 'assessor-negocios-1', -4, null],
-    ['pend-2', '[DEMO] Construtora Modelo', 'PENDING', 'assessor-negocios-2', -6, null],
-    ['pend-3', '[DEMO] Livraria Exemplo', 'PENDING', null, -7, null],
-    ['pend-4', '[DEMO] Estúdio de Pilates Fictício', 'PENDING', 'gerente-negocios', -9, null],
-    ['prog-1', '[DEMO] Hortifruti Modelo', 'IN_PROGRESS', 'assessor-negocios-1', -11, null],
-    ['prog-2', '[DEMO] Ótica Exemplo', 'IN_PROGRESS', 'assessor-negocios-2', -12, null],
-    ['conv-1', '[DEMO] Consultório Odontológico Sorriso Fictício', 'CONVERTED_TO_PIPE', 'assessor-negocios-1', -8, 'marcada-1'],
-    ['conv-2', '[DEMO] Mercado Bairro Modelo', 'CONVERTED_TO_PIPE', 'assessor-negocios-2', -8, 'marcada-2'],
-    ['conv-3', '[DEMO] Escola de Idiomas Exemplo', 'CONVERTED_TO_PIPE', 'gerente-negocios', -14, 'marcada-3'],
-    ['desc-1', '[DEMO] Lan House Fictícia', 'DISCARDED', 'assessor-negocios-1', -15, null],
+  // ── Leads soltos (sem Card): origens e responsáveis variados, espalhados em ~12 semanas ──
+  const free: [string, string, string, string | null, number, Fonte][] = [
+    ['raw-1', 'Pet Shop Patas Fictício', 'RAW', null, -1, null],
+    ['raw-2', 'Auto Escola Modelo', 'RAW', null, -2, null],
+    ['raw-3', 'Gráfica Exemplo', 'RAW', null, -3, null],
+    ['pend-1', 'Pousada Serra Fictícia', 'PENDING', A1, -4, 'GOOGLE'],
+    ['pend-2', 'Construtora Modelo', 'PENDING', A2, -6, null],
+    ['pend-3', 'Livraria Exemplo', 'PENDING', null, -7, 'OSM'],
+    ['pend-4', 'Estúdio de Pilates Fictício', 'PENDING', GN, -9, 'GOOGLE'],
+    ['pend-5', 'Barbearia Navalha Fictícia', 'PENDING', A3, -14, 'MISTA'],
+    ['pend-6', 'Lavanderia Bolha Fictícia', 'PENDING', null, -21, null],
+    ['pend-7', 'Studio de Tatuagem Fictício', 'PENDING', A1, -27, 'OSM'],
+    ['prog-1', 'Hortifruti Modelo', 'IN_PROGRESS', A1, -11, null],
+    ['prog-2', 'Ótica Exemplo', 'IN_PROGRESS', A2, -12, 'GOOGLE'],
+    ['prog-3', 'Papelaria Tinta Fictícia', 'IN_PROGRESS', A3, -19, 'OSM'],
+    ['prog-4', 'Clínica de Estética Fictícia', 'IN_PROGRESS', GN, -33, 'MISTA'],
+    ['prog-5', 'Doceria Açúcar Fictícia', 'IN_PROGRESS', A2, -45, 'GOOGLE'],
+    ['prog-6', 'Loja de Esportes Fictícia', 'IN_PROGRESS', A1, -58, null],
+    ['desc-1', 'Lan House Fictícia', 'DISCARDED', A1, -15, null],
+    ['desc-2', 'Borracharia Fictícia', 'DISCARDED', A3, -36, 'OSM'],
+    ['desc-3', 'Marcenaria Fictícia', 'DISCARDED', A2, -52, 'GOOGLE'],
+    ['desc-4', 'Serralheria Fictícia', 'DISCARDED', null, -67, null],
+    ['desc-5', 'Hamburgueria Fictícia', 'DISCARDED', A1, -74, 'MISTA'],
+    ['desc-6', 'Sorveteria Fictícia', 'DISCARDED', A2, -82, 'OSM'],
+    ['pend-8', 'Escritório de Arquitetura Fictício', 'PENDING', A2, -38, 'GOOGLE'],
+    ['pend-9', 'Imobiliária Telhado Fictícia', 'PENDING', A3, -61, 'MISTA'],
+    ['pend-10', 'Pizzaria Forno Fictícia', 'PENDING', A1, -88, 'GOOGLE'],
   ];
-  for (const [key, company, status, assignee, createdDay, cardKey] of leads) {
-    await db.prospectLead.create({
-      data: {
-        id: demoId(`lead:${key}`), companyName: company, contactName: '[DEMO] Contato fictício', contactInfo: 'contato@exemplo.invalid',
-        actionPlan: '[DEMO] Apresentar os serviços da SciTec jr.', segment: 'Comércio local', status,
-        assignedTo: assignee ? actorOf(ctx, assignee).id : null, pipeCardId: cardKey ? demoId(`card:${cardKey}`) : null,
-        createdAt: at(createdDay, 9),
-      },
-    });
+  for (const [key, name, status, assignee, createdDay, fonte] of free) {
+    await addLead(ctx, key, `[DEMO] ${name}`, status, assignee, createdDay, null, fonte);
   }
 
   // ── Tarefas: atrasadas, hoje, próximas e concluídas ──
