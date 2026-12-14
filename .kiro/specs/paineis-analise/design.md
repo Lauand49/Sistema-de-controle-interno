@@ -109,3 +109,11 @@ Para qualquer conjunto válido de filtros, serializar para a URL e interpretar d
 ## Testing Strategy
 
 Propriedades 1 a 5 com `fast-check` (100 execuções). Acesso por persona (`tests/access/paineis-*.test.ts`: menu, URL, filtros e respostas dos gráficos). Componentes em jsdom (valor em texto, tabela, teclado, vazio, erro). Integração em `scitec_test` (`npm run test:int`): totais e listas filtradas contra SQL independente. Demonstração: fixtures ampliadas e capturas em 1440 px e 390 px, temas claro e escuro.
+
+
+## Refinamento dos gráficos (Lote 4)
+
+- Componentes: `ColumnChart` (colunas verticais simples, rótulo acima, eixo inteiro, reserva de espaço no topo) substitui `LineSeries` em Geral e Projetos; `HorizontalBars` (barra simples, escala comum, valor à direita) para situação, etapas, origem e responsável; `PairedBars` para "No prazo" × "Atrasadas"; `CounterStrip` para prazos; `GroupedColumns` ganha totais no cabeçalho, escala única e seletor de série no celular; `ChartFrame` comum (título, subtítulo "Situação atual" ou período, total principal, "Ver dados", tooltip só de contexto). `DonutChart`, `StackedBars` e `DeadlineTimeline` deixam de ser usados nas visões (remover se ficarem sem uso).
+- Eixo inteiro: `niceIntegerTicks(max)` em `components/charts/chart-kit` (3 a 5 linhas, passo inteiro, máximo sempre maior ou igual ao maior valor mais folga para o rótulo).
+- Os agregadores e as APIs não mudam, exceto para expor o que faltar: contagem de ocultos por permissão, subtotal de etapas abertas e datas de início/fim de cada intervalo. Sem migração.
+- Pular para o conteúdo: link no layout de `/paineis` apontando para `#conteudo`.

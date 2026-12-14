@@ -114,3 +114,23 @@ Etapa 12 do Sistema Interno SciTec jr. (branch `etapa-12-redesign-paineis`, a pa
 2. THE Dados_Demonstrativos SHALL ser ampliados em `scripts/demo/` com volumes variados por semana e setor, semanas sem eventos e situações de prazo diferentes, somente em `scitec_test`.
 3. THE validação SHALL comparar totais e listas filtradas com consultas diretas ao banco `scitec_test`.
 4. THE entrega SHALL incluir capturas de Geral, Negócios e Projetos em desktop e celular.
+
+
+### Requirement 8: Refinamento dos gráficos (Lote 4)
+
+**User Story:** Como membro, quero ler total, valor de cada intervalo e nome da métrica sem passar o mouse.
+
+#### Acceptance Criteria
+
+1. THE gráfico "Entregas por período" (Geral e Projetos) SHALL ser de colunas verticais simples, com o total em destaque no cabeçalho ("1 entrega no período", "N entregas no período", "0 entregas no período"), valor acima de toda coluna positiva (inclusive a mais alta, com espaço reservado), eixo inteiro a partir de zero, datas na horizontal, intervalos com zero mantidos no eixo sem coluna, granularidade semanal e mensal preservada e datas de cada intervalo indicadas. Em Projetos, clicar numa coluna abre as entregas do intervalo; em Geral, o atalho para Projetos permanece.
+2. THE "Projetos por situação" SHALL ser barras horizontais simples com escala comum, nome completo à esquerda, quantidade à direita, ordem do fluxo, atrasados em destaque, total no cabeçalho e abertura da lista por situação preservada.
+3. THE "Etapas por setor" SHALL ser pares de barras horizontais "No prazo" e "Atrasadas" com a mesma escala a partir de zero em todos os setores, ordenados por atrasadas (desempate pelo nome do setor), valores ao lado das barras, nomes longos em até duas linhas e clique por setor e situação preservado.
+4. THE "Próximos vencimentos" SHALL ser uma faixa de contadores na ordem fixa Atrasados, Hoje, Próximos 7 dias, 8 a 30 dias, Depois de 30 dias, sem minibarras, cada faixa com a lista correspondente onde já existe; a legenda SHALL explicitar qualquer diferença de regra entre o KPI de 7 dias e a faixa.
+5. THE "Propostas, ganhos e perdas" SHALL ser colunas agrupadas (não empilhadas) na ordem fixa Propostas concluídas, Ganhos comerciais, Perdas, com os três totais no cabeçalho, valores positivos acima das colunas, escala inteira a partir de zero, Semana/Mês e lista por série e intervalo preservados; no celular, uma série por vez com seletor rotulado, mesma escala entre séries e os três totais visíveis.
+6. THE "Cards por etapa" SHALL ser barras horizontais simples na ordem do funil, com força visual nas etapas abertas, Ganho e Perdido num bloco de desfechos abaixo com contagem e links de detalhe, e subtotal "Cards em andamento" calculado só com etapas abertas.
+7. THE "Leads por origem" e "Leads por responsável" SHALL ser barras horizontais em ordem decrescente com números à direita, preservando "Sem origem registrada" e "Sem responsável"; a conversão SHALL permanecer indicador numérico, por exemplo "20% · 3 de 15 cards".
+8. THE gráficos SHALL usar superfícies neutras e tokens (roxo para entregas e seleção, azul para propostas, verde para ganhos, vermelho para atraso e perda), preenchimentos sólidos sem hachura, gradiente, sombra ou trilha, séries diferenciadas também por texto, posição e ordem; rótulos de 14 px, total principal de 28 a 32 px, de 3 a 5 linhas de grade sem marcas fracionárias; área plotada na largura do cartão; cartões alinhados pelo topo.
+9. THE Visao Geral SHALL mostrar até seis itens em "Atenção agora" com "Ver todos" que expande a lista na própria seção.
+10. THE valor SHALL aparecer antes de qualquer interação; tooltip só acrescenta contexto; cada gráfico SHALL ter "Ver dados" (tabela dos mesmos valores), a página SHALL ter "Pular para o conteúdo", foco visível e retorno do foco ao fechar o detalhe.
+11. THE comparação com o período anterior SHALL identificar os dois intervalos; zero observado SHALL ser diferente de dado indisponível; itens sem permissão de detalhar SHALL manter a contagem e informar quantos estão ocultos; as regras de acesso das APIs permanecem.
+12. THE entrega SHALL incluir capturas antes e depois (mesmo perfil, período e filtros), com aproximação do gráfico de entregas, validação em desktop e 360/390 px nos temas claro e escuro, e PR #17 atualizado; o merge fica com o dono.
