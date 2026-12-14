@@ -10,6 +10,8 @@ export interface CounterItem {
   danger?: boolean;
   href?: string;
   onSelect?: () => void;
+  /** Faixa aberta no detalhe (`aria-pressed`, só em botão). */
+  selected?: boolean;
 }
 
 /** Faixa de contadores na ordem recebida (sem minibarras); cada um pode ser link ou botão. */
@@ -31,7 +33,7 @@ export function CounterStrip({ items, ariaLabel }: { items: readonly CounterItem
                 {body}
               </Link>
             ) : it.onSelect ? (
-              <button type="button" onClick={it.onSelect} className={`${cls} hover:bg-surface-hover ${FOCUS}`}>
+              <button type="button" aria-pressed={it.selected ?? false} onClick={it.onSelect} className={`${cls} hover:bg-surface-hover aria-pressed:bg-primary-subtle ${FOCUS}`}>
                 {body}
               </button>
             ) : (

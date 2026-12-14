@@ -70,7 +70,7 @@ export const PROJETOS = {
       groups: [
         { key: 'atrasado', label: 'Atrasados', count: 2 },
         { key: 'hoje', label: 'Vencem hoje', count: 0 },
-        { key: '7d', label: 'Em até 7 dias', count: 1 },
+        { key: '7d', label: 'Próximos 7 dias', count: 1 },
         { key: '30d', label: 'De 8 a 30 dias', count: 3 },
         { key: 'depois', label: 'Depois de 30 dias', count: 0 },
       ],

@@ -327,15 +327,127 @@ describe('Visão Negócios: gráficos refinados (Lote 4)', () => {
   });
 });
 describe('Visão Projetos', () => {
-  it('barras empilhadas, linha do tempo, entregas e status em texto, cada um com seu escopo', async () => {
+  it('cada gráfico mostra valores em texto, escopo no subtítulo e "Ver dados" com a tabela dos mesmos valores', async () => {
     nav.pathname = '/paineis/projetos';
     render(<PainelProjetosPage />);
     expect(await screen.findByRole('button', { name: 'Tecnologia e Software, Atrasadas: 2' })).toBeTruthy();
-    expect(screen.getByRole('table', { name: /Etapas no prazo e atrasadas por setor\. Situação atual/ })).toBeTruthy();
-    expect(screen.getByRole('table', { name: /Próximos vencimentos\. Situação atual/ })).toBeTruthy();
-    expect(screen.getByRole('table', { name: /Entregas por período\. No período/ })).toBeTruthy();
-    expect(screen.getByRole('table', { name: /Projetos por situação\. Situação atual/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: '26/05: 0' })).toBeTruthy();
+    for (const [title, scope] of [
+      ['Etapas por setor', 'Situação atual'],
+      ['Próximos vencimentos', 'Situação atual'],
+      ['Entregas por período', 'No período: 19/05/2026 a 15/06/2026'],
+      ['Projetos por situação', 'Situação atual'],
+    ]) {
+      const section = screen.getByRole('heading', { name: title }).closest('section') as HTMLElement;
+      expect(within(section).getByText(scope)).toBeTruthy();
+      fireEvent.click(within(section).getByRole('button', { name: 'Ver dados' }));
+      expect(within(section).getByRole('table', { name: new RegExp(`^${title}\\.`) })).toBeTruthy();
+    }
+  });
+  it('Entregas por período: colunas com valor visível, total em destaque, datas de cada intervalo e soma igual ao total', async () => {
+    nav.pathname = '/paineis/projetos';
+    render(<PainelProjetosPage />);
+    const section = (await screen.findByRole('heading', { name: 'Entregas por período' })).closest('section') as HTMLElement;
+    const chart = within(section).getByRole('group', { name: /uma coluna por semana/ });
+    // valor visível antes de qualquer interação; intervalo zero fica sem valor e sem botão
+    expect(within(chart).getAllByText('2').length).toBeGreaterThan(0);
+    expect(within(chart).getAllByText('1').length).toBeGreaterThan(0);
+    expect(within(chart).queryByRole('button', { name: /26\/05/ })).toBeNull();
+    expect(within(section).getByText('entregas no período').firstElementChild?.textContent).toBe('3');
+    const values = Array.from(chart.querySelectorAll('button')).map((b) => Number(/: (\d+)$/.exec(b.getAttribute('aria-label') as string)?.[1]));
+    expect(values.reduce((a, b) => a + b, 0)).toBe(3);
+    fireEvent.click(within(section).getByRole('button', { name: 'Ver dados' }));
+    const table = within(section).getByRole('table');
+    expect(within(table).getByText('19/05/2026 a 25/05/2026')).toBeTruthy();
+    expect(within(table).getByText('26/05/2026 a 01/06/2026')).toBeTruthy();
+    expect(within(section).getByText(/Cada coluna é uma semana/)).toBeTruthy();
+  });
+  it('Entregas por período: 0 e 1 entrega usam o plural e o singular certos; todos zero mantém o eixo', async () => {
+    nav.pathname = '/paineis/projetos';
+    const make = (total: number, counts: number[]) => {
+      const d = JSON.parse(JSON.stringify(PROJETOS));
+      d.charts.deliveriesSeries.total = total;
+      d.charts.deliveriesSeries.buckets.forEach((b: any, i: number) => (b.count = counts[i]));
+      return d;
+    };
+    bodies['/api/paineis/projetos'] = () => json(200, make(0, [0, 0, 0]));
+    const first = render(<PainelProjetosPage />);
+    let section = (await screen.findByRole('heading', { name: 'Entregas por período' })).closest('section') as HTMLElement;
+    expect(within(section).getByText('entregas no período').firstElementChild?.textContent).toBe('0');
+    expect(within(section).getByText('19/05')).toBeTruthy();
+    expect(within(section).queryAllByRole('button', { name: /^\d\d\/\d\d/ })).toHaveLength(0);
+    first.unmount();
+    bodies['/api/paineis/projetos'] = () => json(200, make(1, [1, 0, 0]));
+    render(<PainelProjetosPage />);
+    section = (await screen.findByRole('heading', { name: 'Entregas por período' })).closest('section') as HTMLElement;
+    expect(within(section).getByText('entrega no período').firstElementChild?.textContent).toBe('1');
+  });
+  it('clicar numa coluna de entregas grava `ver=entregas:` e a lista traz os ocultos', async () => {
+    nav.pathname = '/paineis/projetos';
+    nav.search = 'periodo=90d';
+    const first = render(<PainelProjetosPage />);
+    fireEvent.click(await screen.findByRole('button', { name: '19/05 (19/05/2026 a 25/05/2026): 2' }));
+    expect(Object.fromEntries(new URL(nav.push.mock.calls[0][0], 'http://x').searchParams)).toEqual({ periodo: '90d', ver: 'entregas:2026-05-19' });
+    first.unmount();
+    nav.search = 'ver=entregas:2026-05-19';
+    bodies['/api/paineis/projetos/lista'] = () => json(200, { ...LISTA, alvo: 'entregas', total: 2, hiddenCount: 1, items: LISTA.items.slice(0, 1) });
+    render(<PainelProjetosPage />);
+    const panel = await screen.findByRole('region', { name: /19\/05\/2026 a 25\/05\/2026/ });
+    expect((await within(panel).findByTestId('drill-count')).textContent).toBe('2 projetos');
+    expect(within(panel).getByText(/1 item que você não tem permissão de detalhar/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /19\/05 \(19\/05\/2026 a 25\/05\/2026\): 2/ }).getAttribute('aria-pressed')).toBe('true');
+  });
+  it('Projetos por situação: barras na ordem do fluxo, atrasados em destaque, total no cabeçalho e clique abre a lista', async () => {
+    nav.pathname = '/paineis/projetos';
+    render(<PainelProjetosPage />);
+    const section = (await screen.findByRole('heading', { name: 'Projetos por situação' })).closest('section') as HTMLElement;
+    expect(within(section).getByText('projetos').firstElementChild?.textContent).toBe('9');
+    const rows = within(within(section).getByRole('list', { name: 'Projetos por situação' })).getAllByRole('listitem');
+    expect(rows.map((r) => r.textContent)).toEqual(['Aguardando alocação0', 'Em andamento4', 'Atrasado2', 'Concluído3', 'Cancelado0']);
+    expect(within(section).queryByRole('button', { name: /Cancelado/ })).toBeNull();
+    fireEvent.click(within(section).getByRole('button', { name: /Atrasado/ }));
+    expect(new URL(nav.push.mock.calls[0][0], 'http://x').searchParams.get('ver')).toBe('status:atrasado');
+  });
+  it('Etapas por setor: pares No prazo × Atrasadas ordenados por atrasadas e depois pelo nome; cliques por setor e por situação', async () => {
+    nav.pathname = '/paineis/projetos';
+    const d = JSON.parse(JSON.stringify(PROJETOS));
+    d.charts.stackedBySector.sectors = [
+      { code: 'B', name: 'Beta', noPrazo: 5, atrasadas: 1 },
+      { code: 'A', name: 'Alfa', noPrazo: 0, atrasadas: 1 },
+      { code: 'C', name: 'Gama', noPrazo: 1, atrasadas: 4 },
+    ];
+    d.charts.stackedBySector.totals = { noPrazo: 6, atrasadas: 6, total: 12 };
+    bodies['/api/paineis/projetos'] = () => json(200, d);
+    render(<PainelProjetosPage />);
+    const section = (await screen.findByRole('heading', { name: 'Etapas por setor' })).closest('section') as HTMLElement;
+    expect(within(section).getByText('etapas ativas').firstElementChild?.textContent).toBe('12');
+    const list = within(section).getByRole('list', { name: /Etapas no prazo e atrasadas por setor/ });
+    expect(within(list).getAllByRole('button', { name: /, Atrasadas: / }).map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Gama, Atrasadas: 4',
+      'Alfa, Atrasadas: 1',
+      'Beta, Atrasadas: 1',
+    ]);
+    fireEvent.click(within(list).getByRole('button', { name: 'Beta, No prazo: 5' }));
+    expect(new URL(nav.push.mock.calls[0][0], 'http://x').searchParams.get('ver')).toBe('etapas:B:no_prazo');
+    fireEvent.click(within(list).getByRole('button', { name: 'Gama' }));
+    expect(new URL(nav.push.mock.calls[1][0], 'http://x').searchParams.get('ver')).toBe('etapas:C');
+  });
+  it('Próximos vencimentos: faixa na ordem fixa, sem minibarras; legenda explica o indicador de 7 dias; clique abre a lista', async () => {
+    nav.pathname = '/paineis/projetos';
+    render(<PainelProjetosPage />);
+    const section = (await screen.findByRole('heading', { name: 'Próximos vencimentos' })).closest('section') as HTMLElement;
+    const strip = within(section).getByRole('list', { name: /Próximos vencimentos por faixa/ });
+    expect(within(strip).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      '2Atrasados',
+      '0Hoje',
+      '1Próximos 7 dias',
+      '3 8 a 30 dias'.replace(' ', ''),
+      '0Depois de 30 dias',
+    ]);
+    expect(strip.querySelectorAll('[style*="width"]')).toHaveLength(0);
+    expect(within(section).getByTestId('deadline-legend').textContent).toMatch(/soma Hoje e Próximos 7 dias \(1\)/);
+    expect(within(strip).queryByRole('button', { name: /Hoje/ })).toBeNull();
+    fireEvent.click(within(strip).getByRole('button', { name: /Atrasados/ }));
+    expect(new URL(nav.push.mock.calls[0][0], 'http://x').searchParams.get('ver')).toBe('prazo:atrasado');
   });
   it('clicar num segmento grava `ver` na URL e mantém filtros e período', async () => {
     nav.pathname = '/paineis/projetos';
@@ -374,8 +486,10 @@ describe('Visão Projetos', () => {
     one.detail = { lateStages: 0, openClientPendencies: 0, completedValue: { label: 'Valor de projetos concluídos', total: '100.00', projects: 1, note: 'nota' } };
     bodies['/api/paineis/projetos'] = () => json(200, one);
     render(<PainelProjetosPage />);
-    await screen.findByText(/1 projeto concluído em/);
-    expect(screen.getByText(/Situação atual: 1 projeto$/)).toBeTruthy();
+    const entregas = (await screen.findByRole('heading', { name: 'Entregas por período' })).closest('section') as HTMLElement;
+    expect(within(entregas).getByText('entrega no período').firstElementChild?.textContent).toBe('1');
+    const situacao = screen.getByRole('heading', { name: 'Projetos por situação' }).closest('section') as HTMLElement;
+    expect(within(situacao).getByText('projeto').firstElementChild?.textContent).toBe('1');
     expect(screen.getByText(/· 1 projeto(?! )/)).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/\b1 projetos\b/);
   });
@@ -385,8 +499,8 @@ describe('Visão Projetos', () => {
     render(<PainelProjetosPage />);
     const group = await screen.findByRole('group', { name: 'Filtros ativos' });
     expect(within(group).getByText('Design e Concepção')).toBeTruthy();
-    expect(within(group).getByText('Em até 7 dias')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: '26/05: 0' }));
+    expect(within(group).getByText('Próximos 7 dias')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^26\/05/ })).toBeNull();
     expect(nav.push).not.toHaveBeenCalled();
     fireEvent.click(within(group).getByRole('button', { name: 'Limpar filtros' }));
     expect(nav.replace.mock.calls[0][0]).toBe('/paineis/projetos');
@@ -413,8 +527,11 @@ describe('Visão Geral', () => {
     expect(await screen.findByText('Atenção agora')).toBeTruthy();
     expect(screen.queryByText('Resumo comercial')).toBeNull();
     expect(screen.queryByRole('link', { name: /Abrir Negócios/ })).toBeNull();
-    expect(screen.getByRole('table', { name: /Entregas por período\. No período/ })).toBeTruthy();
-    expect(screen.getByRole('table', { name: /Projetos por situação\. Situação atual/ })).toBeTruthy();
+    for (const title of ['Entregas por período', 'Projetos por situação', 'Próximos vencimentos']) {
+      const section = screen.getByRole('heading', { name: title }).closest('section') as HTMLElement;
+      fireEvent.click(within(section).getByRole('button', { name: 'Ver dados' }));
+      expect(within(section).getByRole('table', { name: new RegExp(`^${title}\\.`) })).toBeTruthy();
+    }
     expect(screen.getByRole('link', { name: /Projeto Alfa/ }).getAttribute('href')).toBe('/projetos/p1');
   });
   it('com `commercial`: resumo, nota "Não é faturamento" e link para Negócios', async () => {
@@ -430,6 +547,61 @@ describe('Visão Geral', () => {
     nav.search = 'periodo=90d';
     render(<PainelGeralPage />);
     expect((await screen.findByRole('link', { name: /Abrir Projetos/ })).getAttribute('href')).toBe('/paineis/projetos?periodo=90d');
+  });
+  it('Geral: entregas em colunas sem seleção (o atalho leva a Projetos) e faixa de prazos na ordem fixa', async () => {
+    nav.pathname = '/paineis';
+    render(<PainelGeralPage />);
+    const section = (await screen.findByRole('heading', { name: 'Entregas por período' })).closest('section') as HTMLElement;
+    expect(within(section).getByText('entregas no período').firstElementChild?.textContent).toBe('3');
+    expect(within(section).queryAllByRole('button', { name: /^\d\d\/\d\d/ })).toHaveLength(0);
+    expect(within(section).getByRole('link', { name: /Abrir Projetos/ })).toBeTruthy();
+    const strip = screen.getByRole('list', { name: /Próximos vencimentos por faixa/ });
+    expect(within(strip).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['2Atrasados', '0Hoje', '1Próximos 7 dias', '3 8 a 30 dias'.replace(' ', ''), '0Depois de 30 dias']);
+    expect(within(strip).queryAllByRole('button')).toHaveLength(0);
+  });
+  it('Atenção agora: seis itens e "Ver todos" expande na própria seção', async () => {
+    nav.pathname = '/paineis';
+    const many = Array.from({ length: 9 }, (_, i) => ({ kind: 'ETAPA_ATRASADA', title: `Projeto ${i + 1}`, detail: 'Etapa atrasada', href: `/projetos/p${i + 1}` }));
+    bodies['/api/paineis/geral'] = () => json(200, { ...GERAL, attention: { items: many } });
+    render(<PainelGeralPage />);
+    const section = (await screen.findByRole('heading', { name: 'Atenção agora' })).closest('section') as HTMLElement;
+    expect(within(section).getAllByRole('link')).toHaveLength(6);
+    const toggle = within(section).getByRole('button', { name: 'Ver todos (9)' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggle);
+    expect(within(section).getAllByRole('link')).toHaveLength(9);
+    expect(within(section).getByRole('button', { name: 'Mostrar menos' }).getAttribute('aria-expanded')).toBe('true');
+  });
+  it('Atenção agora: com até seis itens não há "Ver todos"', async () => {
+    nav.pathname = '/paineis';
+    render(<PainelGeralPage />);
+    await screen.findByRole('heading', { name: 'Atenção agora' });
+    expect(screen.queryByRole('button', { name: /Ver todos/ })).toBeNull();
+  });
+  it('comparação: identifica os dois intervalos e distingue zero observado de dado ausente', async () => {
+    nav.pathname = '/paineis';
+    nav.search = 'comparar=1';
+    bodies['/api/paineis/geral'] = () =>
+      json(200, {
+        ...GERAL,
+        period: PERIOD_COMPARE,
+        indicators: [
+          { key: 'projetosEntregues', label: 'Projetos entregues', value: 3, scope: 'PERIODO', previous: 0 },
+          { key: 'projetosAtivos', label: 'Projetos ativos', value: 6, scope: 'ATUAL' },
+        ],
+      });
+    render(<PainelGeralPage />);
+    await screen.findByText('Projetos entregues');
+    expect(screen.getByTestId('comparison-ranges').textContent).toBe('Comparação: período atual 19/05/2026 a 15/06/2026 e período anterior 21/04/2026 a 18/05/2026.');
+    expect(kpi('projetosEntregues').textContent).toContain('Período anterior: 0');
+    expect(kpi('projetosEntregues').textContent).toContain('sem base de comparação');
+    expect(kpi('projetosAtivos').textContent).not.toMatch(/anterior/);
+  });
+  it('sem comparação não há linha de intervalos', async () => {
+    nav.pathname = '/paineis';
+    render(<PainelGeralPage />);
+    await screen.findByText('Projetos ativos');
+    expect(screen.queryByTestId('comparison-ranges')).toBeNull();
   });
   it('situação sem projetos: mensagem de vazio', async () => {
     nav.pathname = '/paineis';

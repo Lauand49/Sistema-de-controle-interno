@@ -1,17 +1,15 @@
 'use client';
 import React from 'react';
-import { CalendarClock, ClipboardList, Filter, Layers, PackageCheck, PieChart } from 'lucide-react';
-import { DeadlineTimeline } from '@/components/charts/DeadlineTimeline';
-import { DonutChart, type DonutItem } from '@/components/charts/DonutChart';
-import { LineSeries } from '@/components/charts/LineSeries';
-import { StackedBars, type StackedSelection } from '@/components/charts/StackedBars';
-import { DashboardSection } from '@/components/dashboards/DashboardSection';
+import { ClipboardList, Filter } from 'lucide-react';
+import { ChartFrame, type DataTableSpec } from '@/components/charts/ChartFrame';
+import { PairedBars, type PairedGroup } from '@/components/charts/PairedBars';
+import { DashboardSection, SectionEmpty } from '@/components/dashboards/DashboardSection';
 import { StatCard } from '@/components/ui/Display';
 import { formatDayKey, formatInt } from '@/lib/dashboards/format';
 import { saoPauloDayKey } from '@/lib/dashboards/period';
 import { drillFilters, drillLabel, drillScope, serializeDrill, type ProjetosDrill } from '@/lib/paineis/drill';
 import { filterChips } from '@/lib/paineis/filter-chips';
-import { PRAZO_VALUES, SITUACAO_VALUES, serializePanelQuery, type EtapasSituacao, type PanelQuery } from '@/lib/paineis/params';
+import { PRAZO_VALUES, SITUACAO_VALUES, serializePanelQuery, type PanelQuery } from '@/lib/paineis/params';
 import { STATUS_LABEL, type ProjetoListItem } from '@/lib/paineis/projetos-aggregate';
 import { clearAllFilters, withFilter, type FilterKey } from '@/lib/paineis/query-edit';
 import { PRAZO_LABEL, SCOPE_LABEL, type ProjetosDTO } from '@/lib/paineis/types';
@@ -20,20 +18,10 @@ import { ActiveFilters } from './ActiveFilters';
 import { DrillDownPanel } from './DrillDownPanel';
 import { FilterSelect } from './FilterSelect';
 import { IndicatorGrid } from './IndicatorGrid';
+import { DeadlineStrip, DeliveriesChart, StatusChart } from './ProjectCharts';
 import { periodText } from './shared';
 import { usePanelQuery } from './usePanelQuery';
 type ListItem = ProjetoListItem & { href: string };
-const STATUS_TONE: Record<string, DonutItem['tone']> = {
-  aguardando_alocacao: 6,
-  em_andamento: 5,
-  atrasado: 'danger',
-  concluido: 'success',
-  cancelado: 4,
-};
-const SEGMENTS = [
-  { key: 'no_prazo', label: 'No prazo', tone: 'success' },
-  { key: 'atrasada', label: 'Atrasadas', tone: 'danger' },
-] as const;
 const dayOf = (iso: string) => formatDayKey(saoPauloDayKey(new Date(iso)));
 function rowOf(item: ListItem) {
   const parts: string[] = [];
@@ -83,10 +71,15 @@ export function ProjetosView({ data, query }: { data: ProjetosDTO; query: PanelQ
     if (ver.alvo === 'entregas') sp.set('bucket', ver.bucket);
     drillUrl = `/api/paineis/projetos/lista?${sp.toString()}`;
   }
-  const nonZero = (n: number, drill: ProjetosDrill) => {
-    if (n > 0) open(drill);
+  const sectors: PairedGroup[] = [...charts.stackedBySector.sectors]
+    .sort((a, b) => b.atrasadas - a.atrasadas || a.name.localeCompare(b.name, 'pt-BR'))
+    .map((x) => ({ key: x.code, label: x.name, onTime: x.noPrazo, late: x.atrasadas }));
+  const sectorTotal = charts.stackedBySector.totals.total;
+  const sectorTable: DataTableSpec = {
+    headers: ['Setor', 'No prazo', 'Atrasadas'],
+    rows: sectors.map((g) => ({ key: g.key, cells: [g.label, g.onTime, g.late] })),
   };
-  const stackedSelected: StackedSelection | null = ver?.alvo === 'etapas' ? { setor: ver.setor, situacao: ver.etapas } : null;
+  const sectorSelected = ver?.alvo === 'etapas' ? { key: ver.setor, series: ver.etapas === 'atrasada' ? ('late' as const) : ver.etapas === 'no_prazo' ? ('onTime' as const) : undefined } : null;
   return (
     <div className="space-y-6">
       <section aria-label="Filtros" className="space-y-3 rounded-card border border-border bg-surface-raised p-3 sm:p-4">
@@ -106,46 +99,36 @@ export function ProjetosView({ data, query }: { data: ProjetosDTO; query: PanelQ
         </div>
         <ActiveFilters chips={chips} onRemove={(key) => edit(key, undefined)} onClear={() => nav.navigate(clearAllFilters(query))} />
       </section>
-      <IndicatorGrid indicators={data.indicators} tone={{ projetosAtrasados: 'danger' }} />
-      <div className="grid gap-6 lg:grid-cols-3">
-        <DashboardSection
-          title="Etapas por setor"
-          icon={Layers}
-          description={`${SCOPE_LABEL.ATUAL}: etapas ativas no prazo e atrasadas (${charts.stackedBySector.totals.total})`}
-          className="min-w-0 lg:col-span-2"
-        >
-          <StackedBars
-            title="Etapas no prazo e atrasadas por setor"
-            hideTitle
+      <IndicatorGrid indicators={data.indicators} tone={{ projetosAtrasados: 'danger' }} period={data.period} />
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <div className="min-w-0 lg:col-span-2">
+          <ChartFrame
+            title="Etapas por setor"
             scope="ATUAL"
-            rows={charts.stackedBySector.sectors.map((s) => ({ key: s.code, label: s.name, values: { no_prazo: s.noPrazo, atrasada: s.atrasadas } }))}
-            segments={SEGMENTS}
-            selected={stackedSelected}
-            onSelect={(s) => open({ alvo: 'etapas', setor: s.setor, ...(s.situacao ? { etapas: s.situacao as EtapasSituacao } : {}) })}
-            emptyMessage="Nenhuma etapa ativa."
-          />
-        </DashboardSection>
-        <DashboardSection
-          title="Projetos por situação"
-          icon={PieChart}
-          description={`${SCOPE_LABEL.ATUAL}: ${pluralize(charts.statusDistribution.total, 'projeto', 'projetos')}`}
-          className="min-w-0"
-        >
-          <DonutChart
-            title="Projetos por situação"
-            hideTitle
-            scope="ATUAL"
-            totalLabel="Projetos"
-            items={charts.statusDistribution.items.map((i) => ({ key: i.key, label: STATUS_LABEL[i.key], value: i.count, tone: STATUS_TONE[i.key] ?? 6 }))}
-            itemHeader="Situação"
+            total={{ value: sectorTotal, label: sectorTotal === 1 ? 'etapa ativa' : 'etapas ativas' }}
+            dataTable={sectorTable}
+          >
+            {sectors.length === 0 ? (
+              <SectionEmpty>Nenhuma etapa ativa.</SectionEmpty>
+            ) : (
+              <PairedBars
+                ariaLabel="Etapas no prazo e atrasadas por setor"
+                groups={sectors}
+                selected={sectorSelected}
+                onSelectGroup={(g) => open({ alvo: 'etapas', setor: g.key })}
+                onSelect={(g, series) => open({ alvo: 'etapas', setor: g.key, etapas: series === 'late' ? 'atrasada' : 'no_prazo' })}
+              />
+            )}
+          </ChartFrame>
+        </div>
+        <div className="min-w-0">
+          <StatusChart
+            distribution={charts.statusDistribution}
             selectedKey={ver?.alvo === 'status' ? ver.situacao : null}
-            onSelect={(key) => {
-              const item = charts.statusDistribution.items.find((i) => i.key === key);
-              if (item) nonZero(item.count, { alvo: 'status', situacao: item.key });
-            }}
+            onSelect={(key) => open({ alvo: 'status', situacao: key })}
             emptyMessage="Nenhum projeto."
           />
-        </DashboardSection>
+        </div>
       </div>
       {ver ? (
         <DrillDownPanel<ListItem>
@@ -158,47 +141,21 @@ export function ProjetosView({ data, query }: { data: ProjetosDTO; query: PanelQ
           toRow={rowOf}
         />
       ) : null}
-      <DashboardSection
-        title="Próximos vencimentos"
-        icon={CalendarClock}
-        description={`${SCOPE_LABEL.ATUAL}: projetos ativos pelo prazo mais próximo (${charts.deadlineBuckets.total})`}
-      >
-        <DeadlineTimeline
-          title="Próximos vencimentos"
-          hideTitle
-          scope="ATUAL"
-          groups={charts.deadlineBuckets.groups.map((g) => ({ key: g.key, label: g.label, count: g.count, tone: g.key === 'atrasado' ? 'danger' : 'default' }))}
-          selectedKey={ver?.alvo === 'prazo' ? ver.prazo : null}
-          onSelect={(key) => {
-            const g = charts.deadlineBuckets.groups.find((x) => x.key === key);
-            if (g) nonZero(g.count, { alvo: 'prazo', prazo: g.key });
-          }}
-          emptyMessage="Nenhum projeto ativo com prazo."
-        />
-      </DashboardSection>
-      <div className="grid gap-6 lg:grid-cols-3">
-        <DashboardSection
-          title="Entregas por período"
-          icon={PackageCheck}
-          description={`${SCOPE_LABEL.PERIODO}: ${pluralize(charts.deliveriesSeries.total, 'projeto concluído', 'projetos concluídos')} em ${periodLabel}`}
-          className={`min-w-0 ${data.detail ? 'lg:col-span-2' : 'lg:col-span-3'}`}
-        >
-          <LineSeries
-            title="Entregas por período"
-            hideTitle
-            scope="PERIODO"
+      <DeadlineStrip
+        groups={charts.deadlineBuckets.groups}
+        selectedKey={ver?.alvo === 'prazo' ? ver.prazo : null}
+        onSelect={(key) => open({ alvo: 'prazo', prazo: key })}
+        emptyMessage="Nenhum projeto ativo com prazo."
+      />
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <div className={`min-w-0 ${data.detail ? 'lg:col-span-2' : 'lg:col-span-3'}`}>
+          <DeliveriesChart
+            series={charts.deliveriesSeries}
             periodLabel={periodLabel}
-            points={charts.deliveriesSeries.buckets.map((b) => ({ key: b.start, label: b.label, value: b.count }))}
-            pointHeader={charts.deliveriesSeries.agrupar === 'mes' ? 'Mês' : 'Semana'}
-            valueHeader="Projetos entregues"
             selectedKey={ver?.alvo === 'entregas' ? ver.bucket : null}
-            onSelect={(key) => {
-              const b = charts.deliveriesSeries.buckets.find((x) => x.start === key);
-              if (b) nonZero(b.count, { alvo: 'entregas', bucket: b.start });
-            }}
-            emptyMessage="Nenhuma entrega no período."
+            onSelect={(bucket) => open({ alvo: 'entregas', bucket })}
           />
-        </DashboardSection>
+        </div>
         {data.detail ? (
           <DashboardSection title="Detalhe dos seus projetos" icon={ClipboardList} description="Só dos projetos que você pode ver em detalhe" className="min-w-0">
             <ul className="grid grid-cols-1 gap-3">

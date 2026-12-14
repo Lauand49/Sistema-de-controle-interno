@@ -3,12 +3,12 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Info, Trophy } from 'lucide-react';
 import { formatDayKey } from '@/lib/dashboards/format';
-import type { PanelPeriodDTO } from '@/lib/paineis/types';
+import type { PanelRangeDTO } from '@/lib/paineis/types';
 import { cn } from '@/lib/ui/format';
 export const LINK_CLASS =
   'inline-flex min-h-10 items-center gap-1 rounded-control text-sm font-semibold text-primary-soft hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
 /** "19/05/2026 a 15/06/2026": o período da consulta, sempre em texto. */
-export function periodText(period: PanelPeriodDTO): string {
+export function periodText(period: Pick<PanelRangeDTO, 'de' | 'ate'>): string {
   return `${formatDayKey(period.de)} a ${formatDayKey(period.ate)}`;
 }
 /**

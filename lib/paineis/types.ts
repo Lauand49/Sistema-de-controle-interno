@@ -49,7 +49,8 @@ export interface IndicatorDTO {
 export const PRAZO_LABEL: Record<Prazo, string> = {
   atrasado: 'Atrasados',
   hoje: 'Vencem hoje',
-  '7d': 'Em até 7 dias',
+  // "Próximos 7 dias" começa amanhã (hoje é a faixa `hoje`); o indicador "Vencem em até 7 dias" soma as duas.
+  '7d': 'Próximos 7 dias',
   '30d': 'De 8 a 30 dias',
   depois: 'Depois de 30 dias',
 };

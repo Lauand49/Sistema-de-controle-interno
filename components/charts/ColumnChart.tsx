@@ -19,12 +19,15 @@ export function ColumnChart({
   tone = 'primary',
   ariaLabel,
   onSelect,
+  selectedKey = null,
 }: {
   items: readonly ColumnItem[];
   tone?: SolidTone;
   ariaLabel: string;
   /** Se informado, toda coluna positiva vira um botão. */
   onSelect?: (item: ColumnItem) => void;
+  /** Coluna aberta no detalhe (`aria-pressed`). */
+  selectedKey?: string | null;
 }) {
   const { ticks, max } = niceIntegerTicks(Math.max(0, ...items.map((i) => i.value)));
   const labelEvery = items.length > 12 ? Math.ceil(items.length / 6) : 1;
@@ -62,7 +65,13 @@ export function ColumnChart({
               return (
                 <li key={it.key} className="relative min-w-0 flex-1" title={it.context ? `${it.label}: ${it.context}` : undefined}>
                   {onSelect && positive ? (
-                    <button type="button" aria-label={name} onClick={() => onSelect(it)} className={`block h-full w-full rounded-control hover:bg-surface-hover ${FOCUS}`}>
+                    <button
+                      type="button"
+                      aria-label={name}
+                      aria-pressed={selectedKey === it.key}
+                      onClick={() => onSelect(it)}
+                      className={`block h-full w-full rounded-control hover:bg-surface-hover aria-pressed:bg-primary-subtle ${FOCUS}`}
+                    >
                       {col}
                     </button>
                   ) : (

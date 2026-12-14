@@ -11,6 +11,8 @@ export interface HBarItem {
   highlight?: boolean;
   href?: string;
   onSelect?: () => void;
+  /** Item aberto no detalhe (`aria-pressed`, só em botão). */
+  selected?: boolean;
 }
 
 /** Barra simples por item, na ordem dada, com escala comum (ou `max` fixo), nome completo à esquerda e valor à direita. */
@@ -42,7 +44,7 @@ export function HorizontalBars({
             <span className="min-w-8 text-right text-sm font-medium tabular-nums text-fg">{fmtInt(it.value)}</span>
           </span>
         );
-        const cls = `block w-full rounded-control px-1 py-1 hover:bg-surface-hover ${FOCUS}`;
+        const cls = `block w-full rounded-control px-1 py-1 hover:bg-surface-hover aria-pressed:bg-primary-subtle ${FOCUS}`;
         return (
           <li key={it.key}>
             {it.href ? (
@@ -50,7 +52,7 @@ export function HorizontalBars({
                 {row}
               </Link>
             ) : it.onSelect ? (
-              <button type="button" onClick={it.onSelect} className={cls}>
+              <button type="button" aria-pressed={it.selected ?? false} onClick={it.onSelect} className={cls}>
                 {row}
               </button>
             ) : (

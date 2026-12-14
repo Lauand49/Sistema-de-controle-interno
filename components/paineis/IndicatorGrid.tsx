@@ -17,8 +17,9 @@ import {
 } from 'lucide-react';
 import { formatInt } from '@/lib/dashboards/format';
 import { variation } from '@/lib/paineis/variation';
-import { SCOPE_LABEL, type IndicatorDTO } from '@/lib/paineis/types';
+import { SCOPE_LABEL, type IndicatorDTO, type PanelPeriodDTO } from '@/lib/paineis/types';
 import { cn } from '@/lib/ui/format';
+import { periodText } from './shared';
 type Tone = 'default' | 'danger' | 'warning' | 'success' | 'info' | 'primary';
 /** Faixa lateral e chip do ícone por tom (só tokens; o tom `default` é neutro). */
 const RAIL: Record<Tone, string> = {
@@ -63,8 +64,9 @@ const VARIATION_ICON = { up: TrendingUp, down: TrendingDown, flat: Minus } as co
  * A variação é direção e valor, sem juízo de cor (mais perdas ou mais atrasos não são "verdes" nem "vermelhos" por si).
  * Notas de texto (ex.: ganho comercial não é faturamento) aparecem abaixo.
  */
-export function IndicatorGrid({ indicators, tone }: { indicators: IndicatorDTO[]; tone?: Record<string, Tone> }) {
+export function IndicatorGrid({ indicators, tone, period }: { indicators: IndicatorDTO[]; tone?: Record<string, Tone>; period?: PanelPeriodDTO }) {
   const notes = indicators.filter((i) => i.note);
+  const comparing = period?.previous && indicators.some((i) => i.scope === 'PERIODO' && i.previous !== undefined) ? period : null;
   return (
     <div className="space-y-2">
       <ul className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
@@ -104,6 +106,12 @@ export function IndicatorGrid({ indicators, tone }: { indicators: IndicatorDTO[]
           );
         })}
       </ul>
+      {comparing?.previous ? (
+        <p className="text-sm text-fg-muted" data-testid="comparison-ranges">
+          Comparação: período atual <span className="font-medium text-fg">{periodText(comparing)}</span> e período anterior{' '}
+          <span className="font-medium text-fg">{periodText(comparing.previous)}</span>.
+        </p>
+      ) : null}
       {notes.map((i) => (
         <p key={i.key} className="text-xs text-fg-muted">
           <span className="font-semibold text-fg">{i.label}:</span> {i.note}

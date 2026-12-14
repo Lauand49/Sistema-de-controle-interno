@@ -64,7 +64,7 @@ Três lotes com verificação ao fim de cada um. Branch `etapa-12-redesign-paine
 - [ ] 4. Lote 4: refinamento dos gráficos
   - [x] 4.1 Base: `ChartFrame`, `niceIntegerTicks`, `ColumnChart`, `HorizontalBars`, `PairedBars`, `CounterStrip`, "Ver dados", "Pular para o conteúdo", testes jsdom
     - _Requirements: 8.1, 8.8, 8.10_
-  - [~] 4.2 Geral e Projetos: entregas, situação, etapas por setor, próximos vencimentos (conferir regra do KPI de 7 dias), "Atenção agora" com seis itens, ocultos, comparação com intervalos
+  - [x] 4.2 Geral e Projetos: entregas, situação, etapas por setor, próximos vencimentos (conferir regra do KPI de 7 dias), "Atenção agora" com seis itens, ocultos, comparação com intervalos
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.9, 8.11_
   - [~] 4.3 Negócios: colunas agrupadas com totais e seletor no celular, "Cards por etapa" com desfechos, origem e responsável, conversão com numerador e denominador
     - _Requirements: 8.5, 8.6, 8.7, 8.11_
