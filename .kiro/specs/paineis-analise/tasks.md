@@ -46,7 +46,7 @@ Três lotes com verificação ao fim de cada um. Branch `etapa-12-redesign-paine
   - [x] 2.5 Testes de componentes e de integração
     - jsdom (valor, tabela, teclado, vazio, erro, filtros na URL) e `tests/paineis/integration/*.int.test.ts`
     - _Requirements: 6.4, 7.1, 7.3_
-  - [ ] 2.6 Checkpoint do Lote 2
+  - [x] 2.6 Checkpoint do Lote 2
     - `npx tsc --noEmit`, `npm test`, `npm run test:int`, `npm run build`
 
 - [ ] 3. Lote 3: validação visual e entrega
