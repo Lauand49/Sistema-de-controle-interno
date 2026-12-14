@@ -40,7 +40,7 @@ Três lotes com verificação ao fim de cada um. Branch `etapa-12-redesign-paine
     - **Property 1: Gráfico, total e lista concordam**
     - **Property 2: Situação atual não depende do período**
     - **Validates: Requirements 3.2, 4.4, 5.6, 5.7**
-  - [ ] 2.4 Visões completas com filtros, chips, "Limpar filtros", comparação e drill-down
+  - [x] 2.4 Visões completas com filtros, chips, "Limpar filtros", comparação e drill-down
     - `ActiveFilters`, `PeriodControls`, `DrillDownPanel`
     - _Requirements: 2.2, 3.1, 3.2, 3.3, 4.4, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 6.2, 6.6_
   - [ ] 2.5 Testes de componentes e de integração

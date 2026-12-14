@@ -9,7 +9,7 @@
 import React, { useId } from 'react';
 import { chartScopeText, type ChartScope } from './ChartScope';
 
-export type SeriesTone = 1 | 2 | 3 | 4 | 5 | 6 | 'danger';
+export type SeriesTone = 1 | 2 | 3 | 4 | 5 | 6 | 'danger' | 'success';
 
 export const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
 /** Classes completas (o Tailwind só gera o que aparece por inteiro no código). */
@@ -21,8 +21,9 @@ const TONE_TEXT: Record<SeriesTone, string> = {
   5: 'text-chart-5',
   6: 'text-chart-6',
   danger: 'text-danger',
+  success: 'text-success',
 };
-const TONES: readonly SeriesTone[] = [1, 2, 3, 4, 5, 6, 'danger'];
+const TONES: readonly SeriesTone[] = [1, 2, 3, 4, 5, 6, 'danger', 'success'];
 
 /** Id único por gráfico, sem os dois-pontos que o `useId` do React gera (ruins dentro de `url(#...)`). */
 export function useChartId(): string {
@@ -45,6 +46,8 @@ function PatternShape({ tone }: { tone: SeriesTone }) {
       return <path d="M0 6L3 0L6 6" stroke="currentColor" strokeWidth="1.1" fill="none" />;
     case 'danger':
       return <path d="M-1 1L1 -1M0 6L6 0M5 7L7 5" stroke="currentColor" strokeWidth="1.3" />;
+    case 'success':
+      return <path d="M-1 5L1 7M0 0L6 6M5 -1L7 1" stroke="currentColor" strokeWidth="1.3" />;
   }
 }
 

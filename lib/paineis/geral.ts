@@ -9,7 +9,7 @@
  *   nenhum campo comercial entra na resposta.
  */
 import 'server-only';
-import { buildMetricContext, type AnalysisWindow } from '@/lib/dashboards/period';
+import { buildMetricContext, saoPauloDayKey, type AnalysisWindow } from '@/lib/dashboards/period';
 import { effectiveKind, isOpenPhase } from '@/lib/home/active-cards';
 import { selectUpcomingMeetings, upcomingWindowEnd } from '@/lib/home/meetings';
 import type { HomeRepository } from '@/lib/home/repository';
@@ -19,6 +19,7 @@ import { canViewCommercialInGeral, canViewPanelNegocios, type Person } from '@/l
 import { commercialIndicators } from './commercial';
 import { periodDTO } from './period-dto';
 import { projectTopIndicators, type OpenProjects } from './projetos';
+import { deliveriesSeries, statusDistribution, type ProjetoRow } from './projetos-aggregate';
 import type { DashboardDb } from '@/lib/execucao/dashboard';
 import { GANHO_NOTE, type AttentionItemDTO, type GeralDTO } from './types';
 
@@ -31,6 +32,8 @@ export interface GeralInput {
   window: AnalysisWindow;
   now: Date;
   projects: OpenProjects;
+  /** Todos os projetos (abertos e encerrados) para os gráficos agregados; sem filtros. */
+  rows: readonly ProjetoRow[];
 }
 
 const BR_DAY = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -98,6 +101,10 @@ export async function buildGeralPanel(input: GeralInput): Promise<GeralDTO> {
     indicators: top.indicators,
     deadlines: { scope: 'ATUAL', groups: top.deadlines },
     attention: { items },
+    charts: {
+      deliveriesSeries: deliveriesSeries(input.rows, {}, window, saoPauloDayKey(now)),
+      statusDistribution: statusDistribution(input.rows, {}, saoPauloDayKey(now)),
+    },
   };
   if (commercialRows) {
     dto.commercial = { indicators: commercialIndicators(commercialRows, window), note: GANHO_NOTE, href: '/paineis/negocios' };

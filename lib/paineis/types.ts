@@ -5,7 +5,7 @@
  * dentro do período). A interface mostra "Situação atual" / "No período" a partir dele.
  */
 import type { NegociosFilters, Prazo, ProjetosFilters } from './params';
-import type { ProjetosAnalysis } from './projetos-aggregate';
+import type { DeliveriesSeriesDTO, ProjetosAnalysis, StatusDistributionDTO } from './projetos-aggregate';
 import type {
   ConversionDTO,
   GroupedSeriesDTO,
@@ -84,6 +84,8 @@ export interface GeralDTO {
   indicators: IndicatorDTO[];
   deadlines: { scope: 'ATUAL'; groups: DeadlineGroupDTO[] };
   attention: { items: AttentionItemDTO[] };
+  /** Gráficos de projetos (mesmo agregador da Visão Projetos, sem filtros). Agregados: valem para todo membro ativo. */
+  charts: { deliveriesSeries: DeliveriesSeriesDTO; statusDistribution: StatusDistributionDTO };
   /** Ausente para quem não pode ver a Visão Negócios. */
   commercial?: GeralCommercialDTO;
 }

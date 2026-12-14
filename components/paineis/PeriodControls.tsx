@@ -76,15 +76,21 @@ export function PeriodControls({ range, onChange }: { range: RangeParams; onChan
           </Button>
         </>
       ) : null}
-      <label className="flex min-h-10 items-center gap-2 text-sm text-fg">
-        <input
-          type="checkbox"
-          checked={range.comparar}
-          onChange={(e) => toggleCompare(e.target.checked)}
-          className="h-4 w-4 accent-primary"
-        />
-        Comparar com o período anterior
-      </label>
+      <div className="flex flex-col">
+        <label className="flex min-h-10 items-center gap-2 text-sm text-fg">
+          <input
+            type="checkbox"
+            checked={range.comparar}
+            onChange={(e) => toggleCompare(e.target.checked)}
+            aria-describedby={`${id}-comparar`}
+            className="h-4 w-4 accent-primary"
+          />
+          Comparar com o período anterior
+        </label>
+        <p id={`${id}-comparar`} className="text-xs text-fg-muted">
+          A variação aparece só nos indicadores &quot;No período&quot;; a situação atual não tem período anterior.
+        </p>
+      </div>
       {error ? (
         <p role="alert" className="w-full text-xs text-danger-soft">
           {error}

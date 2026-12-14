@@ -2,10 +2,10 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { forbidden, withAuth, withUnitOrg } from '@/lib/api';
 import { allUnitCodes } from '@/lib/org/all-units';
-import { loadOpenProjectsForPanels } from '@/lib/execucao/dashboard';
 import { canViewPanelGeral, isGlobal, type Person } from '@/lib/permissions';
 import { prismaHomeRepository } from '@/lib/home/repository';
 import { buildGeralPanel } from '@/lib/paineis/geral';
+import { loadProjetoRows } from '@/lib/paineis/projetos-repository';
 import { PANEL_HEADERS, parseOr400 } from '@/lib/paineis/route';
 
 export const runtime = 'nodejs';
@@ -22,7 +22,7 @@ export const GET = withAuth(async (req, { actor: base }) => {
   const { window } = parseOr400('geral', req, now);
   const codes = isGlobal(base) ? [] : await allUnitCodes();
   const actor = (isGlobal(base) ? base : await withUnitOrg(base, codes)) as unknown as Person & typeof base;
-  const projects = await loadOpenProjectsForPanels(prisma, base as unknown as Person & typeof base, now);
+  const { rows, open: projects } = await loadProjetoRows(prisma, base as unknown as Person & typeof base, now, { closedVisibility: false });
   const dto = await buildGeralPanel({
     repo: prismaHomeRepository(prisma),
     db: prisma,
@@ -31,6 +31,7 @@ export const GET = withAuth(async (req, { actor: base }) => {
     window,
     now,
     projects,
+    rows,
   });
   return NextResponse.json(dto, { headers: PANEL_HEADERS });
 });

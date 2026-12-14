@@ -87,7 +87,7 @@ describe('páginas das visões', () => {
   it('erro de carregamento oferece nova tentativa', async () => {
     const fetchMock = mockFetch(500, { error: 'Erro interno do servidor.' });
     render(<PainelNegociosPage />);
-    expect(await screen.findByRole('button', { name: /Tentar novamente/ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /Tentar de novo/ })).toBeTruthy();
     expect(fetchMock).toHaveBeenCalled();
   });
 
@@ -111,11 +111,21 @@ describe('páginas das visões', () => {
       ],
       deadlines: { scope: 'ATUAL', groups: [{ key: 'atrasado', label: 'Atrasados', count: 1 }] },
       attention: { items: [] },
+      charts: {
+        deliveriesSeries: { scope: 'PERIODO', agrupar: 'semana', buckets: [{ start: '2026-01-01', end: '2026-01-07', label: '01/01', count: 2 }], total: 2 },
+        statusDistribution: { scope: 'ATUAL', items: [{ key: 'em_andamento', label: 'Em andamento', count: 4 }], total: 4 },
+      },
     });
     render(<PainelGeralPage />);
     await waitFor(() => expect(screen.getByText('Projetos ativos')).toBeTruthy());
-    expect(screen.getByText('Situação atual')).toBeTruthy();
-    expect(screen.getByText(/No período · período anterior: 1/)).toBeTruthy();
+    // Cada indicador diz o escopo em texto; só o "No período" mostra o período anterior e a variação.
+    const entregues = document.querySelector('[data-indicator="projetosEntregues"]') as HTMLElement;
+    expect(entregues.textContent).toContain('No período');
+    expect(entregues.textContent).toContain('Período anterior: 1');
+    expect(entregues.textContent).toContain('Variação +1 (+100%)');
+    const ativos = document.querySelector('[data-indicator="projetosAtivos"]') as HTMLElement;
+    expect(ativos.textContent).toContain('Situação atual');
+    expect(ativos.textContent).not.toContain('Período anterior');
     expect(screen.getByText('Nada pendente por aqui')).toBeTruthy();
     expect(screen.queryByText('Resumo comercial')).toBeNull();
   });
