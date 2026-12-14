@@ -1,5 +1,27 @@
-# Etapa 12 — Área de análise em /paineis, Lote 1 (estrutura e acesso)
-Este bloco é o estado mais recente. Spec: `.kiro/specs/paineis-analise/`. Branch `etapa-12-redesign-paineis` (a partir de `11beef08`). Sem migração, sem campo novo no schema, sem push nem PR.
+# Etapa 12 — Área de análise em /paineis (2026-12-14)
+Este bloco é o estado mais recente. Spec: `.kiro/specs/paineis-analise/`. Branch `etapa-12-redesign-paineis` (a partir de `11beef08`, topo da `etapa-10-fluxo-comercial`). Sem migração e sem campo novo no schema. PR aberto com base `etapa-10-fluxo-comercial` (PR #16 ainda aberto): **depois do merge do #16, trocar a base do PR para `main`.** `scitec_dev` e `DATABASE_URL` não foram tocados; nenhum seed nem `prisma migrate reset` foi rodado.
+
+## Resumo da Etapa 12 (Lotes 1 a 3)
+- `/paineis` virou a área de análise com três visões: **Geral**, **Negócios** e **Projetos**; o antigo hub foi para `/paineis/diretorio`. Período 7/30/90 dias ou personalizado, comparação com o período anterior (só em indicadores "No período"), filtros com chips, estado na URL, lista do recorte (`DrillDownPanel`) e rótulo de escopo ("Situação atual" ou "No período") em todo indicador.
+- **Gráficos sem biblioteca** (decisão R6.7, detalhada no Lote 2 abaixo): cinco componentes HTML/SVG em `components/charts/`, com valor em texto, tabela equivalente só para leitor de tela, teclado e padrão além da cor. Reavaliar uma biblioteca só se surgirem eixos, zoom ou tooltips.
+- Guia visual: seção "Área de análise" em `docs/DESIGN.md`.
+
+## Resultados da rodada final (T3.4, HEAD `fd1a1f0` + commit do HANDOFF)
+- `npx tsc --noEmit`: exit 0.
+- `npm test`: exit 0; 388 arquivos aprovados e 23 pulados (411); 4.311 testes aprovados e 177 pulados (4.488); 0 falhas.
+- `npm run build`: exit 0.
+- `npm run demo:fixtures:clean` antes da integração: nenhum registro da demonstração restou.
+- `npm run test:int` (só `scitec_test`): 23 arquivos e 177 testes aprovados, 0 falhas, 0 pulados.
+- `npm run demo:fixtures` e `npm run demo:verify`: exit 0; **102 indicadores da Etapa 11 e 830/830 indicadores da Etapa 12 batem** com SQL independente (5 personas; tabela em `/tmp/demo-verify-etapa12.txt`, fora do Git).
+
+## Conferência manual (T3.3)
+Capturas em `/tmp/demo-shots/etapa12/` (**53 arquivos, PNGs e notas, não commitados**): Geral, Negócios e Projetos em desktop 1440 px e celular 390 px, temas claro e escuro, com e sem lista aberta; uma captura por perfil (`perfil-*`); filtros recarregados; parâmetro inválido; teclado. Notas: `resultado-capturas.txt` (sem rolagem horizontal em 1440, 390 e 360 px), `resultado-filtros.txt`, `resultado-perfis.txt`, `resultado-teclado.txt`, `prova-banco.txt`, `sql-projetos-status.txt`. Teclado: Tab alcança os elementos do gráfico, setas navegam, Enter e Espaço abrem a lista, Esc e "Voltar" fecham, o foco volta ao elemento de origem, sem elemento focado sem anel visível. A T3.3 também corrigiu o plural "1 projetos" nas descrições de Projetos.
+
+## Observações da conferência (pendências de baixo risco, não corrigidas)
+1. **Espaço vazio em "Próximos vencimentos"** (Geral e Projetos): quando há poucos vencimentos, o cartão fica mais alto que o conteúdo e sobra espaço em branco ao lado do gráfico vizinho.
+2. **Seletor de período em acesso negado:** na tela "Sem acesso" de Negócios (403) o seletor de período ainda aparece; não faz nada útil. Só cosmético, nenhum dado é exibido.
+3. **Sem "pular para o conteúdo":** a barra lateral e a `PanelNav` vêm antes do conteúdo, e não há link de salto. Hoje o teclado atravessa o menu inteiro (cerca de 41 a 48 Tabs até o primeiro gráfico).
+4. **Leitor de tela real (VoiceOver/NVDA) não testado.** Só verificamos a estrutura: tabelas equivalentes presentes (3 a 4 por visão), rótulos e ordem de foco. Como na Etapa 11, o leitor pode ler a lista das barras e depois a tabela (conteúdo repetido).
 ## O que o Lote 1 entregou
 - **Rotas:** `/paineis` = Geral; `/paineis/negocios`; `/paineis/projetos`; `/paineis/diretorio` (antigo hub, com a Visão da Presidência de antes). `/paineis/unidades/[code]` e `/paineis/membros/[userId]` seguem. `app/paineis/layout.tsx` agora monta a barra superior e o `PanelNav`; o `DashboardShell` deixou de renderizar a barra.
 - **APIs:** `GET /api/paineis/{geral,negocios,projetos}` (`lib/paineis/*`). Cada indicador traz `scope` `ATUAL` ou `PERIODO`. Parâmetros inválidos → 400; Negócios sem acesso → 403 (decidido antes de ler os parâmetros); hierarquia indisponível → 503 para todos que dependem dela, inclusive Presidência em Geral e Projetos.
@@ -16,8 +38,8 @@ Este bloco é o estado mais recente. Spec: `.kiro/specs/paineis-analise/`. Branc
 ## Pontos de decisão do dono
 - **DIREX.** Não existe papel DIREX no código nem no schema (papéis semeados: PRESIDENCIA e VICE_PRESIDENCIA com `globalRole`; DIRETORIA_PROJETOS e DIRETORIA_COMERCIAL, esta sem permissão). Nada foi ampliado: a Visão Negócios é de membros de Negócios, Presidência e Vice. Para incluir a DIREX, diga quem é (por exemplo titulares de DIRETORIA_PROJETOS e DIRETORIA_COMERCIAL, ou um papel novo).
 - **Filtro "responsável" em Projetos.** O schema não tem responsável do projeto. O único vínculo confiável é a equipe da etapa (`ProjectStageMember`, o mesmo usado por `canViewProjectDetail`). O parser aceita `resp` em Projetos com esse significado ("pessoa na equipe de alguma etapa"); a tela deve rotulá-lo assim, não como "responsável" (Lote 2).
-- **Diretoria de Projetos e o plano comercial** continua pendente (bloco da Etapa 11).
-## Limites do Lote 1
+- **Diretoria de Projetos e o plano comercial** continua pendente (bloco da Etapa 11): a Diretoria vê os agregados de Projetos e o detalhe de todo projeto, mas recebe 403 em Negócios e não abre o Card do funil; decidir se ganha leitura do Card/plano ou um atalho. A Etapa 12 não alterou isso.
+## Limites do Lote 1 (superados em parte pelos Lotes 2 e 3 abaixo)
 - Os indicadores de projetos usam só os projetos abertos para "ativos", "atrasados" e prazos; "entregues" conta `CONCLUIDO` com `completedAt` na janela. Nenhum gráfico novo: prazos e situação aparecem como cartões; os gráficos são do Lote 2.
 - `detail` em Projetos (etapas atrasadas, pendências, valor concluído) só existe para quem vê detalhe de algum projeto; para os demais vale `null`.
 - A demonstração `[DEMO]` foi limpa com `npm run demo:fixtures:clean` antes de `npm run test:int`; recarregue com `npm run demo:fixtures` se precisar dela.
@@ -31,7 +53,7 @@ Este bloco é o estado mais recente. Spec: `.kiro/specs/paineis-analise/`. Branc
 - **Conversão** só existe como coorte: cards criados no período que hoje estão em Ganho_Vigente ÷ cards criados no período (mesmos filtros). A resposta traz coorte, datas, numerador e denominador; sem card criado no período é `null` com o motivo em `unavailable.conversion`.
 - **Filtros de Projetos:** `setor` (projeto: tem etapa da unidade; etapa: unidade executora), `situacao` (status geral), `prazo` (grupo do projeto aberto; encerrados não têm grupo e saem), `etapas` (**novo parâmetro**: `no_prazo` ou `atrasada`, situação da ETAPA ativa, vindo da barra empilhada) e `resp` (pessoa na equipe de alguma etapa, **não** responsável do projeto). `resp` só casa com projeto cujo detalhe a pessoa vê, para o filtro não revelar quem está em projeto restrito. Entregas usam semanas até 98 dias e meses acima disso (`autoAgrupar`). `statusCounts` e `detail` seguem sem filtro.
 - **Rotas novas:** `GET /api/paineis/negocios/cards` (403 antes de ler parâmetros; id, título, etapa, responsável, `serie`, `at`, link `/pipe?openCard=<id>`) e `GET /api/paineis/projetos/lista?alvo=etapas|prazo|status|entregas[&bucket=AAAA-MM-DD]` (itens só de projetos com `canViewProjectDetail`; `total` e `hiddenCount` contam o recorte inteiro). `/api/paineis/negocios` e `/projetos` devolvem os gráficos (`groupedSeries`, `pipelineByPhase`, `leadsByOrigin`, `leadsByAssignee`, `conversion`, `unavailable`, `filterOptions`; `charts`, `filterOptions`) e `appliedFilters` reais.
-- **Limites:** as telas ainda não usam os componentes novos (tarefa 2.4). `filterOptions` de Projetos não lista pessoas (resp) porque o nome da equipe de projeto restrito não pode vazar. A leitura de cards, leads e projetos encerrados traz todas as linhas das colunas mínimas (sem paginação): aceitável para o volume de uma EJ, a revisar se crescer.
+- **Limites:** (as telas passaram a usar os componentes na tarefa 2.4, já entregue.) `filterOptions` de Projetos não lista pessoas (resp) porque o nome da equipe de projeto restrito não pode vazar. A leitura de cards, leads e projetos encerrados traz todas as linhas das colunas mínimas (sem paginação): aceitável para o volume de uma EJ, a revisar se crescer.
 - **Verificação (Lote 2 parcial):** consultas dos repositórios executadas uma vez em `scitec_test` (teste descartável, não commitado). Testes de integração dedicados ficam na tarefa 2.5.
 ---
 # Etapa 11 — Home, gráficos e demonstração (2026-12-13)

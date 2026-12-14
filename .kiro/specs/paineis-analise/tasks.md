@@ -57,7 +57,7 @@ Três lotes com verificação ao fim de cada um. Branch `etapa-12-redesign-paine
     - _Requirements: 7.3_
   - [x] 3.3 Capturas de Geral, Negócios e Projetos em desktop e celular, temas claro e escuro, teclado e perfis
     - _Requirements: 6.4, 6.5, 7.4_
-  - [ ] 3.4 Atualizar `docs/HANDOFF.md`, `docs/DESIGN.md`, e abrir o PR da Etapa 12
+  - [x] 3.4 Atualizar `docs/HANDOFF.md`, `docs/DESIGN.md`, e abrir o PR da Etapa 12
     - Matriz de acesso, escolha da biblioteca, ponto de decisão DIREX, pendência da Diretoria de Projetos
     - _Requirements: 1.4, 6.7_
 
