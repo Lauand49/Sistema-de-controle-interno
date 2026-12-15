@@ -10,6 +10,7 @@
 
 import { actingLabel } from './org/labels';
 import type { PersonOrg } from './org/types';
+import { COMMERCIAL_CONFIG } from './commercial/config';
 
 // ─────────────────────────────── Unidades ───────────────────────────────
 
@@ -382,6 +383,39 @@ export function canSeeLastLogin(actor: Person | null | undefined, target: Person
 /** Painel de unidade: mesmo critério de canViewUnit, restrito a códigos válidos (Req. 1.1). */
 export function canViewUnitDashboard(p: Person | null | undefined, unitCode: string): boolean {
   return isUnitCode(unitCode) && canViewUnit(p, unitCode);
+}
+
+// ─────────────────────────────── Área de análise (/paineis; Etapa 12) ───────────────────────────────
+
+/** Visão Geral de /paineis: todo membro ativo. O que há dentro dela segue as regras de cada dado. */
+export function canViewPanelGeral(p: Person | null | undefined): boolean {
+  return isActive(p);
+}
+
+/**
+ * Visão Projetos: todo membro ativo (resumo agregado, `canViewProjectSummary`). Listas, pendências, valores e links
+ * individuais continuam sujeitos a `canViewProjectDetail`.
+ */
+export function canViewPanelProjetos(p: Person | null | undefined): boolean {
+  return canViewProjectSummary(p);
+}
+
+/**
+ * Visão Negócios: membros e gerência de Negócios e quem tem `globalRole` (Presidência e Vice), reaproveitando
+ * `canViewUnitDashboard` da unidade de vendas.
+ *
+ * PONTO DE DECISÃO DO DONO (DIREX): a Diretoria Executiva não tem papel identificável no código nem no schema
+ * (não há `globalRole` nem `OrgRole.code` DIREX; os papéis semeados são PRESIDENCIA, VICE_PRESIDENCIA,
+ * DIRETORIA_PROJETOS e DIRETORIA_COMERCIAL, os dois últimos sem permissão comercial associada). Por isso NADA foi
+ * ampliado: titulares de diretoria fora de Negócios continuam sem acesso a esta visão. Ver `docs/HANDOFF.md`.
+ */
+export function canViewPanelNegocios(p: Person | null | undefined): boolean {
+  return canViewUnitDashboard(p, COMMERCIAL_CONFIG.salesUnitCode);
+}
+
+/** Resumo comercial dentro da Visão Geral: só quem pode abrir a Visão Negócios (Req. 1.7 da spec paineis-analise). */
+export function canViewCommercialInGeral(p: Person | null | undefined): boolean {
+  return canViewPanelNegocios(p);
 }
 
 /** Painel de membro: existe algum Escopo_Progresso (Req. 1.2). */

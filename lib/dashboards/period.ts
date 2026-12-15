@@ -139,3 +139,91 @@ export function inWindow(instant: Date, w: PeriodWindow): boolean {
   const t = instant.getTime();
   return (w.from === null || w.from.getTime() <= t) && t <= w.to.getTime();
 }
+
+// ─────────────── Área de análise (/paineis, Etapa 12): período personalizado e Periodo_Anterior ───────────────
+
+export const ANALYSIS_PERIODS = ['7d', '30d', '90d', 'custom'] as const;
+export type AnalysisPeriodKey = (typeof ANALYSIS_PERIODS)[number];
+export const DEFAULT_ANALYSIS_PERIOD: AnalysisPeriodKey = '30d';
+/** Duração máxima de um intervalo personalizado, em dias corridos (inclusive nas duas pontas). */
+export const MAX_CUSTOM_DAYS = 366;
+
+/** 'AAAA-MM-DD' que existe no calendário (rejeita 2026-02-30). */
+export function isValidDayKey(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = parseDayKey(value);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
+}
+
+/** Dias corridos de `de` a `ate`, contando as duas pontas (`de === ate` → 1). */
+export function daysInclusive(de: string, ate: string): number {
+  const [y1, m1, d1] = parseDayKey(de);
+  const [y2, m2, d2] = parseDayKey(ate);
+  return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / DAY_MS) + 1;
+}
+
+/** Último instante do dia civil `dayKey` em São Paulo (um milissegundo antes do início do dia seguinte). */
+export function endOfSaoPauloDay(dayKey: string): Date {
+  return new Date(startOfSaoPauloDay(addDays(dayKey, 1)).getTime() - 1);
+}
+
+/** Mensagem de erro (português) para um intervalo personalizado inválido; `null` se válido. */
+export function customRangeError(de: string | undefined, ate: string | undefined): string | null {
+  if (!de || !ate) return 'Informe as datas inicial e final do período personalizado.';
+  if (!isValidDayKey(de) || !isValidDayKey(ate)) return 'Datas inválidas. Use o formato AAAA-MM-DD.';
+  if (ate < de) return 'A data final não pode ser anterior à inicial.';
+  if (daysInclusive(de, ate) > MAX_CUSTOM_DAYS) return `O período personalizado vai até ${MAX_CUSTOM_DAYS} dias.`;
+  return null;
+}
+
+export interface DayRange {
+  de: string;
+  ate: string;
+  days: number;
+  /** Início do dia `de` em São Paulo. */
+  from: Date;
+  /** Último milissegundo do dia `ate` em São Paulo (janela fechada nas duas pontas). */
+  to: Date;
+}
+
+export interface AnalysisWindow extends DayRange {
+  key: AnalysisPeriodKey;
+  /** Periodo_Anterior: mesma quantidade de dias, termina no dia anterior a `de`; `null` se não pedido. */
+  previous: DayRange | null;
+}
+
+function dayRange(de: string, ate: string): DayRange {
+  return { de, ate, days: daysInclusive(de, ate), from: startOfSaoPauloDay(de), to: endOfSaoPauloDay(ate) };
+}
+
+/**
+ * Janela de análise em dias civis de São Paulo. Presets terminam HOJE e cobrem N dias; `custom` usa `de`/`ate`
+ * (já validados por `customRangeError`). Com `comparar`, `previous` tem os mesmos dias e termina no dia anterior
+ * a `de`: `previous.to + 1 ms === from`, sem sobreposição (janelas fechadas).
+ */
+export function analysisWindow(
+  input: { periodo: AnalysisPeriodKey; de?: string; ate?: string; comparar?: boolean },
+  now: Date,
+): AnalysisWindow {
+  let de: string;
+  let ate: string;
+  if (input.periodo === 'custom') {
+    de = input.de as string;
+    ate = input.ate as string;
+  } else {
+    ate = saoPauloDayKey(now);
+    de = addDays(ate, -(PERIOD_DAYS[input.periodo] - 1));
+  }
+  const current = dayRange(de, ate);
+  const previous = input.comparar ? dayRange(addDays(de, -current.days), addDays(de, -1)) : null;
+  return { key: input.periodo, ...current, previous };
+}
+
+/**
+ * Adapta a janela ao `PeriodWindow` das métricas oficiais (`inWindow`, `calculateCommercialMetrics`), que só
+ * leem `from` e `to`. `key` é só rótulo ali.
+ */
+export function toPeriodWindow(range: DayRange): PeriodWindow {
+  return { key: '30d', from: range.from, to: range.to };
+}

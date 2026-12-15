@@ -2,12 +2,11 @@
 
 import React from 'react';
 import { LayoutDashboard, type LucideIcon } from 'lucide-react';
-import { SciTecNavbar } from '@/components/navigation/SciTecNavbar';
 import { PeriodSelector } from './PeriodSelector';
 import { PageHeader } from '@/components/ui/Display';
 
 /**
- * Moldura das Telas_Paineis: navbar, `h1` do painel e, opcionalmente, o seletor de Periodo.
+ * Moldura das Telas_Paineis: `h1` do painel (a barra superior e a navegação entre visões vêm de `app/paineis/layout.tsx`) e, opcionalmente, o seletor de Periodo.
  * Com `showPeriod`, a página precisa estar dentro de `<Suspense>` (usa `useSearchParams`).
  */
 export function DashboardShell({
@@ -27,8 +26,7 @@ export function DashboardShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen flex-col bg-surface text-fg">
-      <SciTecNavbar />
+    <div className="flex flex-1 flex-col bg-surface text-fg">
       <main className="flex-1 min-w-0 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
         <PageHeader
           icon={Icon}

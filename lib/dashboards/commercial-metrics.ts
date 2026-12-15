@@ -62,7 +62,21 @@ export interface CommercialMetrics {
 /** Nome usado no design (`CommercialCounts`). */
 export type CommercialCounts = CommercialMetrics;
 
-const LOST_STAGE_TYPE = 'PERDIDO';
+export const LOST_STAGE_TYPE = 'PERDIDO';
+
+/** Uma data por Card: a mais antiga (`earliest`) ou a mais recente (`latest`) entre as linhas dele. */
+export function pickInstantByCard(
+  rows: readonly { cardId: string; occurredAt: Date }[],
+  pick: 'earliest' | 'latest',
+): Map<string, Date> {
+  const chosen = new Map<string, number>();
+  for (const row of rows) {
+    const t = row.occurredAt.getTime();
+    const current = chosen.get(row.cardId);
+    if (current === undefined || (pick === 'earliest' ? t < current : t > current)) chosen.set(row.cardId, t);
+  }
+  return new Map(Array.from(chosen, ([cardId, t]) => [cardId, new Date(t)]));
+}
 
 /** Conta Cards cuja data escolhida (a mais antiga ou a mais recente) cai no período. */
 function countCardsByPick(
@@ -70,14 +84,8 @@ function countCardsByPick(
   pick: 'earliest' | 'latest',
   period: PeriodWindow,
 ): number {
-  const chosen = new Map<string, number>();
-  for (const row of rows) {
-    const t = row.occurredAt.getTime();
-    const current = chosen.get(row.cardId);
-    if (current === undefined || (pick === 'earliest' ? t < current : t > current)) chosen.set(row.cardId, t);
-  }
   let count = 0;
-  for (const t of chosen.values()) if (inWindow(new Date(t), period)) count++;
+  for (const instant of pickInstantByCard(rows, pick).values()) if (inWindow(instant, period)) count++;
   return count;
 }
 

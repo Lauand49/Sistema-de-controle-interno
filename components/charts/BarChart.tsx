@@ -37,6 +37,8 @@ export function BarChart({
   ordered = false,
   itemHeader = 'Item',
   valueHeader = 'Quantidade',
+  onSelect,
+  selectedKey = null,
   className = '',
 }: {
   title: string;
@@ -51,6 +53,9 @@ export function BarChart({
   ordered?: boolean;
   itemHeader?: string;
   valueHeader?: string;
+  /** Torna cada rótulo um botão focável (aria-pressed) que seleciona a barra pela `key`. */
+  onSelect?: (key: string) => void;
+  selectedKey?: string | null;
   className?: string;
 }) {
   const max = items.reduce((m, item) => Math.max(m, item.value), 0);
@@ -81,7 +86,17 @@ export function BarChart({
                       <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-danger-soft" aria-hidden="true" />
                     ) : null}
                     <span className="min-w-0 truncate text-fg" title={item.label}>
-                      {item.href ? (
+                      {onSelect ? (
+                        <button
+                          type="button"
+                          aria-pressed={selectedKey === (item.key ?? item.label)}
+                          aria-label={`${item.label}: ${formatInt(item.value)}`}
+                          onClick={() => onSelect(item.key ?? item.label)}
+                          className={`min-h-10 max-w-full truncate px-1 text-left font-medium text-fg hover:bg-surface-hover aria-pressed:bg-primary-subtle aria-pressed:text-primary-soft ${FOCUS}`}
+                        >
+                          {item.label}
+                        </button>
+                      ) : item.href ? (
                         <Link href={item.href} className={`font-medium text-primary-soft hover:text-fg ${FOCUS}`}>
                           {item.label}
                         </Link>
