@@ -40,6 +40,15 @@ function Shell({ children }: { children: React.ReactNode }) {
   if (!enabled) return <>{children}</>;
   return (
     <>
+      {/* Primeiro item do Tab, antes da barra lateral; o alvo (#conteudo) existe no layout de /paineis. */}
+      {pathname?.startsWith('/paineis') && (
+        <a
+          href="#conteudo"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-control focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:text-primary-foreground focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-2"
+        >
+          Pular para o conteúdo
+        </a>
+      )}
       {/* Enquanto o perfil carrega, reserva o espaço da barra para o conteúdo não pular. */}
       {loading || !currentProfile ? (
         <div aria-hidden="true" className="hidden lg:block fixed inset-y-0 left-0 z-40 w-64 bg-surface-raised border-r border-border" />

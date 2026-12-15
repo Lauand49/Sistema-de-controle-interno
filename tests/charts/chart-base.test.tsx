@@ -10,6 +10,7 @@ import { niceIntegerTicks } from '@/components/charts/chart-kit';
 import { ChartFrame } from '@/components/charts/ChartFrame';
 import { ColumnChart } from '@/components/charts/ColumnChart';
 import { HorizontalBars } from '@/components/charts/HorizontalBars';
+import { GroupedColumns } from '@/components/charts/GroupedColumns';
 import { PairedBars } from '@/components/charts/PairedBars';
 import { CounterStrip } from '@/components/charts/CounterStrip';
 
@@ -128,6 +129,17 @@ describe('HorizontalBars', () => {
     expect(widths).toEqual(['100%', '50%']);
     expect(container.querySelectorAll('.bg-danger').length).toBe(1);
   });
+
+  it('nome completo sem truncar e barra abaixo do nome no celular (T4.5)', () => {
+    const { container } = render(
+      <HorizontalBars ariaLabel="Resp" items={[{ key: 'a', label: '[DEMO] Assessor de Negócios 1', value: 8 }]} />,
+    );
+    expect(container.querySelector('.line-clamp-2')).toBeNull();
+    const row = container.querySelector('li > div > span') as HTMLElement;
+    expect(row.className).toContain('grid-cols-[minmax(0,1fr)_auto]');
+    expect(row.className).toContain('sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto]');
+    expect((container.querySelector('[aria-hidden="true"]') as HTMLElement).className).toContain('col-span-2');
+  });
 });
 
 describe('PairedBars', () => {
@@ -164,5 +176,15 @@ describe('CounterStrip', () => {
     expect(screen.getByRole('link').getAttribute('href')).toBe('/x');
     fireEvent.click(screen.getByRole('button'));
     expect(onSelect).toHaveBeenCalled();
+  });
+});
+
+describe('GroupedColumns no celular de 360 px (T4.5)', () => {
+  it('cinco semanas de 30 dias cabem sem rolagem interna (largura mínima ≤ 258 px)', () => {
+    window.matchMedia = ((q: string) => ({ matches: true, media: q, addEventListener() {}, removeEventListener() {} })) as any;
+    const buckets = ['15/11', '22/11', '29/11', '06/12', '13/12'].map((label, i) => ({ key: String(i), label, values: { a: i } }));
+    const { container } = render(<GroupedColumns ariaLabel="g" buckets={buckets} series={[{ key: 'a', label: 'A', tone: 'primary' }]} />);
+    const inner = container.querySelector('[role="group"] > div') as HTMLElement;
+    expect(parseInt(inner.style.minWidth, 10)).toBeLessThanOrEqual(258);
   });
 });

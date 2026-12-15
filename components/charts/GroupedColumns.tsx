@@ -24,7 +24,7 @@ export interface GroupedSelection {
 const PLOT_H = 'h-44';
 /** Largura mínima de cada grupo, em px: três colunas no computador, uma no celular. */
 const GROUP_W_WIDE = 88;
-const GROUP_W_NARROW = 56;
+const GROUP_W_NARROW = 48;
 
 /** `true` em telas abaixo de 640 px (sem `matchMedia`, como no servidor, vale `false`). */
 function useNarrow(): boolean {
@@ -185,7 +185,7 @@ export function GroupedColumns({
                       aria-label={`Todas as séries, ${b.label}`}
                       aria-pressed={isSelected(undefined, b.key)}
                       onClick={() => onSelect({ bucket: b.key })}
-                      className={`mt-1 min-h-8 rounded-control px-1.5 text-sm text-fg-muted hover:bg-surface-hover hover:text-fg aria-pressed:bg-primary-subtle aria-pressed:text-primary-soft ${FOCUS}`}
+                      className={`mt-1 min-h-8 rounded-control px-1 text-sm text-fg-muted hover:bg-surface-hover hover:text-fg aria-pressed:bg-primary-subtle aria-pressed:text-primary-soft ${FOCUS}`}
                     >
                       {b.label}
                     </button>

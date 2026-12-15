@@ -61,7 +61,7 @@ Três lotes com verificação ao fim de cada um. Branch `etapa-12-redesign-paine
     - Matriz de acesso, escolha da biblioteca, ponto de decisão DIREX, pendência da Diretoria de Projetos
     - _Requirements: 1.4, 6.7_
 
-- [ ] 4. Lote 4: refinamento dos gráficos
+- [x] 4. Lote 4: refinamento dos gráficos
   - [x] 4.1 Base: `ChartFrame`, `niceIntegerTicks`, `ColumnChart`, `HorizontalBars`, `PairedBars`, `CounterStrip`, "Ver dados", "Pular para o conteúdo", testes jsdom
     - _Requirements: 8.1, 8.8, 8.10_
   - [x] 4.2 Geral e Projetos: entregas, situação, etapas por setor, próximos vencimentos (conferir regra do KPI de 7 dias), "Atenção agora" com seis itens, ocultos, comparação com intervalos
@@ -70,7 +70,7 @@ Três lotes com verificação ao fim de cada um. Branch `etapa-12-redesign-paine
     - _Requirements: 8.5, 8.6, 8.7, 8.11_
   - [x] 4.4 Testes: valor visível, soma das colunas igual ao total e à lista, período vazio, todos zero, intervalo personalizado, filtros combinados, ocultos; `npx tsc --noEmit`, testes de gráficos e painéis, `npm test`, `npm run build`
     - _Requirements: 8.1, 8.11_
-  - [~] 4.5 Capturas antes e depois em `scitec_test` (mesmo perfil, período e filtros; zoom em entregas; 1440, 390 e 360; claro e escuro), HANDOFF, DESIGN e atualização do PR #17
+  - [x] 4.5 Capturas antes e depois em `scitec_test` (mesmo perfil, período e filtros; zoom em entregas; 1440, 390 e 360; claro e escuro), HANDOFF, DESIGN e atualização do PR #17
     - _Requirements: 8.12_
 
 ## Notes
